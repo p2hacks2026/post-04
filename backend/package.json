@@ -1,0 +1,21 @@
+{
+  "name": "dgit-push-button",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "dgit コマンドと、物理ボタンで git push する待ち受け",
+  "bin": {
+    "dgit": "./dgit.js"
+  },
+  "scripts": {
+    "start": "node push_button.js",
+    "list": "node push_button.js --list",
+    "simulate": "node push_button.js --simulate"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "serialport": "^13.0.0"
+  }
+}
