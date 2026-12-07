@@ -1,14 +1,21 @@
-/* 背景を透明にして、下の画面が見えるようにする */
+/*
+  【このファイルの役割】画面全体にかかる CSS
+
+  いちばん大事なのは background: transparent（背景を透明にする）。
+  これが無いと、透明なウィンドウでも白い背景が出て、下の画面が見えなくなります。
+*/
+
 html,
 body,
 #root {
-  margin: 0;
+  margin: 0; /* ブラウザが最初から付ける余白を消す */
   width: 100%;
   height: 100%;
-  overflow: hidden;
-  background: transparent;
+  overflow: hidden; /* スクロールバーを出さない */
+  background: transparent; /* 背景を透明にする */
 }
 
+/* App.tsx のいちばん外側の箱。画面全体を覆い、クリックは下に通す */
 .overlay-root {
   position: fixed;
   inset: 0;

@@ -1,18 +1,21 @@
+// 【このファイルの役割】TypeScript のルール（型チェックのやり方）
+// npm run typecheck を実行すると、この設定でコード全体の型をチェックする
 {
   "compilerOptions": {
-    "target": "ES2023",
-    "lib": ["ES2023", "DOM", "DOM.Iterable"],
-    "module": "ESNext",
-    "moduleResolution": "bundler",
-    "jsx": "react-jsx",
-    "types": ["node"],
-    "strict": true,
-    "noEmit": true,
-    "isolatedModules": true,
-    "esModuleInterop": true,
-    "skipLibCheck": true,
-    "resolveJsonModule": true,
-    "forceConsistentCasingInFileNames": true
+    "target": "ES2023", // どのくらい新しい JavaScript の書き方を使うか
+    "lib": ["ES2023", "DOM", "DOM.Iterable"], // ブラウザ（画面側）の機能も使えるようにする
+    "module": "ESNext", // import / export の書き方を使う
+    "moduleResolution": "bundler", // Vite などのビルドツールに合わせたファイルの探し方
+    "jsx": "react-jsx", // React の <div> のような書き方（JSX）を使えるようにする
+    "types": ["node"], // Node.js の型（process など）を使えるようにする
+    "strict": true, // 厳しめにチェックする（まちがいを早く見つけるため）
+    "noEmit": true, // 型チェックだけして、ファイルは作らない（ビルドは electron-vite がやる）
+    "isolatedModules": true, // ファイル1つずつでも正しく変換できる書き方を強制する
+    "esModuleInterop": true, // 古い形式のライブラリも import できるようにする
+    "skipLibCheck": true, // ライブラリ自体の型チェックはしない（速くするため）
+    "resolveJsonModule": true, // JSON ファイルを import できるようにする
+    "forceConsistentCasingInFileNames": true // ファイル名の大文字・小文字のまちがいを見つける
   },
+  // チェックする場所
   "include": ["src", "electron.vite.config.ts"]
 }
