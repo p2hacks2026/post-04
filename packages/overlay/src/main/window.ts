@@ -53,3 +53,9 @@ export function createOverlayWindow(): BrowserWindow {
 export function getOverlayWindow(): BrowserWindow | null {
   return overlayWindow;
 }
+
+// 画面（renderer）へメッセージを送る。ウィンドウがまだ無いときは何もしない
+export function sendToOverlay(channel: string, ...args: unknown[]): void {
+  if (!overlayWindow || overlayWindow.isDestroyed()) return;
+  overlayWindow.webContents.send(channel, ...args);
+}

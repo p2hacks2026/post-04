@@ -1,0 +1,18 @@
+.screen-flash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  animation-name: screen-flash;
+  animation-timing-function: ease-out;
+  animation-fill-mode: forwards;
+}
+
+@keyframes screen-flash {
+  from {
+    opacity: var(--flash-max-opacity);
+  }
+  to {
+    opacity: 0;
+  }
+}
