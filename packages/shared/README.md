@@ -1,6 +1,6 @@
 # @dgit/shared
 
-`@dgit/shared` は、dgit の各部分が受け渡すデータの**型**をまとめたパッケージです。現在は CLI から Electron へ送る予定の Git コマンドイベントを定義しています。
+`@dgit/shared` は、dgit の各部分が受け渡すデータの**型**をまとめたパッケージです。現在は CLI から Electron へ WebSocket で送るコマンドイベントを定義しています。
 
 型を共通にすると、CLI 側で作るデータと Electron 側で受け取るデータの項目名や値の種類を合わせられます。現在、このパッケージには実行用の JavaScript はありません。
 
@@ -10,7 +10,7 @@
 
 ### `GitSubcommand`
 
-演出の対象として識別する Git のサブコマンドです。`add`、`commit`、`push` などを含みます。定義にないサブコマンドは `other` として扱います。
+演出の対象として識別する操作です。`add`、`commit`、`push` などの Git コマンドと、GitHub CLI で PR を作る `pr` を含みます。定義にない操作は `other` として扱います。
 
 これは **イベントに記録する分類**です。Git に渡せるコマンドを制限するものではありません。
 
@@ -18,38 +18,44 @@
 
 Git 操作から得た統計情報です。
 
-| 項目            | 型                 | 意味                 |
-| --------------- | ------------------ | -------------------- |
-| `linesAdded`    | `number`           | 追加された行数       |
-| `linesDeleted`  | `number`           | 削除された行数       |
-| `filesChanged`  | `number`           | 変更されたファイル数 |
-| `branchName`    | `string`（省略可） | 対象のブランチ名     |
-| `commitMessage` | `string`（省略可） | コミットメッセージ   |
+| 項目                | 型                 | 意味                         |
+| ------------------- | ------------------ | ---------------------------- |
+| `linesAdded`        | `number`           | 対象コードファイルの追加行数 |
+| `linesDeleted`      | `number`           | 対象コードファイルの削除行数 |
+| `filesChanged`      | `number`           | 対象コードファイルの変更数   |
+| `branchName`        | `string`（省略可） | 現在のローカルブランチ名     |
+| `commitMessage`     | `string`（省略可） | コミットメッセージ           |
+| `recentCommitCount` | `number`（省略可） | 直近24時間の自分のコミット数 |
 
-最初の 3 項目は必須です。まだ統計を取得していない操作では、CLI はこれらに `0` を入れます。`branchName` と `commitMessage` は、取得できない場合には含めなくて構いません。
+最初の 3 項目は必須です。コミット以外の操作や失敗したコミットでは、CLI はこれらに `0` を入れます。コミット成功時には `git show --numstat` の結果から、`gitStats.ts` に列挙されたコードの拡張子・ファイル名だけを集計します。README や `package-lock.json` は対象外です。`recentCommitCount` は Git の設定メールアドレスと一致するコミットを、すべてのローカル参照から数えます。
 
 ### `GitCommandEvent`
 
 CLI が Git の実行結果をまとめるイベントです。
 
-| 項目         | 型                  | 意味                   |
-| ------------ | ------------------- | ---------------------- |
-| `subcommand` | `GitSubcommand`     | 実行した操作の分類     |
-| `success`    | `boolean`           | Git が成功したかどうか |
-| `stats`      | `GitOperationStats` | その操作の統計情報     |
+| 項目               | 型                  | 意味                                        |
+| ------------------ | ------------------- | ------------------------------------------- |
+| `subcommand`       | `GitSubcommand`     | 実行した操作の分類                          |
+| `success`          | `boolean`           | 実行した Git または `gh` が成功したかどうか |
+| `stats`            | `GitOperationStats` | その操作の統計情報                          |
+| `hasCreatedCommit` | `boolean`（省略可） | `commit` が実際にコミットを作成したか       |
 
-イベントの形は次のようになります。これは**形式の例**であり、現在の CLI がこの行数を計算しているわけではありません。
+`success` は起動したコマンドの終了コードが `0` かどうかを表します。`commit --dry-run` は `success: true` でも、`HEAD` が変わらないので `hasCreatedCommit: false` になります。コミット以外の操作では `hasCreatedCommit` を省略します。
+
+イベントの形は次のようになります。数値とメッセージは説明用の例です。
 
 ```json
 {
   "subcommand": "commit",
   "success": true,
+  "hasCreatedCommit": true,
   "stats": {
     "linesAdded": 12,
     "linesDeleted": 3,
     "filesChanged": 2,
     "branchName": "feat-example",
-    "commitMessage": "feat: add example"
+    "commitMessage": "feat: add example",
+    "recentCommitCount": 2
   }
 }
 ```
@@ -84,4 +90,4 @@ npm run build -w @dgit/cli
 
 ## 現在の実装範囲
 
-CLI は `GitCommandEvent` の形でデータを作るところまで実装中です。現在の統計値は `0` で、WebSocket での送信や実際の変更行数の計算はまだありません。Electron と Arduino の実装も、この型の利用はこれからです。
+CLI は `GitCommandEvent` を作り、ローカル WebSocket に JSON で送ります。コミット成功時にはコードファイルの行数と直近コミット数を付け、`dgit pr create` の結果は `pr` イベントとして送ります。Electron と Arduino 側での受信・演出はこれからです。型は TypeScript のビルド時に確認されます。受信した JSON の内容を実行時に検証する処理はまだありません。

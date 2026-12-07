@@ -2,6 +2,13 @@
 import { spawn } from 'node:child_process'; //外部コマンドを立ち上げるための機能
 import type { GitCommandEvent } from '@dgit/shared'; // GitCommandEvent 型をインポートすることで、Git コマンドのイベントデータの型情報を利用できるようにする
 import { sendEffectEvent } from './sendEffectEvent.js'; //通信処理をインポート
+import {
+  countRecentCommits,
+  readCurrentBranchName,
+  readLatestCommitMessage,
+  readLatestCommitStats,
+  readHeadHash,
+} from './gitStats.js';
 
 const gitArgs = process.argv.slice(2);
 /*
@@ -13,7 +20,8 @@ slice(2) で3番目以降だけを切り出し
 */
 
 const firstArg = gitArgs[0];
-let subcommand: GitCommandEvent['subcommand'] = 'other'; //subcommandにotherを入れる
+const isPullRequestCreate = firstArg === 'pr' && gitArgs[1] === 'create';
+let subcommand: GitCommandEvent['subcommand'] = isPullRequestCreate ? 'pr' : 'other'; //subcommandにprでないならotherを入れる
 
 switch (firstArg) {
   //リスト内のコマンドを使った場合はotherから変更
@@ -30,18 +38,31 @@ switch (firstArg) {
     break;
 }
 
-const gitProcess = spawn('git', gitArgs, { stdio: 'inherit' }); // git コマンドを立ち上げる。stdio: 'inherit' で標準入出力を継承することで、git の出力がそのままターミナルに表示されるようになる
+const headBeforeCommit = subcommand === 'commit' ? readHeadHash() : undefined;
 
-gitProcess.on('close', (exitCode) => {
+const commandName = isPullRequestCreate ? 'gh' : 'git';
+const commandProcess = spawn(commandName, gitArgs, { stdio: 'inherit' }); // gitまたはghを立ち上げる。stdio: 'inherit' で標準入出力を継承することで、git の出力がそのままターミナルに表示されるようになる
+
+commandProcess.on('close', (exitCode) => {
   // git コマンドが終了したときの処理
+
+  // commit が正常終了したときだけ直近コミットの変更統計を取得し，それ以外は 0 埋めにする
+  const hasCreatedCommit =
+    subcommand === 'commit' && exitCode === 0 && readHeadHash() !== headBeforeCommit;
+  const stats = hasCreatedCommit
+    ? {
+        ...readLatestCommitStats(),
+        recentCommitCount: countRecentCommits(),
+        commitMessage: readLatestCommitMessage(),
+      }
+    : { linesAdded: 0, linesDeleted: 0, filesChanged: 0 };
+
+  // エフェクト側へ送信する Git コマンド実行イベントを組み立てる
   const commandEvent: GitCommandEvent = {
     subcommand,
     success: exitCode === 0,
-    stats: {
-      linesAdded: 0,
-      linesDeleted: 0,
-      filesChanged: 0,
-    },
+    stats: { ...stats, branchName: readCurrentBranchName() },
+    hasCreatedCommit: subcommand === 'commit' ? hasCreatedCommit : undefined,
   };
 
   sendEffectEvent(commandEvent); //gitが終了した後にイベントを送信
@@ -50,8 +71,8 @@ gitProcess.on('close', (exitCode) => {
   // 本家 git の終了コードを引き継ぎ、シグナル中断（null）時は異常終了（1）扱いにする
 });
 
-gitProcess.on('error', (error) => {
+commandProcess.on('error', (error) => {
   //エラーが発生したときの処理
-  console.error(`dgit: Git を起動できません: ${error.message}`);
+  console.error(`dgit: ${commandName} を起動できません: ${error.message}`);
   process.exitCode = 1;
 });
