@@ -1,0 +1,8 @@
+{
+  "name": "@post-04/shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CLI・Electron・Web で共通の型定義（内容は今後決める）",
+  "main": "src/index.ts",
+  "types": "src/index.ts"
+}
