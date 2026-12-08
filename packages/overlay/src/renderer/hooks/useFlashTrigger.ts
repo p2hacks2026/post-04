@@ -4,9 +4,9 @@
  * フック（hook）は、React の部品で使い回せる処理のことです。名前は use で始めます。
  *
  * dgit（CLI）からは、git のコマンドが終わるたびに結果が届きます（add・push・status なども）。
- * その中から「commit して、本当にコミットができたとき」だけを選んで数えます。
+ * その中から「push が成功したとき」だけを選んで数えます。
  *   - 最初は 0
- *   - コミットができるたびに 1, 2, 3 … と増える
+ *   - push が成功するたびに 1, 2, 3 … と増える
  * 数が増えると、このフックを使っている部品（ScreenFlash）が描き直されて光ります。
  *
  * 光らせるタイミングを変えたいときは、下の shouldFlash だけを書きかえます。
@@ -19,12 +19,17 @@ import type { GitCommandEvent } from '@dgit/shared';
 
 /**
  * この結果でフラッシュするかどうか。
- *   - subcommand === 'commit' … commit コマンドだった
- *   - success                … git が成功した（終了コードが 0）
- *   - hasCreatedCommit       … 本当にコミットが作られた（--dry-run などでは false）
+ *   - subcommand === 'push' … push コマンドだった
+ *   - success              … git が成功した（終了コードが 0）
  */
 function shouldFlash(event: GitCommandEvent): boolean {
-  return event.subcommand === 'commit' && event.success && event.hasCreatedCommit === true;
+  return event.subcommand === 'push' && event.success;
+
+  // ▼ commit で光らせたいときは、上の return を消して、下の1行のコメントを外す
+  //   - subcommand === 'commit' … commit コマンドだった
+  //   - success                … git が成功した（終了コードが 0）
+  //   - hasCreatedCommit       … 本当にコミットが作られた（--dry-run などでは false）
+  // return event.subcommand === 'commit' && event.success && event.hasCreatedCommit === true;
 }
 
 export function useFlashTrigger(): number {

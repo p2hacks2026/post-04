@@ -5,7 +5,7 @@ Electron + React + TypeScript で作っています。
 
 - 透明なので、ふだんは何も見えません
 - クリックは下のアプリにそのまま届くので、作業のじゃまになりません
-- 今は「**dgit で commit すると、画面が一瞬白く光る**」機能だけが入っています
+- 今は「**dgit で push すると、画面が一瞬白く光る**」機能だけが入っています
 
 ---
 
@@ -25,12 +25,12 @@ npm install
 npm run dev:overlay
 ```
 
-### 3. commit してみる
+### 3. push してみる
 
-overlay を起動したまま、**別のターミナル**で dgit を使って commit すると、画面が光ります。
+overlay を起動したまま、**別のターミナル**で dgit を使って push すると、画面が光ります。
 
 ```bash
-dgit commit -m "feat: test"
+dgit push origin ブランチ名
 ```
 
 dgit の準備のしかたは `packages/cli/README.md` を見てください。
@@ -40,16 +40,16 @@ dgit がまだ使えないときは、下の「[dgit なしで試す](#dgit-な�
 
 ---
 
-## しくみ（commit してから光るまで）
+## しくみ（push してから光るまで）
 
 ```
-dgit commit（CLI）
+dgit push（CLI）
    ↓  WebSocket で結果（JSON）を送る … ws://127.0.0.1:17394
 [main]     services/effectServer.ts   … 結果を受け取る
    ↓  IPC で画面へ渡す
 [preload]  preload.ts                  … main と画面の窓口
    ↓
-[画面]     hooks/useFlashTrigger.ts    … 「commit できた」ときだけ数える
+[画面]     hooks/useFlashTrigger.ts    … 「push が成功した」ときだけ数える
    ↓
 [画面]     effects/ScreenFlash.tsx     … 画面が光る ✨
 ```
@@ -58,18 +58,16 @@ dgit から届く結果は、たとえばこんな形です（型は `packages/s
 
 ```json
 {
-  "subcommand": "commit",
+  "subcommand": "push",
   "success": true,
-  "hasCreatedCommit": true,
-  "stats": { "linesAdded": 12, "linesDeleted": 3, "filesChanged": 2 }
+  "stats": { "linesAdded": 0, "linesDeleted": 0, "filesChanged": 0, "branchName": "feat-example" }
 }
 ```
 
-dgit は `add` や `status` などでも結果を送ってきます。光るのは、次の3つがそろったときだけです。
+dgit は `add` や `commit` などでも結果を送ってきます。光るのは、次の2つがそろったときだけです。
 
-- `subcommand` が `"commit"`
+- `subcommand` が `"push"`
 - `success` が `true`（git が成功した）
-- `hasCreatedCommit` が `true`（本当にコミットができた。`--dry-run` では `false`）
 
 Electron は、大きく 2 つの部分に分かれています。
 
@@ -171,10 +169,10 @@ start electron app...
 | やること                          | 起きること                                    |
 | --------------------------------- | --------------------------------------------- |
 | 起動した直後                      | 何も見えない（透明なウィンドウなので正常）    |
-| `dgit commit -m "..."` でコミット | 画面全体が白く「パッ」と光って、0.3秒で消える |
-| 続けて commit する                | コミットするたびに光る                        |
-| `dgit add` や `dgit status`       | 光らない                                      |
-| commit に失敗した・`--dry-run`    | 光らない                                      |
+| `dgit push` で push               | 画面全体が白く「パッ」と光って、0.3秒で消える |
+| 続けて push する                  | push するたびに光る                           |
+| `dgit add` や `dgit commit`       | 光らない                                      |
+| push に失敗した                   | 光らない                                      |
 | 光っている間にクリック            | 下のアプリにそのままクリックが届く            |
 | overlay のターミナルで `Ctrl + C` | アプリが終わる                                |
 
@@ -184,7 +182,7 @@ dgit がまだ使えないときは、dgit と同じ形の JSON を自分で送�
 overlay を起動したまま、別のターミナルで `post-04/` から実行してください。
 
 ```bash
-node -e "const WebSocket = require('ws'); const socket = new WebSocket('ws://127.0.0.1:17394'); socket.on('open', () => { socket.send(JSON.stringify({ subcommand: 'commit', success: true, hasCreatedCommit: true, stats: { linesAdded: 1, linesDeleted: 0, filesChanged: 1 } })); socket.close(); });"
+node -e "const WebSocket = require('ws'); const socket = new WebSocket('ws://127.0.0.1:17394'); socket.on('open', () => { socket.send(JSON.stringify({ subcommand: 'push', success: true, stats: { linesAdded: 0, linesDeleted: 0, filesChanged: 0 } })); socket.close(); });"
 ```
 
 画面が光れば成功です。`subcommand` を `'add'` に変えて送ると、光らないことも確かめられます。
@@ -269,12 +267,12 @@ const overlayApi = {
 
 ### ⑤ 合図を受け取る（`src/renderer/hooks/useFlashTrigger.ts`）
 
-React のフックで結果を受け取り、「commit できた」ときだけ回数を数えます。
+React のフックで結果を受け取り、「push が成功した」ときだけ回数を数えます。
 光るタイミングを変えたいときは、`shouldFlash` だけを書きかえます。
 
 ```ts
 function shouldFlash(event: GitCommandEvent): boolean {
-  return event.subcommand === 'commit' && event.success && event.hasCreatedCommit === true;
+  return event.subcommand === 'push' && event.success;
 }
 
 export function useFlashTrigger(): number {
@@ -348,11 +346,11 @@ Electron 本体のダウンロードが終わっていません。次のコマ�
 node node_modules/electron/install.js
 ```
 
-**commit しても光らない**
+**push しても光らない**
 
 - overlay のターミナルに `[effectServer] ws://127.0.0.1:17394 で待っています` が出ているか確かめてください
 - `演出サーバーを起動できませんでした` と出ていたら、ポート `17394` を別のアプリが使っています。overlay を二重に起動していないか確かめてください
-- `git commit` ではなく `dgit commit` を使っているか確かめてください
+- `git push` ではなく `dgit push` を使っているか確かめてください
 - 「dgit なしで試す」のコマンドで光るなら、overlay は正常です。dgit 側の送り先を確かめてください
 
 **型のエラーで `@dgit/shared` が見つからないと出る**
