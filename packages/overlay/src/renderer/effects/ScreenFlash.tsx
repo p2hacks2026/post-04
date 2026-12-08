@@ -30,7 +30,7 @@ function ScreenFlash() {
 
   // ポイント：key={flashCount}
   // key が変わると、React は板を「新しく作り直す」。
-  // そのおかげで、エンターを連打しても毎回アニメーションが最初から再生される。
+  // そのおかげで、続けて commit しても毎回アニメーションが最初から再生される。
   return <div key={flashCount} className="screen-flash" style={style} />;
 }
 

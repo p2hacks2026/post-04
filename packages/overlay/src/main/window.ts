@@ -84,7 +84,7 @@ export function getOverlayWindow(): BrowserWindow | null {
  * @param channel メッセージの名前。ipc/channels.ts の IPC_CHANNELS から選ぶ
  * @param args    一緒に送りたいデータ（なくてもよい）
  *
- * 例：sendToOverlay(IPC_CHANNELS.FLASH_TRIGGER);
+ * 例：sendToOverlay(IPC_CHANNELS.GIT_COMMAND_EVENT, event);
  *
  * ウィンドウがまだ無い・もう閉じているときは、何もしない（エラーにしない）。
  */

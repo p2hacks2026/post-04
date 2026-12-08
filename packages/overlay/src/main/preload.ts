@@ -6,32 +6,34 @@
  * window.overlayApi という名前で画面に渡しています。
  *
  * 画面側からはこう使います：
- *   window.overlayApi.onFlash(() => { ... });
+ *   window.overlayApi.onGitCommand((event) => { ... });
  *
- * 新しい合図を足すときは、onFlash をまねして関数を1つ足します。
+ * 新しい合図を足すときは、onGitCommand をまねして関数を1つ足します。
  * 型（OverlayApi）は自動で更新されるので、画面側でも補完が効きます。
  *
  * ※ このファイルは画面が読み込まれる「直前」に動きます。
  */
-import { contextBridge, ipcRenderer } from 'electron';
+import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron';
+import type { GitCommandEvent } from '@dgit/shared';
 import { IPC_CHANNELS } from './ipc/channels';
 
 // 画面に渡す機能をまとめた箱
 const overlayApi = {
   /**
-   * main から「フラッシュして」という合図が来るたびに、callback を呼ぶ。
+   * dgit（CLI）から git コマンドの結果が届くたびに、callback を呼ぶ。
    *
-   * @param callback 合図が来たときに実行したい処理
+   * @param callback 結果が届いたときに実行したい処理。届いた結果（event）を受け取れる
    * @returns 受け取りをやめるための関数。
    *          React では画面が消えるときにこれを呼んで後片付けする
    *          （呼ばないと、同じ合図を二重に受け取ってしまうことがある）
    */
-  onFlash: (callback: () => void): (() => void) => {
-    const listener = () => callback();
-    // 'effect:flash-trigger' という名前のメッセージを待ち受ける
-    ipcRenderer.on(IPC_CHANNELS.FLASH_TRIGGER, listener);
+  onGitCommand: (callback: (event: GitCommandEvent) => void): (() => void) => {
+    // 1つ目の引数は Electron が付ける情報なので使わない（_ で始めると「使わない」の意味）
+    const listener = (_ipcEvent: IpcRendererEvent, event: GitCommandEvent) => callback(event);
+    // 'git:command-event' という名前のメッセージを待ち受ける
+    ipcRenderer.on(IPC_CHANNELS.GIT_COMMAND_EVENT, listener);
     return () => {
-      ipcRenderer.removeListener(IPC_CHANNELS.FLASH_TRIGGER, listener);
+      ipcRenderer.removeListener(IPC_CHANNELS.GIT_COMMAND_EVENT, listener);
     };
   },
 };

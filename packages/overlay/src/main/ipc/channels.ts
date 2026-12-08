@@ -6,9 +6,9 @@
  * 文字列を直接書かずに、ここの定数を使います。
  *
  * 新しい合図を足すときは、ここに1行足してください。
- * 名前は「種類:内容」の形にしています（例：'effect:flash-trigger'）。
+ * 名前は「種類:内容」の形にしています（例：'git:command-event'）。
  */
 export const IPC_CHANNELS = {
-  // エンターが押されたときに、画面をフラッシュさせる合図
-  FLASH_TRIGGER: 'effect:flash-trigger',
+  // dgit（CLI）から git コマンドの結果が届いたことを、画面に知らせる合図
+  GIT_COMMAND_EVENT: 'git:command-event',
 } as const; // as const … 中身を書きかえられないようにする（型も文字列そのものになる）

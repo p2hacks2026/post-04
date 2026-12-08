@@ -8,12 +8,12 @@
  * 起動の流れ：
  *   1. IPC（画面とのやり取り）を登録する      → ipc/index.ts
  *   2. 透明なオーバーレイウィンドウを作る      → window.ts
- *   3. キー入力の見張りを始める（テスト用）   → services/keyboardHook.ts
+ *   3. dgit からの結果を受け取るサーバーを起動 → services/effectServer.ts
  */
 import { app, BrowserWindow } from 'electron';
 import { createOverlayWindow } from './window';
 import { registerIpcHandlers } from './ipc';
-import { startKeyboardHook, stopKeyboardHook } from './services/keyboardHook';
+import { startEffectServer, stopEffectServer } from './services/effectServer';
 
 // app.whenReady() は「Electron の準備ができたら」という意味。
 // 準備ができる前にウィンドウを作るとエラーになるので、必ずこの中で作る
@@ -22,8 +22,8 @@ app.whenReady().then(() => {
   createOverlayWindow();
 
   // services/ の機能はここで起動する
-  // （今後、WebSocket サーバーやシリアル通信もここに足していく）
-  startKeyboardHook();
+  // （今後、シリアル通信などもここに足していく）
+  startEffectServer();
 
   // Mac で Dock のアイコンを押したとき、ウィンドウが無ければ作り直す
   app.on('activate', () => {
@@ -31,9 +31,9 @@ app.whenReady().then(() => {
   });
 });
 
-// アプリが終わる直前に呼ばれる。キー入力の見張りをきちんと止めておく
+// アプリが終わる直前に呼ばれる。サーバーをきちんと止めておく
 app.on('will-quit', () => {
-  stopKeyboardHook();
+  stopEffectServer();
 });
 
 // ウィンドウが全部閉じたらアプリを終わらせる

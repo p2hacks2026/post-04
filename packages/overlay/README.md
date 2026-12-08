@@ -5,7 +5,7 @@ Electron + React + TypeScript で作っています。
 
 - 透明なので、ふだんは何も見えません
 - クリックは下のアプリにそのまま届くので、作業のじゃまになりません
-- 今はテストとして「**エンターを押すと画面が一瞬白く光る**」機能だけが入っています
+- 今は「**dgit で commit すると、画面が一瞬白く光る**」機能だけが入っています
 
 ---
 
@@ -25,37 +25,58 @@ npm install
 npm run dev:overlay
 ```
 
-### 3. エンターを押してみる
+### 3. commit してみる
 
-どのアプリでもいいので、エンターを押すと画面が光ります。
-止めるときは、ターミナルで `Ctrl + C` を押します。
+overlay を起動したまま、**別のターミナル**で dgit を使って commit すると、画面が光ります。
 
-> **Mac の人へ**：最初の起動で「アクセシビリティ」の許可を求められます。
-> 「システム設定 → プライバシーとセキュリティ → アクセシビリティ」で **Electron** をオンにして、起動し直してください。
-> これがないと、他のアプリで押したキーを受け取れません。
+```bash
+dgit commit -m "feat: test"
+```
+
+dgit の準備のしかたは `packages/cli/README.md` を見てください。
+dgit がまだ使えないときは、下の「[dgit なしで試す](#dgit-なしで試す)」の方法で試せます。
+
+止めるときは、overlay を起動したターミナルで `Ctrl + C` を押します。
 
 ---
 
-## しくみ（エンターを押してから光るまで）
+## しくみ（commit してから光るまで）
 
 ```
-キーボード
-   ↓  エンターが押された！
-[main]     services/keyboardHook.ts   … キー入力を見張る
-   ↓  IPC で「光って」と送る
+dgit commit（CLI）
+   ↓  WebSocket で結果（JSON）を送る … ws://127.0.0.1:17394
+[main]     services/effectServer.ts   … 結果を受け取る
+   ↓  IPC で画面へ渡す
 [preload]  preload.ts                  … main と画面の窓口
    ↓
-[画面]     hooks/useFlashTrigger.ts    … 合図を受け取る
+[画面]     hooks/useFlashTrigger.ts    … 「commit できた」ときだけ数える
    ↓
 [画面]     effects/ScreenFlash.tsx     … 画面が光る ✨
 ```
 
+dgit から届く結果は、たとえばこんな形です（型は `packages/shared/types.ts` の `GitCommandEvent`）。
+
+```json
+{
+  "subcommand": "commit",
+  "success": true,
+  "hasCreatedCommit": true,
+  "stats": { "linesAdded": 12, "linesDeleted": 3, "filesChanged": 2 }
+}
+```
+
+dgit は `add` や `status` などでも結果を送ってきます。光るのは、次の3つがそろったときだけです。
+
+- `subcommand` が `"commit"`
+- `success` が `true`（git が成功した）
+- `hasCreatedCommit` が `true`（本当にコミットができた。`--dry-run` では `false`）
+
 Electron は、大きく 2 つの部分に分かれています。
 
-| 部分         | 何をするところ？                                                        | フォルダ        |
-| ------------ | ----------------------------------------------------------------------- | --------------- |
-| **main**     | パソコン側の仕事（ウィンドウを作る、キー入力・WebSocket・シリアル通信） | `src/main/`     |
-| **renderer** | 画面に映るところ（React で作る）                                        | `src/renderer/` |
+| 部分         | 何をするところ？                                              | フォルダ        |
+| ------------ | ------------------------------------------------------------- | --------------- |
+| **main**     | パソコン側の仕事（ウィンドウを作る、WebSocket・シリアル通信） | `src/main/`     |
+| **renderer** | 画面に映るところ（React で作る）                              | `src/renderer/` |
 
 安全のため、画面からはパソコンの機能を直接さわれません。
 そのため **preload** という「窓口」を通して、決めた機能だけを画面に渡しています。
@@ -77,8 +98,10 @@ packages/overlay/
     │   ├── ipc/
     │   │   ├── index.ts     画面から頼まれたときの処理を登録する場所
     │   │   └── channels.ts  IPC のチャンネル名（定数）
+    │   ├── constants/
+    │   │   └── effectServerConfig.ts  WebSocket の待ち受け場所（ポート番号など）
     │   └── services/
-    │       └── keyboardHook.ts  キー入力の見張り（テスト用）
+    │       └── effectServer.ts  dgit からの結果を受け取る WebSocket サーバー
     │
     └── renderer/            ── 画面側（React）──
         ├── index.html       画面の土台
@@ -94,13 +117,14 @@ packages/overlay/
 
 ### 迷ったらここに置く
 
-| 作りたいもの                   | 置く場所                   |
-| ------------------------------ | -------------------------- |
-| 新しい演出                     | `src/renderer/effects/`    |
-| 演出の時間・色・閾値などの数値 | `src/renderer/constants/`  |
-| WebSocket・シリアル通信        | `src/main/services/`       |
-| main ↔ 画面でやり取りする名前  | `src/main/ipc/channels.ts` |
-| CLI などと共通のデータの型     | `packages/shared/`         |
+| 作りたいもの                      | 置く場所                   |
+| --------------------------------- | -------------------------- |
+| 新しい演出                        | `src/renderer/effects/`    |
+| 演出の時間・色・閾値などの数値    | `src/renderer/constants/`  |
+| WebSocket・シリアル通信           | `src/main/services/`       |
+| main 側の設定値（ポート番号など） | `src/main/constants/`      |
+| main ↔ 画面でやり取りする名前     | `src/main/ipc/channels.ts` |
+| CLI などと共通のデータの型        | `packages/shared/types.ts` |
 
 ---
 
@@ -138,21 +162,32 @@ start electron app...
 
 `start electron app...` が出たら起動完了です。
 
-| やること                 | 起きること                                    |
-| ------------------------ | --------------------------------------------- |
-| 起動した直後             | 何も見えない（透明なウィンドウなので正常）    |
-| どこかのアプリでエンター | 画面全体が白く「パッ」と光って、0.3秒で消える |
-| エンターを連打           | 押すたびに光る                                |
-| 光っている間にクリック   | 下のアプリにそのままクリックが届く            |
-| ターミナルで `Ctrl + C`  | アプリが終わる                                |
-
-もし Mac の許可がないと、ターミナルに次のように出て、エンターを押しても光りません。
+そのあと、次の1行が出ていれば、dgit からの結果を待っている状態です。
 
 ```
-[keyboardHook] アクセシビリティの許可がありません。許可してから再起動してください
+[effectServer] ws://127.0.0.1:17394 で待っています
 ```
 
-→ 上の「Mac の人へ」の手順で許可して、もう一度起動してください。
+| やること                          | 起きること                                    |
+| --------------------------------- | --------------------------------------------- |
+| 起動した直後                      | 何も見えない（透明なウィンドウなので正常）    |
+| `dgit commit -m "..."` でコミット | 画面全体が白く「パッ」と光って、0.3秒で消える |
+| 続けて commit する                | コミットするたびに光る                        |
+| `dgit add` や `dgit status`       | 光らない                                      |
+| commit に失敗した・`--dry-run`    | 光らない                                      |
+| 光っている間にクリック            | 下のアプリにそのままクリックが届く            |
+| overlay のターミナルで `Ctrl + C` | アプリが終わる                                |
+
+### dgit なしで試す
+
+dgit がまだ使えないときは、dgit と同じ形の JSON を自分で送って試せます。
+overlay を起動したまま、別のターミナルで `post-04/` から実行してください。
+
+```bash
+node -e "const WebSocket = require('ws'); const socket = new WebSocket('ws://127.0.0.1:17394'); socket.on('open', () => { socket.send(JSON.stringify({ subcommand: 'commit', success: true, hasCreatedCommit: true, stats: { linesAdded: 1, linesDeleted: 0, filesChanged: 1 } })); socket.close(); });"
+```
+
+画面が光れば成功です。`subcommand` を `'add'` に変えて送ると、光らないことも確かめられます。
 
 ---
 
@@ -164,9 +199,9 @@ start electron app...
 ```
 ① 数値を決める     constants/flashConfig.ts
 ② 合図の名前を決める ipc/channels.ts
-③ 合図を送る       services/keyboardHook.ts（main 側）
+③ 合図を送る       services/effectServer.ts（main 側）
 ④ 窓口を作る       preload.ts
-⑤ 合図を受け取る   hooks/useFlashTrigger.ts（画面側）
+⑤ 合図を受け取る   hooks/useFlashTrigger.ts（画面側。光るタイミングもここで決める）
 ⑥ 見た目を作る     effects/ScreenFlash.tsx + ScreenFlash.css
 ⑦ 画面に置く       App.tsx
 ```
@@ -187,56 +222,69 @@ main から画面へ送るメッセージの名前です。送る側と受け取
 
 ```ts
 export const IPC_CHANNELS = {
-  FLASH_TRIGGER: 'effect:flash-trigger',
+  GIT_COMMAND_EVENT: 'git:command-event',
 } as const;
 ```
 
-### ③ 合図を送る（`src/main/services/keyboardHook.ts`）
+### ③ 合図を送る（`src/main/services/effectServer.ts`）
 
-エンターが押されたら、`sendToOverlay()` で画面に合図を送ります。
+dgit から結果が届いたら、`sendToOverlay()` で画面にそのまま渡します。
 （`sendToOverlay` は `window.ts` にある、画面へメッセージを送るための関数です）
 
 ```ts
-uIOhook.on('keydown', (event) => {
-  const isEnterKey = event.keycode === UiohookKey.Enter || event.keycode === UiohookKey.NumpadEnter;
-  if (isEnterKey) {
-    sendToOverlay(IPC_CHANNELS.FLASH_TRIGGER);
-  }
+server = new WebSocketServer({ host: EFFECT_SERVER_HOST, port: EFFECT_SERVER_PORT });
+
+server.on('connection', (socket) => {
+  socket.on('message', (data) => {
+    const event = parseGitCommandEvent(data); // JSON を読んで、形を確かめる
+    if (event) {
+      sendToOverlay(IPC_CHANNELS.GIT_COMMAND_EVENT, event);
+    }
+  });
 });
 ```
 
-作った `startKeyboardHook()` は、`src/main/index.ts` で起動時に呼んでいます。
+ポート番号（`17394`）は `src/main/constants/effectServerConfig.ts` にまとめてあります。
+CLI 側の送り先（`packages/cli/src/effectConfig.ts`）と同じにしておく必要があります。
+作った `startEffectServer()` は、`src/main/index.ts` で起動時に呼んでいます。
 
 ### ④ 窓口を作る（`src/main/preload.ts`）
 
-画面は IPC を直接さわれないので、「合図を受け取る関数」を窓口に用意して渡します。
+画面は IPC を直接さわれないので、「結果を受け取る関数」を窓口に用意して渡します。
 
 ```ts
 const overlayApi = {
-  onFlash: (callback: () => void): (() => void) => {
-    const listener = () => callback();
-    ipcRenderer.on(IPC_CHANNELS.FLASH_TRIGGER, listener);
+  onGitCommand: (callback: (event: GitCommandEvent) => void): (() => void) => {
+    const listener = (_ipcEvent: IpcRendererEvent, event: GitCommandEvent) => callback(event);
+    ipcRenderer.on(IPC_CHANNELS.GIT_COMMAND_EVENT, listener);
     // 受け取りをやめる関数を返す（後片付け用）
     return () => {
-      ipcRenderer.removeListener(IPC_CHANNELS.FLASH_TRIGGER, listener);
+      ipcRenderer.removeListener(IPC_CHANNELS.GIT_COMMAND_EVENT, listener);
     };
   },
 };
 ```
 
-これで、画面側から `window.overlayApi.onFlash(...)` が使えるようになります。
+これで、画面側から `window.overlayApi.onGitCommand(...)` が使えるようになります。
 
 ### ⑤ 合図を受け取る（`src/renderer/hooks/useFlashTrigger.ts`）
 
-React のフックで合図を受け取り、届いた回数を数えます。
+React のフックで結果を受け取り、「commit できた」ときだけ回数を数えます。
+光るタイミングを変えたいときは、`shouldFlash` だけを書きかえます。
 
 ```ts
+function shouldFlash(event: GitCommandEvent): boolean {
+  return event.subcommand === 'commit' && event.success && event.hasCreatedCommit === true;
+}
+
 export function useFlashTrigger(): number {
   const [flashCount, setFlashCount] = useState(0);
 
   useEffect(() => {
-    const unsubscribe = window.overlayApi.onFlash(() => {
-      setFlashCount((count) => count + 1);
+    const unsubscribe = window.overlayApi.onGitCommand((event) => {
+      if (shouldFlash(event)) {
+        setFlashCount((count) => count + 1);
+      }
     });
     return unsubscribe; // 部品が消えるときに受け取りをやめる
   }, []);
@@ -300,10 +348,19 @@ Electron 本体のダウンロードが終わっていません。次のコマ�
 node node_modules/electron/install.js
 ```
 
-**エンターを押しても光らない**
+**commit しても光らない**
 
-- ターミナルに「アクセシビリティの許可がありません」と出ていたら、上の「Mac の人へ」を見てください
-- 許可をオンにしたあとは、アプリを起動し直してください
+- overlay のターミナルに `[effectServer] ws://127.0.0.1:17394 で待っています` が出ているか確かめてください
+- `演出サーバーを起動できませんでした` と出ていたら、ポート `17394` を別のアプリが使っています。overlay を二重に起動していないか確かめてください
+- `git commit` ではなく `dgit commit` を使っているか確かめてください
+- 「dgit なしで試す」のコマンドで光るなら、overlay は正常です。dgit 側の送り先を確かめてください
+
+**型のエラーで `@dgit/shared` が見つからないと出る**
+`@dgit/shared` の型ファイルは、ビルドしてできるものです。`npm run dev:overlay` などは自動でビルドしますが、エディタで赤線が出るときは次を実行してください。
+
+```bash
+npm run build -w @dgit/shared
+```
 
 **画面に何も出ない**
 正常です。透明なウィンドウなので、演出が出るまでは何も見えません。

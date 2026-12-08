@@ -14,7 +14,7 @@ function App() {
   return (
     // overlay-root は画面全体を覆う透明な箱（styles/global.css で指定）
     <div className="overlay-root">
-      {/* エンターで画面が光る演出（テスト用） */}
+      {/* commit したときに画面が光る演出 */}
       <ScreenFlash />
     </div>
   );
