@@ -1,6 +1,17 @@
 {
+  "name": "post-04",
   "private": true,
-  "workspaces": ["packages/shared", "packages/cli"],
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:overlay": "npm run dev -w @post-04/overlay",
+    "build:overlay": "npm run build -w @post-04/overlay",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
     "eslint": "^9.39.5",
