@@ -1,0 +1,32 @@
+{
+  "name": "@post-04/overlay",
+  "version": "0.1.0",
+  "private": true,
+  "description": "常駐透過オーバーレイ（Electron + React）",
+  "main": "out/main/index.js",
+  "scripts": {
+    "predev": "npm run build -w @dgit/shared",
+    "dev": "electron-vite dev",
+    "prebuild": "npm run build -w @dgit/shared",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview",
+    "pretypecheck": "npm run build -w @dgit/shared",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@dgit/shared": "0.1.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "ws": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/ws": "^8.18.2",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^45.6.1",
+    "electron-vite": "^6.0.0",
+    "vite": "^8.4.1"
+  }
+}

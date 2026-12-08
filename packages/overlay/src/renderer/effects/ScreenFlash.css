@@ -1,0 +1,27 @@
+/*
+  【このファイルの役割】ScreenFlash の見た目とアニメーション
+
+  画面全体を覆う板を、「濃い → 透明」へだんだん変えて消します。
+  時間と色は ScreenFlash.tsx から style で渡しているので、ここには書きません。
+*/
+
+.screen-flash {
+  position: fixed; /* 画面に固定する */
+  inset: 0; /* 上下左右ぴったり、画面全体を覆う */
+  pointer-events: none; /* クリックを下に通す（光っている間も作業できる） */
+  opacity: 0; /* アニメーションが終わったあとは透明 */
+  animation-name: screen-flash; /* 下の @keyframes screen-flash を使う */
+  animation-timing-function: ease-out; /* 最初は速く、最後はゆっくり消える */
+  animation-fill-mode: forwards; /* 終わったときの見た目（透明）のまま止める */
+}
+
+/* アニメーションの中身：最初の濃さ → 0（透明） */
+@keyframes screen-flash {
+  from {
+    /* --flash-max-opacity は ScreenFlash.tsx から渡される値（flashConfig.ts の FLASH_MAX_OPACITY） */
+    opacity: var(--flash-max-opacity);
+  }
+  to {
+    opacity: 0;
+  }
+}

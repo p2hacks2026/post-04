@@ -1,0 +1,25 @@
+/**
+ * 【このファイルの役割】React を起動する（画面側のスタート地点）
+ *
+ * index.html の <div id="root"> を探して、その中に <App /> を描きます。
+ * 全体にかかる CSS（styles/global.css）もここで読み込みます。
+ *
+ * ふだんこのファイルを触ることはほとんどありません。
+ * 演出を足すときは App.tsx を編集します。
+ */
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import App from './App';
+import './styles/global.css';
+
+// index.html の <div id="root"> を探す
+const rootElement = document.getElementById('root');
+if (!rootElement) throw new Error('#root が見つかりません');
+
+// <StrictMode> は開発中に「まちがいやすい書き方」を教えてくれるもの。
+// （開発中は useEffect が2回動くことがあるが、それは StrictMode のチェックなので正常）
+createRoot(rootElement).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);
