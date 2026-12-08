@@ -7,7 +7,7 @@
  *   例：{ "subcommand": "commit", "success": true, "hasCreatedCommit": true, "stats": { ... } }
  *
  * このファイルはそれを受け取って、そのまま画面（React）へ渡します。
- * 「どのイベントで演出を出すか」は画面側（hooks/useFlashTrigger.ts）で決めます。
+ * 「どのイベントで演出を出すか」は画面側（constants/effectRules.ts の対応表）で決めます。
  *
  * ▼ services/ フォルダについて
  *   パソコン側で動き続ける機能（WebSocket、シリアル通信など）を置く場所です。

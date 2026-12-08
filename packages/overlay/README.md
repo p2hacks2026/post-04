@@ -1,87 +1,165 @@
 # overlay（画面演出アプリ）
 
-パソコンの画面全体に **透明なウィンドウ** をかぶせて、その上に演出を出すアプリです。
+`dgit` で `push` などをしたときに、パソコンの画面の上に演出（エフェクト）を出すアプリです。
 Electron + React + TypeScript で作っています。
 
+- 画面全体に **透明なウィンドウ** をかぶせて、その上に演出を出します
 - 透明なので、ふだんは何も見えません
 - クリックは下のアプリにそのまま届くので、作業のじゃまになりません
-- 今は「**dgit で push すると、画面が一瞬白く光る**」機能だけが入っています
+- 今入っている演出は「**push すると画面が一瞬白く光る（ScreenFlash）**」の1つです
+
+## もくじ
+
+1. [はじめに知っておくこと（用語）](#1-はじめに知っておくこと用語)
+2. [動かしてみる](#2-動かしてみる)
+3. [全体のしくみ](#3-全体のしくみ)
+4. [フォルダとファイルの役割](#4-フォルダとファイルの役割)
+5. [演出のしくみ（対応表・回数・重ねがけ）](#5-演出のしくみ対応表回数重ねがけ)
+6. [新しい演出を作る（手順とお手本）](#6-新しい演出を作る手順とお手本)
+7. [調整できる値の一覧](#7-調整できる値の一覧)
+8. [コマンド一覧](#8-コマンド一覧)
+9. [困ったとき](#9-困ったとき)
+10. [参考リンク](#10-参考リンク)
 
 ---
 
-## まず動かしてみる（3ステップ）
+## 1. はじめに知っておくこと（用語）
 
-### 1. 必要なものを入れる（最初の1回だけ）
+このREADMEに出てくる言葉です。わからなくなったら、ここに戻ってきてください。
 
-`post-04/`（いちばん上のフォルダ）で実行します。
+| 言葉                       | 意味                                                                                            |
+| -------------------------- | ----------------------------------------------------------------------------------------------- |
+| **Electron**               | Web の技術（HTML・CSS・JavaScript）で、パソコン用のアプリを作る仕組み                           |
+| **React**                  | 画面を「部品」に分けて作るためのライブラリ                                                      |
+| **TypeScript**             | JavaScript に「型」を足した言語。まちがいを実行前に赤線で教えてくれる                           |
+| **main（メインプロセス）** | アプリのパソコン側。ウィンドウを作ったり、通信したりする。`src/main/`                           |
+| **renderer（画面側）**     | アプリの画面側。React で作る。`src/renderer/`                                                   |
+| **preload**                | main と画面をつなぐ「窓口」。安全のため、画面は main の機能を直接さわれない                     |
+| **IPC**                    | main と画面の間でメッセージを送る仕組み                                                         |
+| **WebSocket**              | アプリ同士でメッセージを送り合う仕組み。dgit → overlay の連絡に使う                             |
+| **コンポーネント（部品）** | React の画面の部品。名前は PascalCase（例：`ScreenFlash`）                                      |
+| **フック（hook）**         | React の部品で使い回せる処理。名前は `use` で始める（例：`useEffectPlays`）                     |
+| **props**                  | 部品に外から渡す値（例：`onFinish`）                                                            |
+| **dgit**                   | `git` の代わりに使うコマンド。git を実行したあと、結果を overlay に送ってくる（`packages/cli`） |
+| **演出（effect）**         | 画面に出すエフェクト。このアプリでは `effects/` に1つずつファイルで作る                         |
+
+---
+
+## 2. 動かしてみる
+
+コマンドは、すべて `post-04/`（いちばん上のフォルダ）で実行します。
+
+### 2-1. 必要なものを入れる（最初の1回だけ）
 
 ```bash
 npm install
 ```
 
-### 2. 起動する
+### 2-2. overlay を起動する
 
 ```bash
 npm run dev:overlay
 ```
 
-### 3. push してみる
+ターミナルに次の1行が出たら、準備完了です。dgit からの合図を待っている状態です。
 
-overlay を起動したまま、**別のターミナル**で dgit を使って push すると、画面が光ります。
+```
+[effectServer] ws://127.0.0.1:17394 で待っています
+```
+
+画面には何も見えませんが、正常です（透明なウィンドウなので）。
+
+### 2-3. 演出を出してみる
+
+overlay を起動したまま、**別のターミナル**を開いて、次のどちらかをします。
+
+**A. dgit で本当に push する**
 
 ```bash
 dgit push origin ブランチ名
 ```
 
 dgit の準備のしかたは `packages/cli/README.md` を見てください。
-dgit がまだ使えないときは、下の「[dgit なしで試す](#dgit-なしで試す)」の方法で試せます。
 
-止めるときは、overlay を起動したターミナルで `Ctrl + C` を押します。
+**B. dgit なしで、push の合図だけ送る（演出の確認はこちらが便利）**
+
+```bash
+node -e "const WebSocket = require('ws'); const socket = new WebSocket('ws://127.0.0.1:17394'); socket.on('open', () => { socket.send(JSON.stringify({ subcommand: 'push', success: true, stats: { linesAdded: 0, linesDeleted: 0, filesChanged: 0 } })); socket.close(); });"
+```
+
+これは、dgit が push したときに送るのと同じ形のデータです。画面が白く光れば成功です。
+`'push'` を `'add'` に変えて送ると、光らないことも確かめられます。
+
+### 2-4. 止める
+
+overlay を起動したターミナルで `Ctrl + C` を押します。
+
+### 2-5. どんなときに何が起きる？
+
+| やること                 | 起きること                                    |
+| ------------------------ | --------------------------------------------- |
+| 起動した直後             | 何も見えない（透明なウィンドウなので正常）    |
+| push が成功した          | 画面全体が白く「パッ」と光って、0.3秒で消える |
+| 続けて push した         | 前の光に重なって、また光る                    |
+| add・commit・status など | 光らない（今の設定では）                      |
+| push に失敗した          | 光らない                                      |
+| 光っている間にクリック   | 下のアプリにそのままクリックが届く            |
 
 ---
 
-## しくみ（push してから光るまで）
+## 3. 全体のしくみ
+
+### 3-1. 合図が届いてから光るまで
 
 ```
-dgit push（CLI）
-   ↓  WebSocket で結果（JSON）を送る … ws://127.0.0.1:17394
-[main]     services/effectServer.ts   … 結果を受け取る
-   ↓  IPC で画面へ渡す
-[preload]  preload.ts                  … main と画面の窓口
-   ↓
-[画面]     hooks/useFlashTrigger.ts    … 「push が成功した」ときだけ数える
-   ↓
-[画面]     effects/ScreenFlash.tsx     … 画面が光る ✨
+ dgit push
+   │ git を実行して、結果を JSON で送る
+   │ WebSocket（ws://127.0.0.1:17394）
+   ▼
+【main（パソコン側）】
+   services/effectServer.ts ……… 結果を受け取って、画面へ渡す
+   │ IPC
+   ▼
+【preload（窓口）】
+   preload.ts ………………………… window.overlayApi.onGitCommand を画面に用意する
+   │
+   ▼
+【renderer（画面側）】
+   ① hooks/useGitCommandEvent.ts … 結果を受け取る（受け取り係）
+   ② constants/effectRules.ts …… どの演出を何回出すかを決める（対応表）
+   ③ hooks/useEffectPlays.ts ……… 「再生中の一覧」に演出を足す（振り分け係）
+   ④ effects/EffectLayer.tsx ……… 一覧の演出を重ねて表示する（重ねる係）
+   ⑤ effects/ScreenFlash.tsx ……… 1回分の演出が再生される ✨
 ```
 
-dgit から届く結果は、たとえばこんな形です（型は `packages/shared/types.ts` の `GitCommandEvent`）。
+**演出を作る・調整するときに触るのは、画面側（renderer）だけです。** main・preload・dgit は触りません。
+
+### 3-2. dgit から届くデータの形
+
+型は `packages/shared/types.ts` の `GitCommandEvent` です。
 
 ```json
 {
-  "subcommand": "push",
+  "subcommand": "commit",
   "success": true,
-  "stats": { "linesAdded": 0, "linesDeleted": 0, "filesChanged": 0, "branchName": "feat-example" }
+  "hasCreatedCommit": true,
+  "stats": { "linesAdded": 12, "linesDeleted": 3, "filesChanged": 2, "branchName": "feat-example" }
 }
 ```
 
-dgit は `add` や `commit` などでも結果を送ってきます。光るのは、次の2つがそろったときだけです。
+| 項目               | 意味                                                                           |
+| ------------------ | ------------------------------------------------------------------------------ |
+| `subcommand`       | 何をしたか（`add` / `commit` / `push` / `pull` / `pr` など）                   |
+| `success`          | git が成功したか（終了コードが 0 なら `true`）                                 |
+| `hasCreatedCommit` | commit で本当にコミットができたか（commit のときだけ。`--dry-run` は `false`） |
+| `stats`            | 追加・削除した行数、変更したファイル数、ブランチ名など                         |
 
-- `subcommand` が `"push"`
-- `success` が `true`（git が成功した）
-
-Electron は、大きく 2 つの部分に分かれています。
-
-| 部分         | 何をするところ？                                              | フォルダ        |
-| ------------ | ------------------------------------------------------------- | --------------- |
-| **main**     | パソコン側の仕事（ウィンドウを作る、WebSocket・シリアル通信） | `src/main/`     |
-| **renderer** | 画面に映るところ（React で作る）                              | `src/renderer/` |
-
-安全のため、画面からはパソコンの機能を直接さわれません。
-そのため **preload** という「窓口」を通して、決めた機能だけを画面に渡しています。
+dgit は add・commit・status など、**どのコマンドでも**結果を送ってきます。
+どれで演出を出すかは、画面側の **対応表**（[5章](#5-演出のしくみ対応表回数重ねがけ)）で決めます。
 
 ---
 
-## フォルダとファイルの役割
+## 4. フォルダとファイルの役割
 
 ```
 packages/overlay/
@@ -89,285 +167,379 @@ packages/overlay/
 ├── tsconfig.json            TypeScript の設定
 ├── electron.vite.config.ts  ビルドの設定（main・preload・画面の場所）
 └── src/
-    ├── main/                ── パソコン側 ──
+    ├── main/                ── パソコン側（ふだんは触らない）──
     │   ├── index.ts         アプリの入り口（起動と終了）
     │   ├── window.ts        透明ウィンドウを作る / 画面へメッセージを送る
     │   ├── preload.ts       画面に渡す機能の窓口（window.overlayApi）
     │   ├── ipc/
     │   │   ├── index.ts     画面から頼まれたときの処理を登録する場所
-    │   │   └── channels.ts  IPC のチャンネル名（定数）
+    │   │   └── channels.ts  IPC のメッセージの名前（定数）
     │   ├── constants/
-    │   │   └── effectServerConfig.ts  WebSocket の待ち受け場所（ポート番号など）
+    │   │   └── effectServerConfig.ts  WebSocket の待ち受け場所（ポート番号）
     │   └── services/
-    │       └── effectServer.ts  dgit からの結果を受け取る WebSocket サーバー
+    │       └── effectServer.ts        dgit からの結果を受け取る WebSocket サーバー
     │
-    └── renderer/            ── 画面側（React）──
+    └── renderer/            ── 画面側（演出を作るのはここ）──
         ├── index.html       画面の土台
         ├── main.tsx         React を起動する
-        ├── App.tsx          画面のいちばん外側。演出はここに置く
+        ├── App.tsx          画面のいちばん外側。EffectLayer を置いているだけ
         ├── env.d.ts         window.overlayApi の型
-        ├── components/      ふつうの部品
-        ├── effects/         演出の部品（ScreenFlash.tsx など）
-        ├── hooks/           使い回す処理（useFlashTrigger.ts など）
-        ├── constants/       調整用の数値（flashConfig.ts など）
-        └── styles/          全体の CSS
+        ├── effects/         ★ 演出
+        │   ├── ScreenFlash.tsx      画面が光る演出（1回分の見た目）
+        │   ├── ScreenFlash.css      その見た目とアニメーション
+        │   ├── effectRegistry.ts    演出の「名前 → 部品」の登録簿
+        │   ├── effectTypes.ts       演出が受け取る props（onFinish）の型
+        │   └── EffectLayer.tsx      再生中の演出を重ねて表示する（重ねる係）
+        ├── constants/       ★ 調整用の値と対応表
+        │   ├── effectRules.ts       「どの結果 → どの演出を何回」の対応表
+        │   ├── effectPresets.ts     よく使う「演出 × 回数」に名前をつけたもの
+        │   ├── effectLayerConfig.ts くり返し・重ねがけの設定値
+        │   └── flashConfig.ts       ScreenFlash の時間・色・濃さ
+        ├── hooks/
+        │   ├── useGitCommandEvent.ts  dgit の結果を受け取る（受け取り係）
+        │   └── useEffectPlays.ts      対応表を見て、再生中の一覧を作る（振り分け係）
+        ├── components/      演出ではない、ふつうの部品（今は空）
+        └── styles/
+            └── global.css   画面全体の CSS（背景を透明にする）
 ```
 
 ### 迷ったらここに置く
 
-| 作りたいもの                      | 置く場所                   |
-| --------------------------------- | -------------------------- |
-| 新しい演出                        | `src/renderer/effects/`    |
-| 演出の時間・色・閾値などの数値    | `src/renderer/constants/`  |
-| WebSocket・シリアル通信           | `src/main/services/`       |
-| main 側の設定値（ポート番号など） | `src/main/constants/`      |
-| main ↔ 画面でやり取りする名前     | `src/main/ipc/channels.ts` |
-| CLI などと共通のデータの型        | `packages/shared/types.ts` |
+| 作りたいもの                         | 置く場所                                  |
+| ------------------------------------ | ----------------------------------------- |
+| 新しい演出                           | `src/renderer/effects/〇〇.tsx` と `.css` |
+| 演出の時間・色などの数値             | `src/renderer/constants/〇〇Config.ts`    |
+| どのコマンドで、どの演出を何回出すか | `src/renderer/constants/effectRules.ts`   |
+| よく使う「演出 × 回数」の組み合わせ  | `src/renderer/constants/effectPresets.ts` |
+| WebSocket・シリアル通信              | `src/main/services/`                      |
+| CLI などと共通のデータの型           | `packages/shared/types.ts`                |
+
+### 名前のつけ方（チームのルール）
+
+| 対象                 | ルール                | 例                                    |
+| -------------------- | --------------------- | ------------------------------------- |
+| 演出・部品のファイル | `PascalCase`          | `ScreenFlash.tsx`, `EffectLayer.tsx`  |
+| それ以外のファイル   | `camelCase`           | `effectRules.ts`, `useEffectPlays.ts` |
+| 定数（設定値）       | `UPPER_SNAKE_CASE`    | `FLASH_DURATION_MS`, `TRIPLE_FLASH`   |
+| 真偽値               | `is` / `has` で始める | `isFeverMode`, `hasCreatedCommit`     |
 
 ---
 
-## 光り方を変えてみる
+## 5. 演出のしくみ（対応表・回数・重ねがけ）
 
-`src/renderer/constants/flashConfig.ts` の数字を変えて保存するだけです。
+演出は、次の4つの役割に分かれています。
 
-```ts
-export const FLASH_DURATION_MS = 300; // 光っている時間（ミリ秒）
-export const FLASH_COLOR = '#ffffff'; // 光の色
-export const FLASH_MAX_OPACITY = 0.6; // いちばん明るいときの濃さ（0〜1）
-```
+| 役割           | ファイル                       | やること                                         |
+| -------------- | ------------------------------ | ------------------------------------------------ |
+| **対応表**     | `constants/effectRules.ts`     | どの結果で、どの演出を、何回出すかを書く         |
+| **振り分け係** | `hooks/useEffectPlays.ts`      | 対応表を見て、「再生中の一覧」に演出を足す       |
+| **重ねる係**   | `effects/EffectLayer.tsx`      | 一覧の演出を、重ねて表示する                     |
+| **演出**       | `effects/ScreenFlash.tsx` など | 1回分の見た目だけを書く。終わったら `onFinish()` |
 
-数値はコードの中に直接書かず、このように `constants/` にまとめます（チームのルールです）。
+ふだん触るのは **対応表** と **演出** だけです。振り分け係と重ねる係は、触らなくても動きます。
 
----
-
-## 実行の例：フラッシュを動かしてみる
-
-### 起動するとどうなる？
-
-```bash
-npm run dev:overlay
-```
-
-ターミナルには、だいたい次のように出ます（バージョンなどで少し違うことがあります）。
-
-```
-vite v8.x.x building ssr environment for development...
-✓ built in 40ms
-dev server running for the electron renderer process at:
-  ➜  Local:   http://localhost:5173/
-start electron app...
-```
-
-`start electron app...` が出たら起動完了です。
-
-そのあと、次の1行が出ていれば、dgit からの結果を待っている状態です。
-
-```
-[effectServer] ws://127.0.0.1:17394 で待っています
-```
-
-| やること                          | 起きること                                    |
-| --------------------------------- | --------------------------------------------- |
-| 起動した直後                      | 何も見えない（透明なウィンドウなので正常）    |
-| `dgit push` で push               | 画面全体が白く「パッ」と光って、0.3秒で消える |
-| 続けて push する                  | push するたびに光る                           |
-| `dgit add` や `dgit commit`       | 光らない                                      |
-| push に失敗した                   | 光らない                                      |
-| 光っている間にクリック            | 下のアプリにそのままクリックが届く            |
-| overlay のターミナルで `Ctrl + C` | アプリが終わる                                |
-
-### dgit なしで試す
-
-dgit がまだ使えないときは、dgit と同じ形の JSON を自分で送って試せます。
-overlay を起動したまま、別のターミナルで `post-04/` から実行してください。
-
-```bash
-node -e "const WebSocket = require('ws'); const socket = new WebSocket('ws://127.0.0.1:17394'); socket.on('open', () => { socket.send(JSON.stringify({ subcommand: 'push', success: true, stats: { linesAdded: 0, linesDeleted: 0, filesChanged: 0 } })); socket.close(); });"
-```
-
-画面が光れば成功です。`subcommand` を `'add'` に変えて送ると、光らないことも確かめられます。
-
----
-
-## フラッシュはこうやって作った（新しい演出を作るときのお手本）
-
-新しい演出を作るときは、この順番をまねすれば OK です。
-各ファイルの中にもくわしいコメントを書いてあるので、あわせて読んでください。
-
-```
-① 数値を決める     constants/flashConfig.ts
-② 合図の名前を決める ipc/channels.ts
-③ 合図を送る       services/effectServer.ts（main 側）
-④ 窓口を作る       preload.ts
-⑤ 合図を受け取る   hooks/useFlashTrigger.ts（画面側。光るタイミングもここで決める）
-⑥ 見た目を作る     effects/ScreenFlash.tsx + ScreenFlash.css
-⑦ 画面に置く       App.tsx
-```
-
-### ① 数値を決める（`src/renderer/constants/flashConfig.ts`）
-
-演出で使う数値を先に決めて、ここにまとめます。名前は `UPPER_SNAKE_CASE` です。
+### 5-1. 対応表（`constants/effectRules.ts`）
 
 ```ts
-export const FLASH_DURATION_MS = 300;
-export const FLASH_COLOR = '#ffffff';
-export const FLASH_MAX_OPACITY = 0.6;
-```
-
-### ② 合図の名前を決める（`src/main/ipc/channels.ts`）
-
-main から画面へ送るメッセージの名前です。送る側と受け取る側で同じ定数を使うので、打ち間違えが起きません。
-
-```ts
-export const IPC_CHANNELS = {
-  GIT_COMMAND_EVENT: 'git:command-event',
-} as const;
-```
-
-### ③ 合図を送る（`src/main/services/effectServer.ts`）
-
-dgit から結果が届いたら、`sendToOverlay()` で画面にそのまま渡します。
-（`sendToOverlay` は `window.ts` にある、画面へメッセージを送るための関数です）
-
-```ts
-server = new WebSocketServer({ host: EFFECT_SERVER_HOST, port: EFFECT_SERVER_PORT });
-
-server.on('connection', (socket) => {
-  socket.on('message', (data) => {
-    const event = parseGitCommandEvent(data); // JSON を読んで、形を確かめる
-    if (event) {
-      sendToOverlay(IPC_CHANNELS.GIT_COMMAND_EVENT, event);
-    }
-  });
-});
-```
-
-ポート番号（`17394`）は `src/main/constants/effectServerConfig.ts` にまとめてあります。
-CLI 側の送り先（`packages/cli/src/effectConfig.ts`）と同じにしておく必要があります。
-作った `startEffectServer()` は、`src/main/index.ts` で起動時に呼んでいます。
-
-### ④ 窓口を作る（`src/main/preload.ts`）
-
-画面は IPC を直接さわれないので、「結果を受け取る関数」を窓口に用意して渡します。
-
-```ts
-const overlayApi = {
-  onGitCommand: (callback: (event: GitCommandEvent) => void): (() => void) => {
-    const listener = (_ipcEvent: IpcRendererEvent, event: GitCommandEvent) => callback(event);
-    ipcRenderer.on(IPC_CHANNELS.GIT_COMMAND_EVENT, listener);
-    // 受け取りをやめる関数を返す（後片付け用）
-    return () => {
-      ipcRenderer.removeListener(IPC_CHANNELS.GIT_COMMAND_EVENT, listener);
-    };
+export const EFFECT_RULES: EffectRule[] = [
+  {
+    description: 'push が成功したとき', // 人が読むためのメモ
+    when: (event) => event.subcommand === 'push' && event.success, // この条件のときに
+    effects: ['ScreenFlash'], // この演出を出す
   },
+];
+```
+
+- 結果が届くたびに、表を**上から全部**見ます
+- `when` が `true` になった行の `effects` に書いた演出が、すべて再生されます
+- 1つの結果が、2つ以上の行に当てはまってもかまいません
+- 同じ演出が2つの行に当てはまったときは、回数が多いほうだけを使います（2重にはなりません）
+
+### 5-2. 回数を決める
+
+`effects` には3通りの書き方があり、まぜて書けます。
+
+| 書き方                                               | 意味                                                   |
+| ---------------------------------------------------- | ------------------------------------------------------ |
+| `'ScreenFlash'`                                      | 1回だけ再生                                            |
+| `{ name: 'ScreenFlash', times: 3, intervalMs: 150 }` | 0.15秒おきに3回再生（`intervalMs` を省くと 0.2秒おき） |
+| `TRIPLE_FLASH`                                       | `effectPresets.ts` で名前をつけた組み合わせ            |
+
+数字を直接書くのはルール違反（マジックナンバー）になります。ちょっと試すとき以外は **プリセット** を使ってください。
+
+```ts
+// constants/effectPresets.ts
+export const TRIPLE_FLASH: EffectPlan = {
+  name: 'ScreenFlash', // どの演出か
+  times: 3, // 何回か
+  intervalMs: FLASH_REPEAT_INTERVAL_MS, // 1回ごとの間（flashConfig.ts の 150）
 };
 ```
 
-これで、画面側から `window.overlayApi.onGitCommand(...)` が使えるようになります。
+```ts
+// constants/effectRules.ts で使う
+import { TRIPLE_FLASH } from './effectPresets';
 
-### ⑤ 合図を受け取る（`src/renderer/hooks/useFlashTrigger.ts`）
+// ...
+    effects: [TRIPLE_FLASH],
+```
 
-React のフックで結果を受け取り、「push が成功した」ときだけ回数を数えます。
-光るタイミングを変えたいときは、`shouldFlash` だけを書きかえます。
+### 5-3. 重ねがけ
+
+演出は「再生中の一覧」に**足すだけ**で、前のものは消しません。そのため、
+
+- 同じ行に書いた演出は、**同時に**始まって重なります
+- 前の演出が終わる前に次の合図が来ても、**上に重なって**再生されます
+- 演出は、終わったものから自分で消えていきます
+
+```
+push が成功した（effects: [TRIPLE_FLASH, 'RainbowGrass'] の場合）
+  すぐ      → [Flash#1, Grass#1]
+  0.15秒後  → [Flash#1, Grass#1, Flash#2]
+  0.3秒後   → [Grass#1, Flash#2, Flash#3]   ← Flash#1 は終わって消えた
+  …         → []                             ← 全部終わったら空っぽ
+```
+
+### 5-4. 例：コマンドごとに、演出と回数を変える
 
 ```ts
-function shouldFlash(event: GitCommandEvent): boolean {
-  return event.subcommand === 'push' && event.success;
-}
-
-export function useFlashTrigger(): number {
-  const [flashCount, setFlashCount] = useState(0);
-
-  useEffect(() => {
-    const unsubscribe = window.overlayApi.onGitCommand((event) => {
-      if (shouldFlash(event)) {
-        setFlashCount((count) => count + 1);
-      }
-    });
-    return unsubscribe; // 部品が消えるときに受け取りをやめる
-  }, []);
-
-  return flashCount;
-}
+export const EFFECT_RULES: EffectRule[] = [
+  {
+    description: 'push が成功したら、フラッシュ3回と、虹色の草2回',
+    when: (event) => event.subcommand === 'push' && event.success,
+    effects: [TRIPLE_FLASH, DOUBLE_RAINBOW_GRASS],
+  },
+  {
+    description: 'commit でコミットができたら、フラッシュ1回',
+    when: (event) =>
+      event.subcommand === 'commit' && event.success && event.hasCreatedCommit === true,
+    effects: ['ScreenFlash'],
+  },
+];
 ```
 
-### ⑥ 見た目を作る（`src/renderer/effects/ScreenFlash.tsx`）
-
-回数が増えるたびに、画面全体を覆う板を描きます。数値は ① のファイルから読み込みます。
-
-```tsx
-function ScreenFlash() {
-  const flashCount = useFlashTrigger();
-  if (flashCount === 0) return null;
-
-  const style = {
-    backgroundColor: FLASH_COLOR,
-    animationDuration: `${FLASH_DURATION_MS}ms`,
-    '--flash-max-opacity': FLASH_MAX_OPACITY,
-  } as CSSProperties;
-
-  // key が変わると板が作り直され、アニメーションが最初から再生される
-  return <div key={flashCount} className="screen-flash" style={style} />;
-}
-```
-
-消えていく動きは `ScreenFlash.css` の `@keyframes` で書いています。
-
-### ⑦ 画面に置く（`src/renderer/App.tsx`）
-
-```tsx
-<div className="overlay-root">
-  <ScreenFlash />
-</div>
-```
+（`RainbowGrass` と `DOUBLE_RAINBOW_GRASS` は説明のための例です。まだありません）
 
 ---
 
-## コマンド一覧
+## 6. 新しい演出を作る（手順とお手本）
+
+例として、画面全体をうっすら色づけて消える `ColorPulse` という演出を作り、push で 2 回出す流れを書きます。
+
+### 手順の全体
+
+| ステップ | やること                 | ファイル                                   |
+| -------- | ------------------------ | ------------------------------------------ |
+| 1        | 数値を決める             | `constants/colorPulseConfig.ts`（新規）    |
+| 2        | 1回分の見た目を作る      | `effects/ColorPulse.tsx` と `.css`（新規） |
+| 3        | 登録簿に登録する         | `effects/effectRegistry.ts`                |
+| 4        | 回数のプリセットを作る   | `constants/effectPresets.ts`               |
+| 5        | いつ出すかを対応表に書く | `constants/effectRules.ts`                 |
+| 6        | 動かして確かめる         | [2-3 の B](#2-3-演出を出してみる) の合図   |
+
+`App.tsx`・main・preload は**触りません**。
+
+### ステップ1：数値を決める（`constants/colorPulseConfig.ts`）
+
+```ts
+// ColorPulse の調整用の値
+export const COLOR_PULSE_DURATION_MS = 600; // 消えるまでの時間（ミリ秒）
+export const COLOR_PULSE_COLOR = '#7c4dff'; // 色
+export const COLOR_PULSE_MAX_OPACITY = 0.3; // いちばん濃いときの濃さ（0〜1）
+export const COLOR_PULSE_REPEAT_INTERVAL_MS = 300; // くり返すときの間（ミリ秒）
+```
+
+### ステップ2：1回分の見た目を作る（`effects/ColorPulse.tsx` と `ColorPulse.css`）
+
+演出の部品は、次の **3つのルール** を守ります。
+
+1. props として `EffectProps`（`onFinish`）を受け取る
+2. 再生が終わったら、**必ず** `onFinish()` を呼ぶ（呼ばないと画面に残り続ける）
+3. CSS に `pointer-events: none` を入れる（入れないと下のアプリをクリックできなくなる）
+
+```tsx
+// effects/ColorPulse.tsx
+import type { CSSProperties } from 'react';
+import {
+  COLOR_PULSE_COLOR,
+  COLOR_PULSE_DURATION_MS,
+  COLOR_PULSE_MAX_OPACITY,
+} from '../constants/colorPulseConfig';
+import type { EffectProps } from './effectTypes';
+import './ColorPulse.css';
+
+function ColorPulse({ onFinish }: EffectProps) {
+  const style = {
+    backgroundColor: COLOR_PULSE_COLOR,
+    animationDuration: `${COLOR_PULSE_DURATION_MS}ms`,
+    '--color-pulse-max-opacity': COLOR_PULSE_MAX_OPACITY,
+  } as CSSProperties;
+
+  // アニメーションが終わったら onFinish を呼ぶ → 画面から消える
+  return <div className="color-pulse" style={style} onAnimationEnd={onFinish} />;
+}
+
+export default ColorPulse;
+```
+
+```css
+/* effects/ColorPulse.css */
+.color-pulse {
+  position: fixed;
+  inset: 0;
+  pointer-events: none; /* ← 必ず入れる */
+  opacity: 0;
+  animation-name: color-pulse;
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: forwards;
+}
+
+@keyframes color-pulse {
+  0% {
+    opacity: 0;
+  }
+  50% {
+    opacity: var(--color-pulse-max-opacity);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+```
+
+### ステップ3：登録簿に登録する（`effects/effectRegistry.ts`）
+
+```ts
+import ColorPulse from './ColorPulse'; // ← 足す
+import ScreenFlash from './ScreenFlash';
+
+export const EFFECT_REGISTRY = {
+  ScreenFlash,
+  ColorPulse, // ← 足す
+} satisfies Record<string, ComponentType<EffectProps>>;
+```
+
+ここに書いた名前（`ColorPulse`）が、対応表で使う名前になります。
+登録を忘れると、ステップ4・5 で赤線（型のエラー）が出るので気づけます。
+
+### ステップ4：回数のプリセットを作る（`constants/effectPresets.ts`）
+
+```ts
+import { COLOR_PULSE_REPEAT_INTERVAL_MS } from './colorPulseConfig';
+
+export const DOUBLE_COLOR_PULSE: EffectPlan = {
+  name: 'ColorPulse',
+  times: 2,
+  intervalMs: COLOR_PULSE_REPEAT_INTERVAL_MS,
+};
+```
+
+### ステップ5：いつ出すかを対応表に書く（`constants/effectRules.ts`）
+
+```ts
+import { DOUBLE_COLOR_PULSE } from './effectPresets';
+
+// ...
+  {
+    description: 'push が成功したとき',
+    when: (event) => event.subcommand === 'push' && event.success,
+    effects: ['ScreenFlash', DOUBLE_COLOR_PULSE], // フラッシュ1回 + ColorPulse 2回を同時に
+  },
+```
+
+### ステップ6：動かして確かめる
+
+1. `npm run dev:overlay` で起動する（もう起動していれば、保存するだけで反映されます）
+2. 別のターミナルで、[2-3 の B](#2-3-演出を出してみる) の合図を送る
+3. フラッシュと、紫色のふわっとした光が出れば成功です
+
+> **コツ**：動きをじっくり見たいときは、`constants/` の時間を一時的に長くすると（例：600 → 3000）見やすくなります。
+
+---
+
+## 7. 調整できる値の一覧
+
+| ファイル                                  | 名前                         | 今の値      | 意味                                            |
+| ----------------------------------------- | ---------------------------- | ----------- | ----------------------------------------------- |
+| `renderer/constants/flashConfig.ts`       | `FLASH_DURATION_MS`          | `300`       | フラッシュが消えるまでの時間（ミリ秒）          |
+|                                           | `FLASH_COLOR`                | `'#ffffff'` | フラッシュの色                                  |
+|                                           | `FLASH_MAX_OPACITY`          | `0.6`       | フラッシュのいちばん明るいときの濃さ（0〜1）    |
+|                                           | `FLASH_REPEAT_INTERVAL_MS`   | `150`       | `TRIPLE_FLASH` の1回ごとの間（ミリ秒）          |
+| `renderer/constants/effectLayerConfig.ts` | `DEFAULT_REPEAT_INTERVAL_MS` | `200`       | `intervalMs` を省いたときの間（ミリ秒）         |
+|                                           | `MAX_REPEAT_TIMES`           | `10`        | 1回の合図でくり返せる回数の上限                 |
+|                                           | `MAX_ACTIVE_EFFECTS`         | `30`        | 同時に重ねて出せる演出の数の上限                |
+| `main/constants/effectServerConfig.ts`    | `EFFECT_SERVER_PORT`         | `17394`     | dgit から受け取るポート番号（CLI と同じにする） |
+
+---
+
+## 8. コマンド一覧
 
 `post-04/`（いちばん上のフォルダ）で実行します。
 
-| コマンド                | 何が起きる？                               |
-| ----------------------- | ------------------------------------------ |
-| `npm run dev:overlay`   | 開発用に起動（保存すると画面がすぐ変わる） |
-| `npm run build:overlay` | 配る用にビルド（`out/` にできる）          |
-| `npm run typecheck`     | 型のまちがいがないか調べる                 |
-| `npm run lint`          | ESLint でコードをチェック                  |
-| `npm run format`        | Prettier で見た目を整える                  |
+| コマンド                | 何が起きる？                                       |
+| ----------------------- | -------------------------------------------------- |
+| `npm install`           | 必要なものを入れる（最初の1回）                    |
+| `npm run dev:overlay`   | 開発用に起動（保存すると画面がすぐ変わる）         |
+| `npm run build:overlay` | 配る用にビルド（`packages/overlay/out/` にできる） |
+| `npm run typecheck`     | 型のまちがいがないか調べる                         |
+| `npm run lint`          | ESLint でコードをチェック                          |
+| `npm run format`        | Prettier で見た目を整える                          |
 
 ---
 
-## 困ったとき
+## 9. 困ったとき
 
 **`Error: Electron uninstall` と出て起動しない**
-Electron 本体のダウンロードが終わっていません。次のコマンドを実行してください。
+Electron 本体のダウンロードが終わっていません。次を実行してから、もう一度起動してください。
 
 ```bash
 node node_modules/electron/install.js
 ```
 
-**push しても光らない**
+**合図を送っても光らない**
 
-- overlay のターミナルに `[effectServer] ws://127.0.0.1:17394 で待っています` が出ているか確かめてください
-- `演出サーバーを起動できませんでした` と出ていたら、ポート `17394` を別のアプリが使っています。overlay を二重に起動していないか確かめてください
-- `git push` ではなく `dgit push` を使っているか確かめてください
-- 「dgit なしで試す」のコマンドで光るなら、overlay は正常です。dgit 側の送り先を確かめてください
+- overlay のターミナルに `[effectServer] ws://127.0.0.1:17394 で待っています` が出ているか確かめる
+- `演出サーバーを起動できませんでした` と出ていたら、ポート `17394` を別のアプリが使っています。overlay を2つ起動していないか確かめてください
+- `git push` ではなく `dgit push` を使っているか確かめる
+- [2-3 の B](#2-3-演出を出してみる) の合図で光るなら、overlay は正常です。dgit 側を確かめてください
+- 対応表（`effectRules.ts`）の `when` の条件が合っているか確かめる
 
-**型のエラーで `@dgit/shared` が見つからないと出る**
-`@dgit/shared` の型ファイルは、ビルドしてできるものです。`npm run dev:overlay` などは自動でビルドしますが、エディタで赤線が出るときは次を実行してください。
+**作った演出が出ない**
+
+- `effects/effectRegistry.ts` に登録したか
+- `constants/effectRules.ts` の `effects` に名前を書いたか
+- 赤線（型のエラー）が出ていないか（`npm run typecheck` で確かめられます）
+
+**演出が画面に残ったまま消えない**
+演出の部品で `onFinish()` を呼んでいるか確かめてください。CSS のアニメーションを使うなら、`onAnimationEnd={onFinish}` を付けます。
+
+**演出が出ている間、下のアプリをクリックできない**
+演出の CSS に `pointer-events: none` が入っているか確かめてください。
+
+**エディタで `@dgit/shared` が見つからないと赤線が出る**
+型のファイルはビルドしてできるものです。次を実行してください（`npm run dev:overlay` などは自動でやります）。
 
 ```bash
 npm run build -w @dgit/shared
 ```
 
 **画面に何も出ない**
-正常です。透明なウィンドウなので、演出が出るまでは何も見えません。
+起動しただけなら正常です。透明なウィンドウなので、演出が出るまでは何も見えません。
+
+**エラーをくわしく見たい（開発者ツールを開きたい）**
+overlay はクリックが効かないので、右クリックで開発者ツールを開けません。確かめるあいだだけ、`src/main/window.ts` の `overlayWindow.loadURL(devServerUrl);` の下に次の1行を足すと、別ウィンドウで開きます。終わったら必ず消してください。
+
+```ts
+overlayWindow.webContents.openDevTools({ mode: 'detach' });
+```
 
 ---
 
-## 参考リンク
+## 10. 参考リンク
 
 - Electron 公式（日本語）：https://www.electronjs.org/ja/docs/latest/
 - main と画面のやり取り（IPC）：https://www.electronjs.org/docs/latest/tutorial/ipc
 - React 公式チュートリアル（日本語）：https://ja.react.dev/learn
+- TypeScript 公式（日本語）：https://www.typescriptlang.org/ja/docs/
 - electron-vite：https://electron-vite.org/
+- CSS アニメーション（MDN）：https://developer.mozilla.org/ja/docs/Web/CSS/CSS_animations/Using_CSS_animations
