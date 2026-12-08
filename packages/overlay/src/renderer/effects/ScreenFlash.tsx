@@ -2,7 +2,7 @@
  * 【このファイルの役割】画面全体を一瞬光らせる演出の部品（コンポーネント）
  *
  * このファイルには「1回分の見た目」だけを書きます。「いつ・何回光るか」は書きません。
- * （いつ・何回光るかは constants/effectRules.ts の対応表で決める）
+ * （何回光るかは constants/effectPresets.ts、いつ光るかは constants/effectRules.ts で決める）
  *
  * 動き：
  *   1. EffectLayer から、再生1回ごとにこの部品が1つ作られる
