@@ -1,13 +1,17 @@
 /**
  * 【このファイルの役割】画面全体を一瞬光らせる演出の部品（コンポーネント）
  *
- * このファイルには「見た目」だけを書きます。「いつ光るか」は書きません。
- * （いつ光るかは constants/effectRules.ts の対応表で決めて、App.tsx から playCount で渡される）
+ * このファイルには「1回分の見た目」だけを書きます。「いつ・何回光るか」は書きません。
+ * （いつ・何回光るかは constants/effectRules.ts の対応表で決める）
  *
  * 動き：
- *   1. App.tsx から playCount（再生回数）を受け取る
- *   2. playCount が増えるたびに、画面全体を覆う白い板を描く
- *   3. ScreenFlash.css のアニメーションで、板がだんだん透明になって消える
+ *   1. EffectLayer から、再生1回ごとにこの部品が1つ作られる
+ *   2. 画面全体を覆う白い板を描く
+ *   3. ScreenFlash.css のアニメーションで、板がだんだん透明になる
+ *   4. アニメーションが終わったら onFinish を呼ぶ → 一覧から消えて、画面からなくなる
+ *
+ * くり返し（n 回）や重ねがけは、hooks/useEffectPlays.ts と effects/EffectLayer.tsx がやるので、
+ * この部品は気にしなくてよい。
  *
  * 色・時間・濃さは constants/flashConfig.ts から読み込んでいます（ここに数値は書かない）。
  *
@@ -16,17 +20,10 @@
  */
 import type { CSSProperties } from 'react';
 import { FLASH_COLOR, FLASH_DURATION_MS, FLASH_MAX_OPACITY } from '../constants/flashConfig';
+import type { EffectProps } from './effectTypes';
 import './ScreenFlash.css';
 
-interface ScreenFlashProps {
-  // 再生回数。増えるたびに、最初から再生し直す
-  playCount: number;
-}
-
-function ScreenFlash({ playCount }: ScreenFlashProps) {
-  // まだ一度も再生していなければ、何も描かない（null を返すと何も出ない）
-  if (playCount === 0) return null;
-
+function ScreenFlash({ onFinish }: EffectProps) {
   // 設定ファイルの値を、この板の見た目（style）に入れる
   const style = {
     backgroundColor: FLASH_COLOR, // 板の色
@@ -34,10 +31,8 @@ function ScreenFlash({ playCount }: ScreenFlashProps) {
     '--flash-max-opacity': FLASH_MAX_OPACITY, // CSS 側で使う「最初の濃さ」
   } as CSSProperties;
 
-  // ポイント：key={playCount}
-  // key が変わると、React は板を「新しく作り直す」。
-  // そのおかげで、続けて再生しても毎回アニメーションが最初から始まる。
-  return <div key={playCount} className="screen-flash" style={style} />;
+  // アニメーションが終わったら onFinish を呼ぶ → 一覧から消える
+  return <div className="screen-flash" style={style} onAnimationEnd={onFinish} />;
 }
 
 export default ScreenFlash;

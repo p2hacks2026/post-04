@@ -60,7 +60,7 @@ export const EFFECT_RULES: EffectRule[] = [
   // {
   //   description: 'commit で本当にコミットができたとき（--dry-run などでは出ない）',
   //   when: (event) =>
-  //     event.subcommand === 'commit' && event.success && event.hasCreatedCommit === true,
+  //     event.subcommand === 'commit' && event.success ,
   //   effects: ['ScreenFlash'],
   // },
 
