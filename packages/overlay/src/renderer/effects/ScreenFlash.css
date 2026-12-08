@@ -9,7 +9,7 @@
   position: fixed; /* 画面に固定する */
   inset: 0; /* 上下左右ぴったり、画面全体を覆う */
   pointer-events: none; /* クリックを下に通す（光っている間も作業できる） */
-  opacity: 0; /* アニメーションが終わったあとは透明 */
+  opacity: 0; /* アニメーションが終わったあとは透明（すぐ onFinish で画面から消える） */
   animation-name: screen-flash; /* 下の @keyframes screen-flash を使う */
   animation-timing-function: ease-out; /* 最初は速く、最後はゆっくり消える */
   animation-fill-mode: forwards; /* 終わったときの見た目（透明）のまま止める */

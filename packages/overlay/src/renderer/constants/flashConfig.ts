@@ -17,3 +17,6 @@ export const FLASH_COLOR = '#ffffff';
 
 // いちばん明るいときの濃さ（0 = 透明 〜 1 = まったく透けない）
 export const FLASH_MAX_OPACITY = 0.6;
+
+// 何回か続けて光らせるときの、1回ごとの間（ミリ秒）。constants/effectPresets.ts で使う
+export const FLASH_REPEAT_INTERVAL_MS = 150;
