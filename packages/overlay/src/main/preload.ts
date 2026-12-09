@@ -36,6 +36,10 @@ const overlayApi = {
       ipcRenderer.removeListener(IPC_CHANNELS.GIT_COMMAND_EVENT, listener);
     };
   },
+  /** 目視レビュー時だけ、React の受信準備が終わったことを main に知らせる。 */
+  notifyVisualReviewReady: (): void => {
+    ipcRenderer.send(IPC_CHANNELS.VISUAL_REVIEW_READY);
+  },
 };
 
 // 箱の「型」を外に出す。renderer/env.d.ts がこれを使って window.overlayApi の型を決める

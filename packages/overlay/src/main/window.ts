@@ -12,26 +12,40 @@
  */
 import { BrowserWindow, screen } from 'electron';
 import { join } from 'node:path';
+import {
+  VISUAL_REVIEW_BACKGROUND_COLOR,
+  VISUAL_REVIEW_HEIGHT,
+  VISUAL_REVIEW_WIDTH,
+} from './constants/visualReviewConfig';
 
 // 作ったウィンドウをここに覚えておく（まだ無いときは null）
 let overlayWindow: BrowserWindow | null = null;
 
 export function createOverlayWindow(): BrowserWindow {
+  const isVisualReview = process.env.DGIT_VISUAL_REVIEW === '1';
   // メインのディスプレイの位置と大きさを調べる（画面全体を覆うため）
   const { bounds } = screen.getPrimaryDisplay();
 
   overlayWindow = new BrowserWindow({
-    // 位置と大きさを、ディスプレイとぴったり同じにする
-    x: bounds.x,
-    y: bounds.y,
-    width: bounds.width,
-    height: bounds.height,
-    transparent: true, // 背景を透明にする
-    frame: false, // タイトルバーや枠を消す
-    hasShadow: false, // ウィンドウの影を消す
-    resizable: false, // 大きさを変えられないようにする
-    skipTaskbar: true, // タスクバー（Windows）に出さない
-    alwaysOnTop: true, // いつも一番手前に出す
+    ...(isVisualReview
+      ? {
+          width: VISUAL_REVIEW_WIDTH,
+          height: VISUAL_REVIEW_HEIGHT,
+          center: true,
+          backgroundColor: VISUAL_REVIEW_BACKGROUND_COLOR,
+        }
+      : {
+          x: bounds.x,
+          y: bounds.y,
+          width: bounds.width,
+          height: bounds.height,
+          transparent: true,
+          frame: false,
+          hasShadow: false,
+          resizable: false,
+          skipTaskbar: true,
+          alwaysOnTop: true,
+        }),
     show: false, // 準備ができるまでは表示しない（ちらつき防止）
     webPreferences: {
       // 画面が読み込まれる前に動く「窓口」ファイル（preload.ts をビルドしたもの）
@@ -44,15 +58,20 @@ export function createOverlayWindow(): BrowserWindow {
   });
 
   // クリックを下のアプリに通す（これが無いと、透明でもクリックが効かなくなる）
-  overlayWindow.setIgnoreMouseEvents(true, { forward: true });
-  // どのデスクトップ（Mac の操作スペース）でも、全画面のアプリの上でも表示する
-  overlayWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
-  // 'screen-saver' はとても高い位置。ほとんどのウィンドウより手前に出る
-  overlayWindow.setAlwaysOnTop(true, 'screen-saver');
+  if (!isVisualReview) {
+    overlayWindow.setIgnoreMouseEvents(true, { forward: true });
+    // どのデスクトップ（Mac の操作スペース）でも、全画面のアプリの上でも表示する
+    overlayWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+    // 'screen-saver' はとても高い位置。ほとんどのウィンドウより手前に出る
+    overlayWindow.setAlwaysOnTop(true, 'screen-saver');
+  }
 
   // 準備ができたら表示する。showInactive は「フォーカスを奪わずに表示」
   // （ふつうの show だと、今使っているアプリから入力先が移ってしまう）
-  overlayWindow.once('ready-to-show', () => overlayWindow?.showInactive());
+  overlayWindow.once('ready-to-show', () => {
+    if (isVisualReview) overlayWindow?.show();
+    else overlayWindow?.showInactive();
+  });
 
   // ウィンドウが閉じたら、覚えていたものを消しておく
   overlayWindow.on('closed', () => {
@@ -65,9 +84,13 @@ export function createOverlayWindow(): BrowserWindow {
   //   - ビルド後：作られた HTML ファイルを開く
   const devServerUrl = process.env['ELECTRON_RENDERER_URL'];
   if (devServerUrl) {
-    overlayWindow.loadURL(devServerUrl);
+    const url = new URL(devServerUrl);
+    if (isVisualReview) url.searchParams.set('visualReview', '1');
+    overlayWindow.loadURL(url.toString());
   } else {
-    overlayWindow.loadFile(join(__dirname, '../renderer/index.html'));
+    overlayWindow.loadFile(join(__dirname, '../renderer/index.html'), {
+      query: isVisualReview ? { visualReview: '1' } : {},
+    });
   }
 
   return overlayWindow;

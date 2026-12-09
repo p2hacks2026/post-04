@@ -16,25 +16,34 @@ import { createOverlayWindow } from './window';
 import { registerIpcHandlers } from './ipc';
 import { startEffectServer, stopEffectServer } from './services/effectServer';
 import { startSerialBridge, stopSerialBridge } from './services/serialBridge';
+import { startVisualReview, stopVisualReview } from './services/visualReview';
+
+const isVisualReview = process.env.DGIT_VISUAL_REVIEW === '1';
 
 // app.whenReady() は「Electron の準備ができたら」という意味。
 // 準備ができる前にウィンドウを作るとエラーになるので、必ずこの中で作る
 app.whenReady().then(() => {
   registerIpcHandlers();
+  if (isVisualReview) startVisualReview();
   createOverlayWindow();
 
   // CLI の結果を受け取るサーバーと、Arduino とのシリアル通信を開始する。
-  startEffectServer();
-  startSerialBridge();
+  if (!isVisualReview) {
+    startEffectServer();
+    startSerialBridge();
+  }
 
   // Mac で Dock のアイコンを押したとき、ウィンドウが無ければ作り直す
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createOverlayWindow();
-  });
+  if (!isVisualReview) {
+    app.on('activate', () => {
+      if (BrowserWindow.getAllWindows().length === 0) createOverlayWindow();
+    });
+  }
 });
 
 // アプリ終了時は WebSocket とシリアルポートを閉じる。
 app.on('will-quit', () => {
+  stopVisualReview();
   stopEffectServer();
   stopSerialBridge();
 });
@@ -42,5 +51,5 @@ app.on('will-quit', () => {
 // ウィンドウが全部閉じたらアプリを終わらせる
 // （Mac は「ウィンドウを閉じてもアプリは残る」のがふつうなので終わらせない）
 app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') app.quit();
+  if (isVisualReview || process.platform !== 'darwin') app.quit();
 });

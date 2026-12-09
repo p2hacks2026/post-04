@@ -11,4 +11,6 @@
 export const IPC_CHANNELS = {
   // dgit（CLI）から git コマンドの結果が届いたことを、画面に知らせる合図
   GIT_COMMAND_EVENT: 'git:command-event',
+  // 目視レビューで、画面側のイベント受信準備が終わったことを main に知らせる。
+  VISUAL_REVIEW_READY: 'visual-review:ready',
 } as const; // as const … 中身を書きかえられないようにする（型も文字列そのものになる）
