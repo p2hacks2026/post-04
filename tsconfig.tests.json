@@ -9,5 +9,11 @@
     "skipLibCheck": true,
     "types": ["node", "vite/client"]
   },
-  "include": ["vitest.config.mts", "packages/cli/tests/**/*.ts", "packages/overlay/tests/**/*.ts"]
+  "include": [
+    "vitest.config.mts",
+    "packages/cli/tests/**/*.ts",
+    "packages/overlay/tests/**/*.ts",
+    "packages/overlay/tests/**/*.tsx",
+    "packages/overlay/src/renderer/env.d.ts"
+  ]
 }

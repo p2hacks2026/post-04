@@ -18,4 +18,10 @@ describe('effectRules', () => {
       'TRIPLE_FLASH',
     );
   });
+
+  it('push 以外の成功時に push 用演出を選ばない', () => {
+    expect(matchedEffects({ subcommand: 'commit', success: true, stats })).not.toContain(
+      'TRIPLE_FLASH',
+    );
+  });
 });

@@ -23,8 +23,11 @@ const isVisualReview = process.env.DGIT_VISUAL_REVIEW === '1';
 // app.whenReady() は「Electron の準備ができたら」という意味。
 // 準備ができる前にウィンドウを作るとエラーになるので、必ずこの中で作る
 app.whenReady().then(() => {
+  if (isVisualReview && !startVisualReview()) {
+    app.exit(1);
+    return;
+  }
   registerIpcHandlers();
-  if (isVisualReview) startVisualReview();
   createOverlayWindow();
 
   // CLI の結果を受け取るサーバーと、Arduino とのシリアル通信を開始する。

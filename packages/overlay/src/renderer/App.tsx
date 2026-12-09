@@ -11,9 +11,10 @@
  *   3. constants/effectPresets.ts に、何回・どのくらいの間で出すかをプリセットとして書く
  *   4. constants/effectRules.ts に、いつそのプリセットを出すかを書く
  */
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { EFFECT_RULES } from './constants/effectRules';
 import EffectLayer from './effects/EffectLayer';
+import type { EffectName } from './effects/effectRegistry';
 import { useEffectPlays } from './hooks/useEffectPlays';
 import './styles/visualReview.css';
 
@@ -22,21 +23,47 @@ const isVisualReview = new URLSearchParams(window.location.search).get('visualRe
 function App() {
   // いま再生中の演出の一覧と、終わったときに一覧から消す関数
   const { activePlays, finishPlay, latestEvent } = useEffectPlays();
+  const [reviewEffect, setReviewEffect] = useState<{ name: EffectName; playing: boolean } | null>(
+    null,
+  );
   const hasConfiguredEffect =
     latestEvent !== null && EFFECT_RULES.some((rule) => rule.when(latestEvent));
 
   useEffect(() => {
-    if (isVisualReview) window.overlayApi.notifyVisualReviewReady();
+    if (!isVisualReview) return;
+    const unsubscribe = window.overlayApi.onVisualReviewEffect((name) => {
+      setReviewEffect({ name, playing: true });
+    });
+    window.overlayApi.notifyVisualReviewReady();
+    return unsubscribe;
   }, []);
+
+  function finishReviewEffect() {
+    if (!reviewEffect?.playing) return;
+    setReviewEffect({ ...reviewEffect, playing: false });
+    window.overlayApi.notifyVisualReviewEffectFinished();
+  }
 
   return (
     // overlay-root は画面全体を覆う透明な箱（styles/global.css で指定）
     <div className="overlay-root">
-      <EffectLayer activePlays={activePlays} onFinish={finishPlay} />
+      {reviewEffect ? (
+        <EffectLayer
+          activePlays={reviewEffect.playing ? [{ id: 0, name: reviewEffect.name }] : []}
+          onFinish={finishReviewEffect}
+        />
+      ) : (
+        <EffectLayer activePlays={activePlays} onFinish={finishPlay} />
+      )}
       {isVisualReview && (
         <div className="visual-review-panel" data-testid="visual-review-panel" aria-live="polite">
           <strong>演出の目視レビュー</strong>
-          {latestEvent ? (
+          {reviewEffect ? (
+            <>
+              <span>単体再生 / {reviewEffect.name}</span>
+              <span>{reviewEffect.playing ? '再生中' : '再生完了'}</span>
+            </>
+          ) : latestEvent ? (
             <>
               <span>
                 {latestEvent.subcommand} / {latestEvent.success ? '成功' : '失敗'}

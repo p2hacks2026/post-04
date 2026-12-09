@@ -110,4 +110,21 @@ describe('serialBridge', () => {
     expect(takePendingPush).toHaveBeenCalledTimes(1);
     expect(runDgitPush).not.toHaveBeenCalled();
   });
+
+  it('待機中の対象がない場合は push しない', () => {
+    vi.mocked(takePendingPush).mockReturnValue(null);
+
+    currentPort().parser.emit('data', 'PUSHED');
+
+    expect(isPushTargetCurrent).not.toHaveBeenCalled();
+    expect(runDgitPush).not.toHaveBeenCalled();
+  });
+
+  it('シリアルポート未接続時は READY を書き込まない', () => {
+    currentPort().isOpen = false;
+
+    sendReadyToArduino();
+
+    expect(currentPort().writes).toEqual([]);
+  });
 });

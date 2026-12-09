@@ -28,4 +28,16 @@ describe('parseNumstat', () => {
       filesChanged: 1,
     });
   });
+
+  it('CRLF と rename 後のファイル名を扱い、不正な行数を除外する', () => {
+    expect(
+      parseNumstat(
+        '2\t1\tsrc/old.js => src/new.py\r\n3\t0\tsrc/old.py => src/new.md\r\ninvalid\t0\tsrc/broken.ts\r\n',
+      ),
+    ).toEqual({ linesAdded: 2, linesDeleted: 1, filesChanged: 1 });
+  });
+
+  it('空の入力や末尾の空行では変更を数えない', () => {
+    expect(parseNumstat('\n')).toEqual({ linesAdded: 0, linesDeleted: 0, filesChanged: 0 });
+  });
 });

@@ -61,6 +61,13 @@ describe('physicalPush', () => {
     expect(isPushTargetCurrent(push)).toBe(false);
   });
 
+  it('HEAD が同じでもブランチが変わった場合は push を拒否する', () => {
+    const push = makeCommittedPush();
+    execFileSync('git', ['switch', '-c', 'test-other-branch'], { cwd: repo.path });
+
+    expect(isPushTargetCurrent(push)).toBe(false);
+  });
+
   it('リポジトリがなくなった場合は push を拒否する', () => {
     const push = makeCommittedPush();
     repo.cleanup();

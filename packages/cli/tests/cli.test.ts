@@ -87,13 +87,17 @@ describe('dgit CLI', () => {
           cwd: repo.path,
           encoding: 'utf8',
         }).trim();
+        const repositoryPath = execFileSync('git', ['rev-parse', '--show-toplevel'], {
+          cwd: repo.path,
+          encoding: 'utf8',
+        }).trim();
 
         expect(result.exitCode).toBe(0);
         expect(event).toMatchObject({
           subcommand: 'commit',
           success: true,
           hasCreatedCommit: true,
-          repositoryPath: repo.path,
+          repositoryPath,
           commitHash: hash,
           stats: {
             linesAdded: 2,

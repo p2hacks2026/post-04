@@ -26,10 +26,10 @@ import { setPendingPush } from './physicalPush';
 let server: WebSocketServer | null = null;
 
 // サーバーを起動して、dgit からの接続を待つ（index.ts から起動時に呼ばれる）
-export function startEffectServer(): void {
-  if (server) return;
+export function startEffectServer(port = EFFECT_SERVER_PORT): WebSocketServer {
+  if (server) return server;
 
-  server = new WebSocketServer({ host: EFFECT_SERVER_HOST, port: EFFECT_SERVER_PORT });
+  server = new WebSocketServer({ host: EFFECT_SERVER_HOST, port });
 
   // dgit がつないできたとき
   server.on('connection', (socket) => {
@@ -70,8 +70,12 @@ export function startEffectServer(): void {
   });
 
   server.on('listening', () => {
-    console.log(`[effectServer] ws://${EFFECT_SERVER_HOST}:${EFFECT_SERVER_PORT} で待っています`);
+    const address = server?.address();
+    const listeningPort = address && typeof address !== 'string' ? address.port : port;
+    console.log(`[effectServer] ws://${EFFECT_SERVER_HOST}:${listeningPort} で待っています`);
   });
+
+  return server;
 }
 
 // サーバーを止める（index.ts から、アプリが終わるときに呼ばれる）
