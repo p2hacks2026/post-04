@@ -38,4 +38,8 @@ export interface GitCommandEvent {
   stats: GitOperationStats;
   /** commit の前後で HEAD が変わったか．commit 以外では省略． */
   hasCreatedCommit?: boolean;
+  /** コミットした Git リポジトリのルートディレクトリ。実際にコミットを作成した場合だけ設定する。 */
+  repositoryPath?: string;
+  /** 作成したコミットのハッシュ。ボタン押下前に別のコミットへ変わっていないか確認するために使う。 */
+  commitHash?: string;
 }

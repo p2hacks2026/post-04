@@ -7,6 +7,7 @@ Electron + React + TypeScript で作っています。
 - 透明なので、ふだんは何も見えません
 - クリックは下のアプリにそのまま届くので、作業のじゃまになりません
 - 今入っている演出は「**push すると画面が白く3回光る（ScreenFlash）**」の1つです
+- Arduino を接続すると、コミット後にボタンが点滅し、押すとそのリポジトリで `dgit push` を実行します
 
 ## もくじ
 
@@ -37,6 +38,7 @@ Electron + React + TypeScript で作っています。
 | **preload**                | main と画面をつなぐ「窓口」。安全のため、画面は main の機能を直接さわれない                     |
 | **IPC**                    | main と画面の間でメッセージを送る仕組み                                                         |
 | **WebSocket**              | アプリ同士でメッセージを送り合う仕組み。dgit → overlay の連絡に使う                             |
+| **シリアル通信**           | USB 接続した Arduino と短い文字列を送り合う仕組み。overlay の main が担当する                   |
 | **コンポーネント（部品）** | React の画面の部品。名前は PascalCase（例：`ScreenFlash`）                                      |
 | **フック（hook）**         | React の部品で使い回せる処理。名前は `use` で始める（例：`useEffectPlays`）                     |
 | **props**                  | 部品に外から渡す値（例：`onFinish`）                                                            |
@@ -55,11 +57,32 @@ Electron + React + TypeScript で作っています。
 npm install
 ```
 
+`serialport` も overlay の依存パッケージとして入ります。物理ボタンを使う場合は、`hardware/push-button/pushButton.ino` を Arduino に書き込んで USB で接続してください。Arduino IDE のシリアルモニターは、overlay と同じポートを使うため閉じます。
+
 ### 2-2. overlay を起動する
 
 ```bash
 npm run dev:overlay
 ```
+
+このコマンドの前処理で shared と CLI をビルドし、必要なら Electron 本体を取得します。Arduino を使わない場合は、上のコマンドだけで画面演出を試せます。
+
+**物理ボタンを使う場合**は、USB ポートの名前を `DGIT_SERIAL_PORT` に指定します。接続先を探すには、リポジトリのルートで次を実行してください。
+
+```bash
+node -e "require('serialport').SerialPort.list().then(ports => console.log(ports.filter(port => port.vendorId).map(port => ({ path: port.path, vendorId: port.vendorId, productId: port.productId }))))"
+```
+
+表示された Arduino の `path` を使います。ポート名は環境によって異なります。
+候補が表示されない場合は `node -e "require('serialport').SerialPort.list().then(console.log)"` ですべてのポートを確認してください。
+
+| OS・シェル                 | 起動例                                                                                                   |
+| -------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Linux / macOS              | `DGIT_SERIAL_PORT=/dev/ttyACM0 npm run dev:overlay`（macOS では `/dev/cu.usbmodem...` などに読み替える） |
+| Windows PowerShell         | `$env:DGIT_SERIAL_PORT = 'COM3'; npm run dev:overlay`                                                    |
+| Windows コマンドプロンプト | `set "DGIT_SERIAL_PORT=COM3" && npm run dev:overlay`                                                     |
+
+シリアル接続に成功すると `[serialBridge] <ポート名> に接続しました` と表示されます。`DGIT_SERIAL_PORT` を指定しない場合はシリアル通信を始めず、画面演出は引き続き利用できます。
 
 ターミナルに次の1行が出たら、準備完了です。dgit からの合図を待っている状態です。
 
@@ -96,14 +119,24 @@ overlay を起動したターミナルで `Ctrl + C` を押します。
 
 ### 2-5. どんなときに何が起きる？
 
-| やること                 | 起きること                                 |
-| ------------------------ | ------------------------------------------ |
-| 起動した直後             | 何も見えない（透明なウィンドウなので正常） |
-| push が成功した          | 画面全体が白く「パッ」と3回光って、消える  |
-| 続けて push した         | 前の光に重なって、また光る                 |
-| add・commit・status など | 光らない（今の設定では）                   |
-| push に失敗した          | 光らない                                   |
-| 光っている間にクリック   | 下のアプリにそのままクリックが届く         |
+| やること               | 起きること                                    |
+| ---------------------- | --------------------------------------------- |
+| 起動した直後           | 何も見えない（透明なウィンドウなので正常）    |
+| push が成功した        | 画面全体が白く「パッ」と3回光って、消える     |
+| 続けて push した       | 前の光に重なって、また光る                    |
+| add・status など       | 光らない（今の設定では）                      |
+| commit が成功した      | 画面は光らず、接続中の Arduino が待機点滅する |
+| push に失敗した        | 光らない                                      |
+| 光っている間にクリック | 下のアプリにそのままクリックが届く            |
+
+### 2-6. 物理ボタンで push する
+
+1. overlay を `DGIT_SERIAL_PORT` 付きで起動し、シリアル接続のログを確認します。
+2. 対象の Git リポジトリで、通常どおり `dgit add` と `dgit commit -m "メッセージ"` を実行します。実際にコミットが作られると、overlay が Arduino に `READY\n` を送り、LED が待機点滅します。`commit --dry-run` や失敗したコミットでは待機しません。
+3. 確定ボタンを押すと Arduino が `PUSHED\n` を返し、overlay が **そのコミットを作ったリポジトリ**で `dgit push origin <ブランチ名>` を実行します。`origin` の設定が必要です。
+4. push が成功すると、画面が3回光ります。失敗した場合は成功演出を出しません。
+
+待機しているのは最新のコミット1件です。ボタン信号を受けると待機を解除し、連続して送られた信号は無視します。待機中にブランチや `HEAD` が変わった場合も push を中止します。overlay を終了すると待機情報は消えます。Arduino の待機ボタンだけを手で押しても、overlay に対象がなければ push は始まりません。
 
 ---
 
@@ -133,6 +166,14 @@ overlay を起動したターミナルで `Ctrl + C` を押します。
    ⑤ effects/ScreenFlash.tsx ……… 1回分の演出が再生される ✨
 ```
 
+物理ボタンを使う場合は、コミットイベントも main が受け取ります。
+
+```text
+dgit commit 成功 → effectServer.ts が対象を保存 → serialBridge.ts が READY を送信
+Arduino の確定ボタン → PUSHED を受信 → ブランチと HEAD を確認
+→ dgitRunner.ts が dgit push を起動 → 成功した push イベントで画面演出
+```
+
 **演出を作る・調整するときに触るのは、画面側（renderer）だけです。** main・preload・dgit は触りません。
 
 ### 3-2. dgit から届くデータの形
@@ -144,6 +185,8 @@ overlay を起動したターミナルで `Ctrl + C` を押します。
   "subcommand": "commit",
   "success": true,
   "hasCreatedCommit": true,
+  "repositoryPath": "/home/user/project",
+  "commitHash": "a45049f7791dd645e23bd3574d9f31719b70310d",
   "stats": { "linesAdded": 12, "linesDeleted": 3, "filesChanged": 2, "branchName": "feat-example" }
 }
 ```
@@ -153,6 +196,8 @@ overlay を起動したターミナルで `Ctrl + C` を押します。
 | `subcommand`       | 何をしたか（`add` / `commit` / `push` / `pull` / `pr` など）                   |
 | `success`          | git が成功したか（終了コードが 0 なら `true`）                                 |
 | `hasCreatedCommit` | commit で本当にコミットができたか（commit のときだけ。`--dry-run` は `false`） |
+| `repositoryPath`   | コミットしたリポジトリのルート。物理ボタンの push 対象を決める                 |
+| `commitHash`       | 作成したコミットのハッシュ。ボタン押下時に HEAD と比べる                       |
 | `stats`            | 追加・削除した行数、変更したファイル数、ブランチ名など                         |
 
 dgit は add・commit・status など、**どのコマンドでも**結果を送ってきます。
@@ -176,9 +221,13 @@ packages/overlay/
     │   │   ├── index.ts     画面から頼まれたときの処理を登録する場所
     │   │   └── channels.ts  IPC のメッセージの名前（定数）
     │   ├── constants/
-    │   │   └── effectServerConfig.ts  WebSocket の待ち受け場所（ポート番号）
+    │   │   ├── effectServerConfig.ts  WebSocket の待ち受け場所（ポート番号）
+    │   │   └── serialConfig.ts        Arduino のポートと通信速度
     │   └── services/
-    │       └── effectServer.ts        dgit からの結果を受け取る WebSocket サーバー
+    │       ├── effectServer.ts        dgit からの結果を受け取る WebSocket サーバー
+    │       ├── serialBridge.ts        Arduino との送受信とポートの開閉
+    │       ├── physicalPush.ts        ボタンで push する対象を一時保存・確認
+    │       └── dgitRunner.ts          対象のリポジトリで CLI を起動
     │
     └── renderer/            ── 画面側（演出を作るのはここ）──
         ├── index.html       画面の土台
@@ -471,6 +520,8 @@ export const EFFECT_PRESETS = {
 | `renderer/constants/effectLayerConfig.ts` | `MAX_REPEAT_TIMES`         | `10`        | 1回の合図でくり返せる回数の上限                 |
 |                                           | `MAX_ACTIVE_EFFECTS`       | `30`        | 同時に重ねて出せる演出の数の上限                |
 | `main/constants/effectServerConfig.ts`    | `EFFECT_SERVER_PORT`       | `17394`     | dgit から受け取るポート番号（CLI と同じにする） |
+| `main/constants/serialConfig.ts`          | `SERIAL_BAUD_RATE`         | `9600`      | Arduino の `Serial.begin(9600)` と合わせる      |
+|                                           | `SERIAL_PORT_PATH`         | 環境変数    | `DGIT_SERIAL_PORT` で指定した接続先             |
 
 ---
 
@@ -478,25 +529,40 @@ export const EFFECT_PRESETS = {
 
 `post-04/`（いちばん上のフォルダ）で実行します。
 
-| コマンド                | 何が起きる？                                       |
-| ----------------------- | -------------------------------------------------- |
-| `npm install`           | 必要なものを入れる（最初の1回）                    |
-| `npm run dev:overlay`   | 開発用に起動（保存すると画面がすぐ変わる）         |
-| `npm run build:overlay` | 配る用にビルド（`packages/overlay/out/` にできる） |
-| `npm run typecheck`     | 型のまちがいがないか調べる                         |
-| `npm run lint`          | ESLint でコードをチェック                          |
-| `npm run format`        | Prettier で見た目を整える                          |
+| コマンド                | 何が起きる？                                             |
+| ----------------------- | -------------------------------------------------------- |
+| `npm install`           | 必要なものを入れる（最初の1回）                          |
+| `npm run dev:overlay`   | 開発用に起動（保存すると画面がすぐ変わる）               |
+| `npm run build:overlay` | 本番向けコードを生成（`packages/overlay/out/` にできる） |
+| `npm run typecheck`     | 型のまちがいがないか調べる                               |
+| `npm run lint`          | ESLint でコードをチェック                                |
+| `npm run format`        | Prettier で見た目を整える                                |
 
 ---
 
 ## 9. 困ったとき
 
 **`Error: Electron uninstall` と出て起動しない**
-Electron 本体のダウンロードが終わっていません。次を実行してから、もう一度起動してください。
+Electron 本体のダウンロードが終わっていません。通常は `npm run dev:overlay` の前処理で取得します。それでも失敗する場合は、次を実行してからもう一度起動してください。
 
 ```bash
-node node_modules/electron/install.js
+npx install-electron --no
 ```
+
+**ボタンを押しても push されない**
+
+- overlay に `[serialBridge] <ポート名> に接続しました` と出ているか確認する。Arduino IDE のシリアルモニターが同じポートを開いている場合は閉じる
+- `DGIT_SERIAL_PORT` が実際の Arduino のポートを指しているか確認する。Windows は `COM3`、Linux は `/dev/ttyACM0` など、macOS は `/dev/cu.usbmodem...` などを使う
+- Arduino に現在の `pushButton.ino` を書き込んだか確認する。旧版の `CMD:COMMIT` ではなく `PUSHED` を送る必要がある
+- `dgit commit` で本当に新しいコミットが作られたか確認する。`--dry-run` では待機しない
+- `origin` が設定されているか、待機中にブランチや `HEAD` を変えていないか確認する。変更した場合は新しいコミットで待機し直す
+- `[dgitRunner] CLI:` の後に出る Git のエラーを確認する。push に失敗した場合、画面の成功演出は出ない
+
+**`ポートを開けません` と出る**
+
+- 接続ポート名が変わっていないか、上記のポート一覧で確認する
+- Arduino IDE のシリアルモニターなど、同じポートを使うアプリを閉じる
+- Linux で権限エラーが出た場合は、そのポートを開けるユーザー権限を確認する
 
 **合図を送っても光らない**
 

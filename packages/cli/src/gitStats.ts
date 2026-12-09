@@ -184,3 +184,18 @@ export function readHeadHash(): string | undefined {
     return undefined;
   }
 }
+
+// サブフォルダで dgit を使っても push 先を特定できるよう、リポジトリのルートを取得する。
+export function readRepositoryPath(): string | undefined {
+  try {
+    const repositoryPath = execFileSync('git', ['rev-parse', '--show-toplevel'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+
+    return repositoryPath || undefined;
+  } catch {
+    // 統計情報の取得失敗で、実行済みの Git コマンドの結果を変えない。
+    return undefined;
+  }
+}

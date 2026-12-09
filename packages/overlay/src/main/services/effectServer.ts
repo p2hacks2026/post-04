@@ -6,7 +6,8 @@
  *
  *   例：{ "subcommand": "commit", "success": true, "hasCreatedCommit": true, "stats": { ... } }
  *
- * このファイルはそれを受け取って、そのまま画面（React）へ渡します。
+ * このファイルはそれを受け取って画面（React）へ渡します。
+ * 実際にコミットが作られた場合は、物理ボタン用の対象を保存して Arduino に READY を送ります。
  * 「どのイベントで演出を出すか」は画面側（constants/effectRules.ts の対応表）で決めます。
  *
  * ▼ services/ フォルダについて
@@ -18,6 +19,8 @@ import type { GitCommandEvent } from '@dgit/shared';
 import { EFFECT_SERVER_HOST, EFFECT_SERVER_PORT } from '../constants/effectServerConfig';
 import { IPC_CHANNELS } from '../ipc/channels';
 import { sendToOverlay } from '../window';
+import { sendReadyToArduino } from './serialBridge';
+import { setPendingPush } from './physicalPush';
 
 // 動いているサーバー（止まっているときは null）
 let server: WebSocketServer | null = null;
@@ -36,6 +39,26 @@ export function startEffectServer(): void {
       if (event) {
         // 画面へ送る → preload.ts の onGitCommand が受け取る
         sendToOverlay(IPC_CHANNELS.GIT_COMMAND_EVENT, event);
+        // dry-run・失敗・ブランチ名を取得できないコミットでは、物理ボタンを待機させない。
+        if (
+          event.subcommand === 'commit' &&
+          event.success &&
+          event.hasCreatedCommit === true &&
+          typeof event.repositoryPath === 'string' &&
+          event.repositoryPath.length > 0 &&
+          typeof event.commitHash === 'string' &&
+          event.commitHash.length > 0 &&
+          typeof event.stats.branchName === 'string' &&
+          event.stats.branchName.length > 0
+        ) {
+          // READY より先に対象を保存し、ボタンが押されても対象を取り違えないようにする。
+          setPendingPush({
+            repositoryPath: event.repositoryPath,
+            branchName: event.stats.branchName,
+            commitHash: event.commitHash,
+          });
+          sendReadyToArduino();
+        }
       }
     });
   });
