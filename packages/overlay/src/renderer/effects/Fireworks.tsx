@@ -2,7 +2,6 @@ import { useRef, useEffect } from 'react';
 import {
   FIREWORKS_ROCKET_SIZE,
   FIREWORKS_LAUNCH_DURATION_MS,
-  FIREWORKS_TARGET_HEIGHT_RATIO,
   FIREWORKS_HUES,
   FIREWORKS_PARTICLE_COUNT,
   FIREWORKS_MIN_SPEED,
@@ -13,6 +12,14 @@ import {
   FIREWORKS_TRAIL_WIDTH,
   FIREWORKS_TRAIL_LENGTH,
   FIREWORKS_TRAIL_OPACITY,
+  FIREWORKS_COUNT,
+  FIREWORKS_LAUNCH_INTERVAL_MS,
+  FIREWORKS_MIN_X_RATIO,
+  FIREWORKS_MAX_X_RATIO,
+  FIREWORKS_MIN_Y_RATIO,
+  FIREWORKS_MAX_Y_RATIO,
+  FIREWORKS_PARTICLE_GLOW,
+  FIREWORKS_TRAIL_GLOW,
 } from '../constants/fireworksConfig';
 import './Fireworks.css';
 import type { EffectProps } from './effectTypes';
@@ -26,6 +33,17 @@ interface Particle {
   vx: number; // X方向の移動速度
   vy: number; // Y方向の移動速度
   hue: number; // 火花の色相
+}
+
+// 花火1個分のデータの型
+interface Firework {
+  x: number; // 花火の横座標
+  startY: number; // 打ち上げ開始地点
+  targetY: number; // 開花する高さ
+  hue: number; // 花火の色相
+  delayMs: number; // 打ち上げ開始までの待機時間
+  hasExploded: boolean; // 開花したかどうか
+  particles: Particle[]; // 花火に含まれる火花
 }
 
 // 花火の中心から放射状に広がる火花を生成する
@@ -57,6 +75,40 @@ function createParticles(x: number, y: number, hue: number): Particle[] {
   return particles;
 }
 
+// 複数の花火を生成する
+function createFireworks(width: number, height: number): Firework[] {
+  // 花火を保存する配列
+  const fireworks: Firework[] = [];
+
+  // 設定された個数分の花火を生成する
+  for (let i = 0; i < FIREWORKS_COUNT; i++) {
+    // 横方向の位置をランダムに決める
+    const xRatio =
+      FIREWORKS_MIN_X_RATIO + Math.random() * (FIREWORKS_MAX_X_RATIO - FIREWORKS_MIN_X_RATIO);
+
+    // 開花する高さをランダムに決める
+    const yRatio =
+      FIREWORKS_MIN_Y_RATIO + Math.random() * (FIREWORKS_MAX_Y_RATIO - FIREWORKS_MIN_Y_RATIO);
+
+    // 花火の色をランダムに決める
+    const hue = FIREWORKS_HUES[Math.floor(Math.random() * FIREWORKS_HUES.length)];
+
+    // 花火のデータを配列に追加する
+    fireworks.push({
+      x: width * xRatio,
+      startY: height,
+      targetY: height * yRatio,
+      hue,
+      delayMs: i * FIREWORKS_LAUNCH_INTERVAL_MS,
+      hasExploded: false,
+      particles: [],
+    });
+  }
+
+  // 生成したすべての花火を返す
+  return fireworks;
+}
+
 function Fireworks({ onFinish }: EffectProps) {
   // Canvasを操作するための参照
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -64,16 +116,18 @@ function Fireworks({ onFinish }: EffectProps) {
   // 最新の終了処理を保持する
   const onFinishRef = useRef(onFinish);
 
+  // 終了処理が変更されたら最新の関数に更新する
   useEffect(() => {
     onFinishRef.current = onFinish;
   }, [onFinish]);
 
+  // ここから下は既存の描画処理
   useEffect(() => {
     const canvas = canvasRef.current;
 
     // Canvasが取得できなければ演出を終了する
     if (!canvas) {
-      onFinish();
+      onFinishRef.current();
       return;
     }
 
@@ -81,7 +135,7 @@ function Fireworks({ onFinish }: EffectProps) {
 
     // 描画機能が取得できなければ演出を終了する
     if (!ctx) {
-      onFinish();
+      onFinishRef.current();
       return;
     }
 
@@ -89,29 +143,14 @@ function Fireworks({ onFinish }: EffectProps) {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
 
-    // 花火の横座標（画面中央）
-    const x = canvas.width / 2;
-
-    // 打ち上げ開始地点（画面下）
-    const startY = canvas.height;
-
-    // 打ち上げ終了地点
-    const targetY = canvas.height * FIREWORKS_TARGET_HEIGHT_RATIO;
-
-    // 花火の色相をランダムに選択
-    const hue = FIREWORKS_HUES[Math.floor(Math.random() * FIREWORKS_HUES.length)];
+    // 複数の花火のデータを生成する
+    const fireworks = createFireworks(canvas.width, canvas.height);
 
     // アニメーションの開始時刻
     const startTime = performance.now();
 
     // アニメーションを管理するID
     let animationId: number;
-
-    // 花火が開いたかどうかを管理する
-    let hasExploded = false;
-
-    // 生成した火花を保存する配列
-    let particles: Particle[] = [];
 
     // 前回描画した時刻を記録する
     let lastTime = startTime;
@@ -120,7 +159,7 @@ function Fireworks({ onFinish }: EffectProps) {
     function animate(currentTime: number) {
       if (!canvas || !ctx) return;
 
-      // アニメーション開始からの経過時間（ミリ秒）
+      // 演出全体の経過時間（ミリ秒）
       const elapsed = currentTime - startTime;
 
       // 前回の描画から経過した時間（秒）
@@ -129,95 +168,118 @@ function Fireworks({ onFinish }: EffectProps) {
       // 今回の描画時刻を保存する
       lastTime = currentTime;
 
-      // 前のフレームで描いた図形を消す
+      // 前のフレームの描画を消す
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // 打ち上げ中の処理
-      if (elapsed < FIREWORKS_LAUNCH_DURATION_MS) {
-        // 打ち上げの進行度を計算する
-        const progress = elapsed / FIREWORKS_LAUNCH_DURATION_MS;
+      // 1個の花火の演出時間
+      const singleDuration = FIREWORKS_LAUNCH_DURATION_MS + FIREWORKS_BURST_DURATION_MS;
 
-        // 現在のY座標を計算する
-        const y = startY + (targetY - startY) * progress;
+      // すべての花火を順番に処理する
+      for (const firework of fireworks) {
+        // 花火ごとの経過時間を計算する
+        const fireworkElapsed = elapsed - firework.delayMs;
 
-        // 打ち上げ弾を描画する
-        ctx.beginPath();
-        ctx.arc(x, y, FIREWORKS_ROCKET_SIZE, 0, Math.PI * 2);
-        ctx.fillStyle = `hsl(${hue}, 90%, 75%)`;
-        ctx.fill();
-      } else {
-        // まだ花火が開いていなければ火花を生成する
-        if (!hasExploded) {
-          particles = createParticles(x, targetY, hue);
-          hasExploded = true;
-        } else {
-          // すべての火花の位置と速度を更新する
-          for (const particle of particles) {
-            // 移動する前の座標を保存する
-            particle.prevX = particle.x;
-            particle.prevY = particle.y;
-
-            // 横方向の位置を更新する
-            particle.x += particle.vx * deltaTime;
-
-            // 縦方向の位置を更新する
-            particle.y += particle.vy * deltaTime;
-
-            // 重力によって下方向への速度を増加させる
-            particle.vy += FIREWORKS_GRAVITY * deltaTime;
-          }
+        // 打ち上げ前、または演出終了後の花火は描画しない
+        if (fireworkElapsed < 0 || fireworkElapsed >= singleDuration) {
+          continue;
         }
 
-        // 花火が開いてからの経過時間（ミリ秒）
-        const burstElapsed = elapsed - FIREWORKS_LAUNCH_DURATION_MS;
+        // 打ち上げ中の処理
+        if (fireworkElapsed < FIREWORKS_LAUNCH_DURATION_MS) {
+          // 打ち上げの進行度
+          const progress = fireworkElapsed / FIREWORKS_LAUNCH_DURATION_MS;
 
-        // 開花アニメーションの進行度（0〜1）
-        const burstProgress = Math.min(burstElapsed / FIREWORKS_BURST_DURATION_MS, 1);
+          // 現在のY座標
+          const y = firework.startY + (firework.targetY - firework.startY) * progress;
 
-        // 火花の不透明度（時間経過とともに減少する）
-        const opacity = 1 - burstProgress;
-
-        // すべての火花を描画する
-        for (const particle of particles) {
-          // 光の軌跡の終点を計算する
-          const trailX = particle.x - (particle.x - particle.prevX) * FIREWORKS_TRAIL_LENGTH;
-
-          const trailY = particle.y - (particle.y - particle.prevY) * FIREWORKS_TRAIL_LENGTH;
-
-          // 光の軌跡を描画する
+          // 打ち上げ弾を描画する
           ctx.beginPath();
-          ctx.moveTo(trailX, trailY);
-          ctx.lineTo(particle.x, particle.y);
+          ctx.arc(firework.x, y, FIREWORKS_ROCKET_SIZE, 0, Math.PI * 2);
 
-          // 軌跡の太さと色を指定する
-          ctx.lineWidth = FIREWORKS_TRAIL_WIDTH;
-          ctx.strokeStyle = `hsla(${particle.hue}, 90%, 68%, ${opacity * FIREWORKS_TRAIL_OPACITY})`;
-
-          // 線を描画する
-          ctx.stroke();
-
-          // 火花本体を描画する
-          ctx.beginPath();
-
-          ctx.arc(particle.x, particle.y, FIREWORKS_PARTICLE_SIZE, 0, Math.PI * 2);
-
-          ctx.fillStyle = `hsla(${particle.hue}, 90%, 68%, ${opacity})`;
+          ctx.fillStyle = `hsl(${firework.hue}, 100%, 60%)`;
           ctx.fill();
+        } else {
+          // まだ開花していなければ火花を生成する
+          if (!firework.hasExploded) {
+            firework.particles = createParticles(firework.x, firework.targetY, firework.hue);
+
+            firework.hasExploded = true;
+          } else {
+            // 火花の位置と速度を更新する
+            for (const particle of firework.particles) {
+              particle.prevX = particle.x;
+              particle.prevY = particle.y;
+
+              particle.x += particle.vx * deltaTime;
+              particle.y += particle.vy * deltaTime;
+
+              // 重力による落下
+              particle.vy += FIREWORKS_GRAVITY * deltaTime;
+            }
+          }
+
+          // 開花してからの経過時間
+          const burstElapsed = fireworkElapsed - FIREWORKS_LAUNCH_DURATION_MS;
+
+          // 開花アニメーションの進行度
+          const burstProgress = Math.min(burstElapsed / FIREWORKS_BURST_DURATION_MS, 1);
+
+          // 火花の不透明度
+          const opacity = 1 - burstProgress;
+
+          // すべての火花を描画する
+          for (const particle of firework.particles) {
+            // 光の軌跡の座標を計算する
+            const trailX = particle.x - (particle.x - particle.prevX) * FIREWORKS_TRAIL_LENGTH;
+
+            const trailY = particle.y - (particle.y - particle.prevY) * FIREWORKS_TRAIL_LENGTH;
+
+            // 光の軌跡を描画する
+            ctx.beginPath();
+            ctx.moveTo(trailX, trailY);
+            ctx.lineTo(particle.x, particle.y);
+
+            ctx.lineWidth = FIREWORKS_TRAIL_WIDTH;
+
+            // 光の軌跡をネオン風に発光させる
+            ctx.shadowBlur = FIREWORKS_TRAIL_GLOW;
+            ctx.shadowColor = `hsla(${particle.hue}, 100%, 50%, ${opacity})`;
+
+            ctx.strokeStyle = `hsla(${particle.hue}, 100%, 50%, ${opacity * FIREWORKS_TRAIL_OPACITY})`;
+
+            ctx.stroke();
+
+            // 火花本体を描画する
+            ctx.beginPath();
+            ctx.arc(particle.x, particle.y, FIREWORKS_PARTICLE_SIZE, 0, Math.PI * 2);
+
+            // 火花の周囲にネオン風の光を追加する
+            ctx.shadowBlur = FIREWORKS_PARTICLE_GLOW;
+            ctx.shadowColor = `hsla(${particle.hue}, 100%, 50%, ${opacity})`;
+
+            // 火花本体を描画する
+            ctx.fillStyle = `hsla(${particle.hue}, 100%, 55%, ${opacity})`;
+
+            ctx.fill();
+
+            // 発光設定をリセットする
+            ctx.shadowBlur = 0;
+          }
         }
       }
 
-      // 打ち上げ時間と開花時間を合計する
-      const totalDuration = FIREWORKS_LAUNCH_DURATION_MS + FIREWORKS_BURST_DURATION_MS;
+      // 最後の花火が消えるまでの合計演出時間
+      const totalDuration = singleDuration + (FIREWORKS_COUNT - 1) * FIREWORKS_LAUNCH_INTERVAL_MS;
 
-      // 演出時間が終了していなければ次の描画を行う
+      // 演出が終了していなければ次の描画を行う
       if (elapsed < totalDuration) {
         animationId = requestAnimationFrame(animate);
       } else {
-        // 演出が終了したらCanvasを透明に戻す
+        // Canvasを透明に戻す
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-        // 演出管理側に再生が終了したことを知らせる
-        onFinish();
+        // 演出管理側に終了を知らせる
+        onFinishRef.current();
       }
     }
 

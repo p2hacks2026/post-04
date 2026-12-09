@@ -1,9 +1,22 @@
 .fireworks {
+  /* 画面に固定する。スクロールしても位置が変わらない */
   position: fixed;
+
+  /* 上下左右の隙間を0にする */
   inset: 0;
+
+  /* Canvasの横幅を画面いっぱいにする */
   width: 100%;
+
+  /* Canvasの高さを画面いっぱいにする */
   height: 100%;
+
+  /* ブロック要素として表示し、余計な隙間をなくす */
   display: block;
+
+  /* マウス操作を透過させ、普段のPC操作を妨げない */
   pointer-events: none;
+
+  /* 背景を透明にして、花火だけを表示する */
   background: transparent;
 }
