@@ -32,6 +32,18 @@ export interface EffectRule {
 
 export const EFFECT_RULES: EffectRule[] = [
   {
+    description: '試し用：pull の合図で爪痕を刻む',
+    when: (event) => event.subcommand === 'pull',
+    effects: ['SINGLE_CLAW_SCRATCH'],
+  },
+
+  {
+    description: '試し用：status の合図で雷を落とす',
+    when: (event) => event.subcommand === 'status',
+    effects: ['SINGLE_LIGHTNING'],
+  },
+
+  {
     description: 'push が成功したとき',
     when: (event) => event.subcommand === 'push' && event.success,
     effects: ['TRIPLE_FLASH'],

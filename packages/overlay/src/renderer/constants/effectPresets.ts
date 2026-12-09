@@ -18,6 +18,7 @@
  * 数値は直接書かず、演出ごとの設定ファイル（flashConfig.ts など）から読み込みます。
  */
 import type { EffectName } from '../effects/effectRegistry';
+import { CLAW_SCRATCH_REPEAT_INTERVAL_MS } from './clawScratchConfig';
 import { FLASH_REPEAT_INTERVAL_MS } from './flashConfig';
 import { LIGHTNING_REPEAT_INTERVAL_MS } from './lightningConfig';
 
@@ -46,6 +47,12 @@ export const EFFECT_PRESETS = {
     name: 'LightningStrike',
     times: 1,
     intervalMs: LIGHTNING_REPEAT_INTERVAL_MS,
+  },
+  // 爪痕（3本）を 1 回刻む
+  SINGLE_CLAW_SCRATCH: {
+    name: 'ClawScratch',
+    times: 1,
+    intervalMs: CLAW_SCRATCH_REPEAT_INTERVAL_MS,
   },
 } satisfies Record<string, EffectPreset>;
 // ↑ satisfies … 「どのプリセットも EffectPreset の形になっているか」を TypeScript に確かめさせる

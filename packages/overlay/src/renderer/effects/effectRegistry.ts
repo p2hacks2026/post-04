@@ -12,6 +12,7 @@
  * ここに登録していない名前を constants/effectRules.ts に書くと、赤線（型のエラー）が出ます。
  */
 import type { ComponentType } from 'react';
+import ClawScratch from './ClawScratch';
 import type { EffectProps } from './effectTypes';
 import LightningStrike from './LightningStrike';
 import ScreenFlash from './ScreenFlash';
@@ -19,6 +20,7 @@ import ScreenFlash from './ScreenFlash';
 export const EFFECT_REGISTRY = {
   ScreenFlash,
   LightningStrike,
+  ClawScratch,
 } satisfies Record<string, ComponentType<EffectProps>>;
 // ↑ satisfies … 「どれも EffectProps を受け取る部品になっているか」を TypeScript に確かめさせる
 
