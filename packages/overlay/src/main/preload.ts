@@ -36,6 +36,13 @@ const overlayApi = {
       ipcRenderer.removeListener(IPC_CHANNELS.GIT_COMMAND_EVENT, listener);
     };
   },
+
+  /**
+   * いまの画面を main に撮ってもらう（画面揺れの演出 ScreenShake が使う）
+   *
+   * @returns 撮った画面の写真（<img src> にそのまま入れられる data URL）。撮れなかったときは null
+   */
+  captureScreen: (): Promise<string | null> => ipcRenderer.invoke(IPC_CHANNELS.SCREEN_CAPTURE),
 };
 
 // 箱の「型」を外に出す。renderer/env.d.ts がこれを使って window.overlayApi の型を決める

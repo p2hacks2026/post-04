@@ -21,6 +21,7 @@ import type { EffectName } from '../effects/effectRegistry';
 import { FLASH_REPEAT_INTERVAL_MS } from '../effects/ScreenFlash/flashConfig';
 import { SHATTER_REPEAT_INTERVAL_MS } from '../effects/GlassShatter/shatterConfig';
 import { FOCUS_LINES_REPEAT_INTERVAL_MS } from '../effects/FocusLines/focusLinesConfig';
+import { SHAKE_REPEAT_INTERVAL_MS } from '../effects/ScreenShake/shakeConfig';
 
 // プリセット1つ分の形
 export interface EffectPreset {
@@ -53,6 +54,12 @@ export const EFFECT_PRESETS = {
     name: 'FocusLines',
     times: 1,
     intervalMs: FOCUS_LINES_REPEAT_INTERVAL_MS,
+  },
+  // 画面を 1 回揺らす
+  SINGLE_SHAKE: {
+    name: 'ScreenShake',
+    times: 1,
+    intervalMs: SHAKE_REPEAT_INTERVAL_MS,
   },
 } satisfies Record<string, EffectPreset>;
 // ↑ satisfies … 「どのプリセットも EffectPreset の形になっているか」を TypeScript に確かめさせる

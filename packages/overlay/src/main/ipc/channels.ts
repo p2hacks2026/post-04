@@ -11,4 +11,6 @@
 export const IPC_CHANNELS = {
   // dgit（CLI）から git コマンドの結果が届いたことを、画面に知らせる合図
   GIT_COMMAND_EVENT: 'git:command-event',
+  // 画面から main に「いまの画面を撮って」と頼む合図（画面揺れの演出で使う）
+  SCREEN_CAPTURE: 'screen:capture',
 } as const; // as const … 中身を書きかえられないようにする（型も文字列そのものになる）

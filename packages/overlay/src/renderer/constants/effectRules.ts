@@ -34,14 +34,55 @@ export const EFFECT_RULES: EffectRule[] = [
   {
     description: 'push が成功したとき',
     when: (event) => event.subcommand === 'push' && event.success,
-    // FocusLines のテスト用の仮の割り当て。ガラス割れに戻すときは ['SINGLE_SHATTER'] にする
-    effects: ['SINGLE_FOCUS_LINES'],
+    // ScreenShake のテスト用の仮の割り当て。集中線に戻すときは ['SINGLE_FOCUS_LINES'] にする
+    effects: ['SINGLE_SHAKE'],
   },
 
-  // ▼ commit でも光らせたいときは、下のコメントを外す
   // {
   //   description: 'commit が成功したとき',
   //   when: (event) => event.subcommand === 'commit' && event.success,
+  //   effects: ['SINGLE_FLASH'],
+  // },
+
+  // {
+  //   description: 'add が成功したとき',
+  //   when: (event) => event.subcommand === 'add' && event.success,
+  //   effects: ['SINGLE_FLASH'],
+  // },
+
+  // {
+  //   description: 'init が成功したとき',
+  //   when: (event) => event.subcommand === 'init' && event.success,
+  //   effects: ['SINGLE_FLASH'],
+  // },
+
+  // {
+  //   description: 'pull が成功したとき',
+  //   when: (event) => event.subcommand === 'pull' && event.success,
+  //   effects: ['SINGLE_FLASH'],
+  // },
+
+  // {
+  //   description: 'merge が成功したとき',
+  //   when: (event) => event.subcommand === 'merge' && event.success,
+  //   effects: ['SINGLE_FLASH'],
+  // },
+
+  // {
+  //   description: 'checkout が成功したとき',
+  //   when: (event) => event.subcommand === 'checkout' && event.success,
+  //   effects: ['SINGLE_FLASH'],
+  // },
+
+  // {
+  //   description: 'switch が成功したとき',
+  //   when: (event) => event.subcommand === 'switch' && event.success,
+  //   effects: ['SINGLE_FLASH'],
+  // },
+
+  // {
+  //   description: 'status が成功したとき',
+  //   when: (event) => event.subcommand === 'status' && event.success,
   //   effects: ['SINGLE_FLASH'],
   // },
 
