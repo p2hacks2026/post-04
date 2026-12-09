@@ -19,6 +19,7 @@
  */
 import type { EffectName } from '../effects/effectRegistry';
 import { FLASH_REPEAT_INTERVAL_MS } from './flashConfig';
+import { LIGHTNING_REPEAT_INTERVAL_MS } from './lightningConfig';
 
 // プリセット1つ分の形
 export interface EffectPreset {
@@ -39,6 +40,12 @@ export const EFFECT_PRESETS = {
     name: 'ScreenFlash',
     times: 3,
     intervalMs: FLASH_REPEAT_INTERVAL_MS,
+  },
+  // 雷を 1 回落とす
+  SINGLE_LIGHTNING: {
+    name: 'LightningStrike',
+    times: 1,
+    intervalMs: LIGHTNING_REPEAT_INTERVAL_MS,
   },
 } satisfies Record<string, EffectPreset>;
 // ↑ satisfies … 「どのプリセットも EffectPreset の形になっているか」を TypeScript に確かめさせる
