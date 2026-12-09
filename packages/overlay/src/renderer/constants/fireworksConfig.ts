@@ -28,3 +28,12 @@ export const FIREWORKS_TARGET_HEIGHT_RATIO = 0.35;
 
 // Canvasの最大解像度倍率
 export const FIREWORKS_MAX_DPR = 2;
+
+// 光の軌跡の太さ（ピクセル）
+export const FIREWORKS_TRAIL_WIDTH = 1.5;
+
+// 光の軌跡の長さを調整する倍率
+export const FIREWORKS_TRAIL_LENGTH = 6;
+
+// 光の軌跡の不透明度
+export const FIREWORKS_TRAIL_OPACITY = 0.5;

@@ -10,6 +10,9 @@ import {
   FIREWORKS_PARTICLE_SIZE,
   FIREWORKS_BURST_DURATION_MS,
   FIREWORKS_GRAVITY,
+  FIREWORKS_TRAIL_WIDTH,
+  FIREWORKS_TRAIL_LENGTH,
+  FIREWORKS_TRAIL_OPACITY,
 } from '../constants/fireworksConfig';
 import './Fireworks.css';
 
@@ -17,6 +20,8 @@ import './Fireworks.css';
 interface Particle {
   x: number; // 現在のX座標
   y: number; // 現在のY座標
+  prevX: number; // 前回のX座標
+  prevY: number; // 前回のY座標
   vx: number; // X方向の移動速度
   vy: number; // Y方向の移動速度
   hue: number; // 火花の色相
@@ -39,6 +44,8 @@ function createParticles(x: number, y: number, hue: number): Particle[] {
     particles.push({
       x,
       y,
+      prevX: x, // 最初は現在の座標と同じ
+      prevY: y,
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed,
       hue,
@@ -128,6 +135,10 @@ function Fireworks() {
         } else {
           // すべての火花の位置と速度を更新する
           for (const particle of particles) {
+            // 移動する前の座標を保存する
+            particle.prevX = particle.x;
+            particle.prevY = particle.y;
+
             // 横方向の位置を更新する
             particle.x += particle.vx * deltaTime;
 
@@ -150,6 +161,24 @@ function Fireworks() {
 
         // すべての火花を描画する
         for (const particle of particles) {
+          // 光の軌跡の終点を計算する
+          const trailX = particle.x - (particle.x - particle.prevX) * FIREWORKS_TRAIL_LENGTH;
+
+          const trailY = particle.y - (particle.y - particle.prevY) * FIREWORKS_TRAIL_LENGTH;
+
+          // 光の軌跡を描画する
+          ctx.beginPath();
+          ctx.moveTo(trailX, trailY);
+          ctx.lineTo(particle.x, particle.y);
+
+          // 軌跡の太さと色を指定する
+          ctx.lineWidth = FIREWORKS_TRAIL_WIDTH;
+          ctx.strokeStyle = `hsla(${particle.hue}, 90%, 68%, ${opacity * FIREWORKS_TRAIL_OPACITY})`;
+
+          // 線を描画する
+          ctx.stroke();
+
+          // 火花本体を描画する
           ctx.beginPath();
 
           ctx.arc(particle.x, particle.y, FIREWORKS_PARTICLE_SIZE, 0, Math.PI * 2);
