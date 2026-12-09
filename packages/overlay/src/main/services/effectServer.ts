@@ -62,7 +62,7 @@ export function stopEffectServer(): void {
  * 読めない・形がおかしいときは null を返す（そのデータは無視する）。
  *
  * TypeScript の型はビルドのときしかチェックされないので、
- * 外から届いたデータは、ここで最低限の形を自分で確かめる。
+ * 外から届いたデータは、ここで最低限の形（subcommand・success・stats）を自分で確かめる。
  */
 function parseGitCommandEvent(data: RawData): GitCommandEvent | null {
   try {
@@ -73,7 +73,12 @@ function parseGitCommandEvent(data: RawData): GitCommandEvent | null {
       'subcommand' in value &&
       typeof value.subcommand === 'string' &&
       'success' in value &&
-      typeof value.success === 'boolean';
+      typeof value.success === 'boolean' &&
+      // stats（行数などの入れ物）も、オブジェクトとして入っているか確かめる。
+      // 無いまま画面に渡すと、event.stats.〜 を読む対応表の行でエラーになるため
+      'stats' in value &&
+      typeof value.stats === 'object' &&
+      value.stats !== null; // typeof null も 'object' になるので、null は別に除く
     return isGitCommandEvent ? (value as GitCommandEvent) : null;
   } catch {
     console.warn('[effectServer] JSON として読めないデータが届いたので無視しました');

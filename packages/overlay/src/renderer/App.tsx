@@ -8,7 +8,8 @@
  * 新しい演出を足しても、このファイルを変える必要はありません。
  *   1. effects/ に部品を作る（例：RainbowGrass.tsx。終わったら onFinish を呼ぶ）
  *   2. effects/effectRegistry.ts に登録する
- *   3. constants/effectRules.ts に、いつ・何回出すかを書く
+ *   3. constants/effectPresets.ts に、何回・どのくらいの間で出すかをプリセットとして書く
+ *   4. constants/effectRules.ts に、いつそのプリセットを出すかを書く
  */
 import EffectLayer from './effects/EffectLayer';
 import { useEffectPlays } from './hooks/useEffectPlays';

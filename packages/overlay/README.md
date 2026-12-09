@@ -6,7 +6,7 @@ Electron + React + TypeScript で作っています。
 - 画面全体に **透明なウィンドウ** をかぶせて、その上に演出を出します
 - 透明なので、ふだんは何も見えません
 - クリックは下のアプリにそのまま届くので、作業のじゃまになりません
-- 今入っている演出は「**push すると画面が一瞬白く光る（ScreenFlash）**」の1つです
+- 今入っている演出は「**push すると画面が白く3回光る（ScreenFlash）**」の1つです
 
 ## もくじ
 
@@ -96,14 +96,14 @@ overlay を起動したターミナルで `Ctrl + C` を押します。
 
 ### 2-5. どんなときに何が起きる？
 
-| やること                 | 起きること                                    |
-| ------------------------ | --------------------------------------------- |
-| 起動した直後             | 何も見えない（透明なウィンドウなので正常）    |
-| push が成功した          | 画面全体が白く「パッ」と光って、0.3秒で消える |
-| 続けて push した         | 前の光に重なって、また光る                    |
-| add・commit・status など | 光らない（今の設定では）                      |
-| push に失敗した          | 光らない                                      |
-| 光っている間にクリック   | 下のアプリにそのままクリックが届く            |
+| やること                 | 起きること                                 |
+| ------------------------ | ------------------------------------------ |
+| 起動した直後             | 何も見えない（透明なウィンドウなので正常） |
+| push が成功した          | 画面全体が白く「パッ」と3回光って、消える  |
+| 続けて push した         | 前の光に重なって、また光る                 |
+| add・commit・status など | 光らない（今の設定では）                   |
+| push に失敗した          | 光らない                                   |
+| 光っている間にクリック   | 下のアプリにそのままクリックが届く         |
 
 ---
 
@@ -126,7 +126,8 @@ overlay を起動したターミナルで `Ctrl + C` を押します。
    ▼
 【renderer（画面側）】
    ① hooks/useGitCommandEvent.ts … 結果を受け取る（受け取り係）
-   ② constants/effectRules.ts …… どの演出を何回出すかを決める（対応表）
+   ② constants/effectRules.ts …… どのプリセットを出すかを決める（対応表）
+      constants/effectPresets.ts … プリセット＝どの演出を何回出すか
    ③ hooks/useEffectPlays.ts ……… 「再生中の一覧」に演出を足す（振り分け係）
    ④ effects/EffectLayer.tsx ……… 一覧の演出を重ねて表示する（重ねる係）
    ⑤ effects/ScreenFlash.tsx ……… 1回分の演出が再生される ✨
@@ -191,9 +192,9 @@ packages/overlay/
         │   ├── effectTypes.ts       演出が受け取る props（onFinish）の型
         │   └── EffectLayer.tsx      再生中の演出を重ねて表示する（重ねる係）
         ├── constants/       ★ 調整用の値と対応表
-        │   ├── effectRules.ts       「どの結果 → どの演出を何回」の対応表
-        │   ├── effectPresets.ts     よく使う「演出 × 回数」に名前をつけたもの
-        │   ├── effectLayerConfig.ts くり返し・重ねがけの設定値
+        │   ├── effectRules.ts       「どの結果 → どのプリセット」の対応表
+        │   ├── effectPresets.ts     プリセット（どの演出を・何回・どの間で）の一覧
+        │   ├── effectLayerConfig.ts くり返し・重ねがけの上限
         │   └── flashConfig.ts       ScreenFlash の時間・色・濃さ
         ├── hooks/
         │   ├── useGitCommandEvent.ts  dgit の結果を受け取る（受け取り係）
@@ -205,14 +206,14 @@ packages/overlay/
 
 ### 迷ったらここに置く
 
-| 作りたいもの                         | 置く場所                                  |
-| ------------------------------------ | ----------------------------------------- |
-| 新しい演出                           | `src/renderer/effects/〇〇.tsx` と `.css` |
-| 演出の時間・色などの数値             | `src/renderer/constants/〇〇Config.ts`    |
-| どのコマンドで、どの演出を何回出すか | `src/renderer/constants/effectRules.ts`   |
-| よく使う「演出 × 回数」の組み合わせ  | `src/renderer/constants/effectPresets.ts` |
-| WebSocket・シリアル通信              | `src/main/services/`                      |
-| CLI などと共通のデータの型           | `packages/shared/types.ts`                |
+| 作りたいもの                             | 置く場所                                  |
+| ---------------------------------------- | ----------------------------------------- |
+| 新しい演出                               | `src/renderer/effects/〇〇.tsx` と `.css` |
+| 演出の時間・色などの数値                 | `src/renderer/constants/〇〇Config.ts`    |
+| どのコマンドで、どのプリセットを出すか   | `src/renderer/constants/effectRules.ts`   |
+| 演出を何回・どの間で出すか（プリセット） | `src/renderer/constants/effectPresets.ts` |
+| WebSocket・シリアル通信                  | `src/main/services/`                      |
+| CLI などと共通のデータの型               | `packages/shared/types.ts`                |
 
 ### 名前のつけ方（チームのルール）
 
@@ -225,18 +226,19 @@ packages/overlay/
 
 ---
 
-## 5. 演出のしくみ（対応表・回数・重ねがけ）
+## 5. 演出のしくみ（対応表・プリセット・重ねがけ）
 
-演出は、次の4つの役割に分かれています。
+演出は、次の5つの役割に分かれています。
 
 | 役割           | ファイル                       | やること                                         |
 | -------------- | ------------------------------ | ------------------------------------------------ |
-| **対応表**     | `constants/effectRules.ts`     | どの結果で、どの演出を、何回出すかを書く         |
-| **振り分け係** | `hooks/useEffectPlays.ts`      | 対応表を見て、「再生中の一覧」に演出を足す       |
+| **対応表**     | `constants/effectRules.ts`     | どの結果で、どのプリセットを出すかを書く         |
+| **プリセット** | `constants/effectPresets.ts`   | どの演出を・何回・どのくらいの間で出すかを書く   |
+| **振り分け係** | `hooks/useEffectPlays.ts`      | 対応表とプリセットを見て、「再生中の一覧」に足す |
 | **重ねる係**   | `effects/EffectLayer.tsx`      | 一覧の演出を、重ねて表示する                     |
 | **演出**       | `effects/ScreenFlash.tsx` など | 1回分の見た目だけを書く。終わったら `onFinish()` |
 
-ふだん触るのは **対応表** と **演出** だけです。振り分け係と重ねる係は、触らなくても動きます。
+ふだん触るのは **対応表**・**プリセット**・**演出** の3つです。振り分け係と重ねる係は、触らなくても動きます。
 
 ### 5-1. 対応表（`constants/effectRules.ts`）
 
@@ -245,75 +247,72 @@ export const EFFECT_RULES: EffectRule[] = [
   {
     description: 'push が成功したとき', // 人が読むためのメモ
     when: (event) => event.subcommand === 'push' && event.success, // この条件のときに
-    effects: ['ScreenFlash'], // この演出を出す
+    effects: ['TRIPLE_FLASH'], // このプリセットを出す
   },
 ];
 ```
 
 - 結果が届くたびに、表を**上から全部**見ます
-- `when` が `true` になった行の `effects` に書いた演出が、すべて再生されます
+- `when` が `true` になった行の `effects` に書いたプリセットが、すべて再生されます
 - 1つの結果が、2つ以上の行に当てはまってもかまいません
 - 同じ演出が2つの行に当てはまったときは、回数が多いほうだけを使います（2重にはなりません）
 
-### 5-2. 回数を決める
+### 5-2. プリセット（`constants/effectPresets.ts`）
 
-`effects` には3通りの書き方があり、まぜて書けます。
-
-| 書き方                                               | 意味                                                   |
-| ---------------------------------------------------- | ------------------------------------------------------ |
-| `'ScreenFlash'`                                      | 1回だけ再生                                            |
-| `{ name: 'ScreenFlash', times: 3, intervalMs: 150 }` | 0.15秒おきに3回再生（`intervalMs` を省くと 0.2秒おき） |
-| `TRIPLE_FLASH`                                       | `effectPresets.ts` で名前をつけた組み合わせ            |
-
-数字を直接書くのはルール違反（マジックナンバー）になります。ちょっと試すとき以外は **プリセット** を使ってください。
+**演出の出し方は、すべてプリセットで管理します。** 対応表の `effects` には、プリセットの名前しか書けません。
+演出の名前（`'ScreenFlash'`）や回数を対応表に直接書くと、赤線（型のエラー）になります。
 
 ```ts
-// constants/effectPresets.ts
-export const TRIPLE_FLASH: EffectPlan = {
-  name: 'ScreenFlash', // どの演出か
-  times: 3, // 何回か
-  intervalMs: FLASH_REPEAT_INTERVAL_MS, // 1回ごとの間（flashConfig.ts の 150）
-};
+export const EFFECT_PRESETS = {
+  SINGLE_FLASH: {
+    name: 'ScreenFlash', // どの演出か（effectRegistry.ts に登録した名前）
+    times: 1, // 何回か
+    intervalMs: FLASH_REPEAT_INTERVAL_MS, // 1回ごとの間（1回のときも書く）
+  },
+  TRIPLE_FLASH: {
+    name: 'ScreenFlash',
+    times: 3,
+    intervalMs: FLASH_REPEAT_INTERVAL_MS, // flashConfig.ts の 150
+  },
+} satisfies Record<string, EffectPreset>;
 ```
 
-```ts
-// constants/effectRules.ts で使う
-import { TRIPLE_FLASH } from './effectPresets';
+- `name`・`times`・`intervalMs` の3つは**必ず**書きます
+- 数値は直接書かず、演出ごとの設定ファイル（`flashConfig.ts` など）から読み込みます（マジックナンバー禁止）
+- `times` が `MAX_REPEAT_TIMES`（10）を超えると、10回に切り下げられます
+- プリセットの名前は `UPPER_SNAKE_CASE` にします
 
-// ...
-    effects: [TRIPLE_FLASH],
-```
+**こう分けておくと**、「push のときの光り方を変えたい」は `effectPresets.ts`、「commit でも光らせたい」は `effectRules.ts`、と直す場所がはっきりします。同じプリセットを別のコマンドで使い回すこともできます。
 
 ### 5-3. 重ねがけ
 
 演出は「再生中の一覧」に**足すだけ**で、前のものは消しません。そのため、
 
-- 同じ行に書いた演出は、**同時に**始まって重なります
+- 同じ行に書いたプリセットは、**同時に**始まって重なります（順番待ちにはなりません）
 - 前の演出が終わる前に次の合図が来ても、**上に重なって**再生されます
 - 演出は、終わったものから自分で消えていきます
 
 ```
-push が成功した（effects: [TRIPLE_FLASH, 'RainbowGrass'] の場合）
+push が成功した（effects: ['TRIPLE_FLASH', 'DOUBLE_RAINBOW_GRASS'] の場合）
   すぐ      → [Flash#1, Grass#1]
   0.15秒後  → [Flash#1, Grass#1, Flash#2]
   0.3秒後   → [Grass#1, Flash#2, Flash#3]   ← Flash#1 は終わって消えた
   …         → []                             ← 全部終わったら空っぽ
 ```
 
-### 5-4. 例：コマンドごとに、演出と回数を変える
+### 5-4. 例：コマンドごとに、出すプリセットを変える
 
 ```ts
 export const EFFECT_RULES: EffectRule[] = [
   {
     description: 'push が成功したら、フラッシュ3回と、虹色の草2回',
     when: (event) => event.subcommand === 'push' && event.success,
-    effects: [TRIPLE_FLASH, DOUBLE_RAINBOW_GRASS],
+    effects: ['TRIPLE_FLASH', 'DOUBLE_RAINBOW_GRASS'],
   },
   {
-    description: 'commit でコミットができたら、フラッシュ1回',
-    when: (event) =>
-      event.subcommand === 'commit' && event.success && event.hasCreatedCommit === true,
-    effects: ['ScreenFlash'],
+    description: 'commit が成功したら、フラッシュ1回',
+    when: (event) => event.subcommand === 'commit' && event.success,
+    effects: ['SINGLE_FLASH'],
   },
 ];
 ```
@@ -333,7 +332,7 @@ export const EFFECT_RULES: EffectRule[] = [
 | 1        | 数値を決める             | `constants/colorPulseConfig.ts`（新規）    |
 | 2        | 1回分の見た目を作る      | `effects/ColorPulse.tsx` と `.css`（新規） |
 | 3        | 登録簿に登録する         | `effects/effectRegistry.ts`                |
-| 4        | 回数のプリセットを作る   | `constants/effectPresets.ts`               |
+| 4        | プリセットを作る         | `constants/effectPresets.ts`               |
 | 5        | いつ出すかを対応表に書く | `constants/effectRules.ts`                 |
 | 6        | 動かして確かめる         | [2-3 の B](#2-3-演出を出してみる) の合図   |
 
@@ -422,30 +421,34 @@ export const EFFECT_REGISTRY = {
 ここに書いた名前（`ColorPulse`）が、対応表で使う名前になります。
 登録を忘れると、ステップ4・5 で赤線（型のエラー）が出るので気づけます。
 
-### ステップ4：回数のプリセットを作る（`constants/effectPresets.ts`）
+### ステップ4：プリセットを作る（`constants/effectPresets.ts`）
+
+`EFFECT_PRESETS` の中に1つ足します。
 
 ```ts
 import { COLOR_PULSE_REPEAT_INTERVAL_MS } from './colorPulseConfig';
 
-export const DOUBLE_COLOR_PULSE: EffectPlan = {
-  name: 'ColorPulse',
-  times: 2,
-  intervalMs: COLOR_PULSE_REPEAT_INTERVAL_MS,
-};
+export const EFFECT_PRESETS = {
+  // ...（SINGLE_FLASH, TRIPLE_FLASH はそのまま）
+  DOUBLE_COLOR_PULSE: {
+    name: 'ColorPulse',
+    times: 2,
+    intervalMs: COLOR_PULSE_REPEAT_INTERVAL_MS,
+  },
+} satisfies Record<string, EffectPreset>;
 ```
 
 ### ステップ5：いつ出すかを対応表に書く（`constants/effectRules.ts`）
 
 ```ts
-import { DOUBLE_COLOR_PULSE } from './effectPresets';
-
-// ...
   {
     description: 'push が成功したとき',
     when: (event) => event.subcommand === 'push' && event.success,
-    effects: ['ScreenFlash', DOUBLE_COLOR_PULSE], // フラッシュ1回 + ColorPulse 2回を同時に
+    effects: ['SINGLE_FLASH', 'DOUBLE_COLOR_PULSE'], // フラッシュ1回 + ColorPulse 2回を同時に
   },
 ```
+
+プリセットの名前は文字列で書きます。`'` を打つと候補が出るので、import はいりません。
 
 ### ステップ6：動かして確かめる
 
@@ -459,16 +462,15 @@ import { DOUBLE_COLOR_PULSE } from './effectPresets';
 
 ## 7. 調整できる値の一覧
 
-| ファイル                                  | 名前                         | 今の値      | 意味                                            |
-| ----------------------------------------- | ---------------------------- | ----------- | ----------------------------------------------- |
-| `renderer/constants/flashConfig.ts`       | `FLASH_DURATION_MS`          | `300`       | フラッシュが消えるまでの時間（ミリ秒）          |
-|                                           | `FLASH_COLOR`                | `'#ffffff'` | フラッシュの色                                  |
-|                                           | `FLASH_MAX_OPACITY`          | `0.6`       | フラッシュのいちばん明るいときの濃さ（0〜1）    |
-|                                           | `FLASH_REPEAT_INTERVAL_MS`   | `150`       | `TRIPLE_FLASH` の1回ごとの間（ミリ秒）          |
-| `renderer/constants/effectLayerConfig.ts` | `DEFAULT_REPEAT_INTERVAL_MS` | `200`       | `intervalMs` を省いたときの間（ミリ秒）         |
-|                                           | `MAX_REPEAT_TIMES`           | `10`        | 1回の合図でくり返せる回数の上限                 |
-|                                           | `MAX_ACTIVE_EFFECTS`         | `30`        | 同時に重ねて出せる演出の数の上限                |
-| `main/constants/effectServerConfig.ts`    | `EFFECT_SERVER_PORT`         | `17394`     | dgit から受け取るポート番号（CLI と同じにする） |
+| ファイル                                  | 名前                       | 今の値      | 意味                                            |
+| ----------------------------------------- | -------------------------- | ----------- | ----------------------------------------------- |
+| `renderer/constants/flashConfig.ts`       | `FLASH_DURATION_MS`        | `300`       | フラッシュが消えるまでの時間（ミリ秒）          |
+|                                           | `FLASH_COLOR`              | `'#ffffff'` | フラッシュの色                                  |
+|                                           | `FLASH_MAX_OPACITY`        | `0.6`       | フラッシュのいちばん明るいときの濃さ（0〜1）    |
+|                                           | `FLASH_REPEAT_INTERVAL_MS` | `150`       | フラッシュのプリセットの1回ごとの間（ミリ秒）   |
+| `renderer/constants/effectLayerConfig.ts` | `MAX_REPEAT_TIMES`         | `10`        | 1回の合図でくり返せる回数の上限                 |
+|                                           | `MAX_ACTIVE_EFFECTS`       | `30`        | 同時に重ねて出せる演出の数の上限                |
+| `main/constants/effectServerConfig.ts`    | `EFFECT_SERVER_PORT`       | `17394`     | dgit から受け取るポート番号（CLI と同じにする） |
 
 ---
 
@@ -507,7 +509,8 @@ node node_modules/electron/install.js
 **作った演出が出ない**
 
 - `effects/effectRegistry.ts` に登録したか
-- `constants/effectRules.ts` の `effects` に名前を書いたか
+- `constants/effectPresets.ts` にプリセットを作ったか
+- `constants/effectRules.ts` の `effects` にプリセットの名前を書いたか
 - 赤線（型のエラー）が出ていないか（`npm run typecheck` で確かめられます）
 
 **演出が画面に残ったまま消えない**
