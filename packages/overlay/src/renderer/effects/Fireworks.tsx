@@ -1,0 +1,170 @@
+import { useRef, useEffect } from 'react';
+import {
+  FIREWORKS_ROCKET_SIZE,
+  FIREWORKS_LAUNCH_DURATION_MS,
+  FIREWORKS_TARGET_HEIGHT_RATIO,
+  FIREWORKS_HUES,
+  FIREWORKS_PARTICLE_COUNT,
+  FIREWORKS_MIN_SPEED,
+  FIREWORKS_MAX_SPEED,
+  FIREWORKS_PARTICLE_SIZE,
+  FIREWORKS_BURST_DURATION_MS,
+} from '../constants/fireworksConfig';
+import './Fireworks.css';
+
+// 火花1個分のデータの型
+interface Particle {
+  x: number; // 現在のX座標
+  y: number; // 現在のY座標
+  vx: number; // X方向の移動速度
+  vy: number; // Y方向の移動速度
+  hue: number; // 火花の色相
+}
+
+// 花火の中心から放射状に広がる火花を生成する
+function createParticles(x: number, y: number, hue: number): Particle[] {
+  // 火花を保存する配列
+  const particles: Particle[] = [];
+
+  // 設定された個数分の火花を生成する
+  for (let i = 0; i < FIREWORKS_PARTICLE_COUNT; i++) {
+    // 火花ごとの角度を計算する
+    const angle = (Math.PI * 2 * i) / FIREWORKS_PARTICLE_COUNT;
+
+    // 火花ごとに移動速度をランダムに設定する
+    const speed = FIREWORKS_MIN_SPEED + Math.random() * (FIREWORKS_MAX_SPEED - FIREWORKS_MIN_SPEED);
+
+    // 火花のデータを配列に追加する
+    particles.push({
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      hue,
+    });
+  }
+
+  // 生成したすべての火花を返す
+  return particles;
+}
+
+function Fireworks() {
+  // Canvasを操作するための参照
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    // Canvasの描画サイズを設定
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    // 花火の横座標（画面中央）
+    const x = canvas.width / 2;
+
+    // 打ち上げ開始地点（画面下）
+    const startY = canvas.height;
+
+    // 打ち上げ終了地点
+    const targetY = canvas.height * FIREWORKS_TARGET_HEIGHT_RATIO;
+
+    // 花火の色相をランダムに選択
+    const hue = FIREWORKS_HUES[Math.floor(Math.random() * FIREWORKS_HUES.length)];
+
+    // アニメーションの開始時刻
+    const startTime = performance.now();
+
+    // アニメーションを管理するID
+    let animationId: number;
+
+    // 花火が開いたかどうかを管理する
+    let hasExploded = false;
+
+    // 生成した火花を保存する配列
+    let particles: Particle[] = [];
+
+    // 前回描画した時刻を記録する
+    let lastTime = startTime;
+
+    // 1フレームごとの描画処理
+    function animate(currentTime: number) {
+      if (!canvas || !ctx) return;
+
+      // アニメーション開始からの経過時間（ミリ秒）
+      const elapsed = currentTime - startTime;
+
+      // 前回の描画から経過した時間（秒）
+      const deltaTime = (currentTime - lastTime) / 1000;
+
+      // 今回の描画時刻を保存する
+      lastTime = currentTime;
+
+      // 前のフレームで描いた図形を消す
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // 打ち上げ中の処理
+      if (elapsed < FIREWORKS_LAUNCH_DURATION_MS) {
+        // 打ち上げの進行度を計算する
+        const progress = elapsed / FIREWORKS_LAUNCH_DURATION_MS;
+
+        // 現在のY座標を計算する
+        const y = startY + (targetY - startY) * progress;
+
+        // 打ち上げ弾を描画する
+        ctx.beginPath();
+        ctx.arc(x, y, FIREWORKS_ROCKET_SIZE, 0, Math.PI * 2);
+        ctx.fillStyle = `hsl(${hue}, 90%, 75%)`;
+        ctx.fill();
+      } else {
+        // まだ花火が開いていなければ火花を生成する
+        if (!hasExploded) {
+          particles = createParticles(x, targetY, hue);
+          hasExploded = true;
+        } else {
+          // すべての火花の位置を更新する
+          for (const particle of particles) {
+            particle.x += particle.vx * deltaTime;
+            particle.y += particle.vy * deltaTime;
+          }
+        }
+
+        // すべての火花を描画する
+        for (const particle of particles) {
+          ctx.beginPath();
+
+          ctx.arc(particle.x, particle.y, FIREWORKS_PARTICLE_SIZE, 0, Math.PI * 2);
+
+          ctx.fillStyle = `hsl(${particle.hue}, 90%, 68%)`;
+          ctx.fill();
+        }
+      }
+
+      // 打ち上げ時間と開花時間を合計する
+      const totalDuration = FIREWORKS_LAUNCH_DURATION_MS + FIREWORKS_BURST_DURATION_MS;
+
+      // 演出時間が終了していなければ次の描画を行う
+      if (elapsed < totalDuration) {
+        animationId = requestAnimationFrame(animate);
+      } else {
+        // 演出が終了したらCanvasを透明に戻す
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    // アニメーションを開始する
+    animationId = requestAnimationFrame(animate);
+
+    // コンポーネントが削除されたらアニメーションを停止
+    return () => {
+      cancelAnimationFrame(animationId);
+    };
+  }, []);
+
+  return <canvas ref={canvasRef} className="fireworks" />;
+}
+
+export default Fireworks;
