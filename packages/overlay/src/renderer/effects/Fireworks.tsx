@@ -20,9 +20,16 @@ import {
   FIREWORKS_MAX_Y_RATIO,
   FIREWORKS_PARTICLE_GLOW,
   FIREWORKS_TRAIL_GLOW,
+  FIREWORKS_SINGLE_COLOR_RATE,
+  FIREWORKS_DUAL_COLOR_RATE,
+  FIREWORKS_SECOND_HUE_OFFSET,
+  FIREWORKS_HUE_RANGE,
 } from '../constants/fireworksConfig';
 import './Fireworks.css';
 import type { EffectProps } from './effectTypes';
+
+// 花火の色の種類
+type FireworkColorMode = 'single' | 'dual' | 'rainbow';
 
 // 火花1個分のデータの型
 interface Particle {
@@ -41,13 +48,37 @@ interface Firework {
   startY: number; // 打ち上げ開始地点
   targetY: number; // 開花する高さ
   hue: number; // 花火の色相
+  colorMode: FireworkColorMode; // 花火の色の種類
   delayMs: number; // 打ち上げ開始までの待機時間
   hasExploded: boolean; // 開花したかどうか
   particles: Particle[]; // 花火に含まれる火花
 }
 
+// 花火の色の種類をランダムに決定する
+function getRandomColorMode(): FireworkColorMode {
+  const random = Math.random();
+
+  // 単色花火
+  if (random < FIREWORKS_SINGLE_COLOR_RATE) {
+    return 'single';
+  }
+
+  // 2色花火
+  if (random < FIREWORKS_SINGLE_COLOR_RATE + FIREWORKS_DUAL_COLOR_RATE) {
+    return 'dual';
+  }
+
+  // レインボー花火
+  return 'rainbow';
+}
+
 // 花火の中心から放射状に広がる火花を生成する
-function createParticles(x: number, y: number, hue: number): Particle[] {
+function createParticles(
+  x: number,
+  y: number,
+  hue: number,
+  colorMode: FireworkColorMode,
+): Particle[] {
   // 火花を保存する配列
   const particles: Particle[] = [];
 
@@ -59,6 +90,22 @@ function createParticles(x: number, y: number, hue: number): Particle[] {
     // 火花ごとに移動速度をランダムに設定する
     const speed = FIREWORKS_MIN_SPEED + Math.random() * (FIREWORKS_MAX_SPEED - FIREWORKS_MIN_SPEED);
 
+    // 火花の色相を決定する
+    let particleHue = hue;
+
+    // 2色花火の場合
+    if (colorMode === 'dual') {
+      if (i % 2 === 0) {
+        particleHue = (hue + FIREWORKS_SECOND_HUE_OFFSET) % FIREWORKS_HUE_RANGE;
+      }
+    }
+
+    // レインボー花火の場合
+    if (colorMode === 'rainbow') {
+      particleHue =
+        (hue + (i / FIREWORKS_PARTICLE_COUNT) * FIREWORKS_HUE_RANGE) % FIREWORKS_HUE_RANGE;
+    }
+
     // 火花のデータを配列に追加する
     particles.push({
       x,
@@ -67,7 +114,7 @@ function createParticles(x: number, y: number, hue: number): Particle[] {
       prevY: y,
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed,
-      hue,
+      hue: particleHue,
     });
   }
 
@@ -99,6 +146,7 @@ function createFireworks(width: number, height: number): Firework[] {
       startY: height,
       targetY: height * yRatio,
       hue,
+      colorMode: getRandomColorMode(),
       delayMs: i * FIREWORKS_LAUNCH_INTERVAL_MS,
       hasExploded: false,
       particles: [],
@@ -201,7 +249,12 @@ function Fireworks({ onFinish }: EffectProps) {
         } else {
           // まだ開花していなければ火花を生成する
           if (!firework.hasExploded) {
-            firework.particles = createParticles(firework.x, firework.targetY, firework.hue);
+            firework.particles = createParticles(
+              firework.x,
+              firework.targetY,
+              firework.hue,
+              firework.colorMode,
+            );
 
             firework.hasExploded = true;
           } else {
