@@ -14,9 +14,11 @@
 import type { ComponentType } from 'react';
 import type { EffectProps } from './effectTypes';
 import ScreenFlash from './ScreenFlash';
+import SideCannon from './SideCannon';
 
 export const EFFECT_REGISTRY = {
   ScreenFlash,
+  SideCannon,
 } satisfies Record<string, ComponentType<EffectProps>>;
 // ↑ satisfies … 「どれも EffectProps を受け取る部品になっているか」を TypeScript に確かめさせる
 
