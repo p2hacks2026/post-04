@@ -34,7 +34,7 @@ export const EFFECT_RULES: EffectRule[] = [
   {
     description: 'push が成功したとき',
     when: (event) => event.subcommand === 'push' && event.success,
-    effects: ['TRIPLE_FLASH', 'SINGLE_SHATTER'],
+    effects: ['SINGLE_SHATTER'],
   },
 
   // ▼ commit でも光らせたいときは、下のコメントを外す
