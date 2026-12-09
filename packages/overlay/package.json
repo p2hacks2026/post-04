@@ -5,7 +5,7 @@
   "description": "常駐透過オーバーレイ（Electron + React）",
   "main": "out/main/index.js",
   "scripts": {
-    "predev": "npm run build -w @dgit/shared",
+    "predev": "npm run build -w @dgit/shared && install-electron --no",
     "dev": "electron-vite dev",
     "prebuild": "npm run build -w @dgit/shared",
     "build": "electron-vite build",
