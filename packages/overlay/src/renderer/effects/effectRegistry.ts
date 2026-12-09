@@ -13,8 +13,8 @@
  */
 import type { ComponentType } from 'react';
 import type { EffectProps } from './effectTypes';
-import GlassShatter from './GlassShatter';
-import ScreenFlash from './ScreenFlash';
+import GlassShatter from './GlassShatter/GlassShatter';
+import ScreenFlash from './ScreenFlash/ScreenFlash';
 
 export const EFFECT_REGISTRY = {
   ScreenFlash,

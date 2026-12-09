@@ -51,8 +51,8 @@ import {
   SHATTER_WEB_CHANCE,
   SHATTER_WEB_RADII,
   SHATTER_WEB_ROUGHNESS,
-} from '../constants/shatterConfig';
-import type { EffectProps } from './effectTypes';
+} from '../../constants/shatterConfig';
+import type { EffectProps } from '../effectTypes';
 import './GlassShatter.css';
 
 /** 点の位置 [x, y]（px） */
