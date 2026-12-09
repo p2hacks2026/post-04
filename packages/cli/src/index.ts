@@ -8,6 +8,7 @@ import {
   readLatestCommitMessage,
   readLatestCommitStats,
   readHeadHash,
+  readRepositoryPath,
 } from './gitStats.js';
 
 const gitArgs = process.argv.slice(2);
@@ -46,9 +47,16 @@ const commandProcess = spawn(commandName, gitArgs, { stdio: 'inherit' }); // git
 commandProcess.on('close', (exitCode) => {
   // git コマンドが終了したときの処理
 
-  // commit が正常終了したときだけ直近コミットの変更統計を取得し，それ以外は 0 埋めにする
+  // dry-run では終了コードが 0 でも HEAD は変わらないため、実行前後のハッシュを比べる。
+  const headAfterCommit = subcommand === 'commit' && exitCode === 0 ? readHeadHash() : undefined;
+
   const hasCreatedCommit =
-    subcommand === 'commit' && exitCode === 0 && readHeadHash() !== headBeforeCommit;
+    subcommand === 'commit' &&
+    exitCode === 0 &&
+    headAfterCommit !== undefined &&
+    headAfterCommit !== headBeforeCommit;
+
+  // 実際にコミットを作成したときだけ変更行数などを取得する。
   const stats = hasCreatedCommit
     ? {
         ...readLatestCommitStats(),
@@ -63,6 +71,9 @@ commandProcess.on('close', (exitCode) => {
     success: exitCode === 0,
     stats: { ...stats, branchName: readCurrentBranchName() },
     hasCreatedCommit: subcommand === 'commit' ? hasCreatedCommit : undefined,
+    // ボタンから push する際に、元のリポジトリとコミットを特定するための情報。
+    repositoryPath: hasCreatedCommit ? readRepositoryPath() : undefined,
+    commitHash: hasCreatedCommit ? headAfterCommit : undefined,
   };
 
   sendEffectEvent(commandEvent); //gitが終了した後にイベントを送信

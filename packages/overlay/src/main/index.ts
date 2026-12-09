@@ -9,11 +9,13 @@
  *   1. IPC（画面とのやり取り）を登録する      → ipc/index.ts
  *   2. 透明なオーバーレイウィンドウを作る      → window.ts
  *   3. dgit からの結果を受け取るサーバーを起動 → services/effectServer.ts
+ *   4. Arduino のシリアルポートを開く      → services/serialBridge.ts
  */
 import { app, BrowserWindow } from 'electron';
 import { createOverlayWindow } from './window';
 import { registerIpcHandlers } from './ipc';
 import { startEffectServer, stopEffectServer } from './services/effectServer';
+import { startSerialBridge, stopSerialBridge } from './services/serialBridge';
 
 // app.whenReady() は「Electron の準備ができたら」という意味。
 // 準備ができる前にウィンドウを作るとエラーになるので、必ずこの中で作る
@@ -21,9 +23,9 @@ app.whenReady().then(() => {
   registerIpcHandlers();
   createOverlayWindow();
 
-  // services/ の機能はここで起動する
-  // （今後、シリアル通信などもここに足していく）
+  // CLI の結果を受け取るサーバーと、Arduino とのシリアル通信を開始する。
   startEffectServer();
+  startSerialBridge();
 
   // Mac で Dock のアイコンを押したとき、ウィンドウが無ければ作り直す
   app.on('activate', () => {
@@ -31,9 +33,10 @@ app.whenReady().then(() => {
   });
 });
 
-// アプリが終わる直前に呼ばれる。サーバーをきちんと止めておく
+// アプリ終了時は WebSocket とシリアルポートを閉じる。
 app.on('will-quit', () => {
   stopEffectServer();
+  stopSerialBridge();
 });
 
 // ウィンドウが全部閉じたらアプリを終わらせる
