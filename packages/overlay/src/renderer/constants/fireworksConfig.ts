@@ -68,15 +68,3 @@ export const FIREWORKS_PARTICLE_GLOW = 12;
 
 // 光の軌跡の発光の強さ
 export const FIREWORKS_TRAIL_GLOW = 8;
-
-// 単色花火が出現する確率
-export const FIREWORKS_SINGLE_COLOR_RATE = 0.3;
-
-// 2色花火が出現する確率
-export const FIREWORKS_DUAL_COLOR_RATE = 0.4;
-
-// 2色花火における2色目の色相の差
-export const FIREWORKS_SECOND_HUE_OFFSET = 120;
-
-// 色相の最大値
-export const FIREWORKS_HUE_RANGE = 360;
