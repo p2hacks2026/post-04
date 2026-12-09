@@ -14,6 +14,7 @@
 import type { ComponentType } from 'react';
 import ClawScratch from './ClawScratch';
 import type { EffectProps } from './effectTypes';
+import GlassCrack from './GlassCrack';
 import LightningStrike from './LightningStrike';
 import ScreenFlash from './ScreenFlash';
 
@@ -21,6 +22,7 @@ export const EFFECT_REGISTRY = {
   ScreenFlash,
   LightningStrike,
   ClawScratch,
+  GlassCrack,
 } satisfies Record<string, ComponentType<EffectProps>>;
 // ↑ satisfies … 「どれも EffectProps を受け取る部品になっているか」を TypeScript に確かめさせる
 

@@ -20,6 +20,7 @@
 import type { EffectName } from '../effects/effectRegistry';
 import { CLAW_SCRATCH_REPEAT_INTERVAL_MS } from './clawScratchConfig';
 import { FLASH_REPEAT_INTERVAL_MS } from './flashConfig';
+import { GLASS_CRACK_REPEAT_INTERVAL_MS } from './glassCrackConfig';
 import { LIGHTNING_REPEAT_INTERVAL_MS } from './lightningConfig';
 
 // プリセット1つ分の形
@@ -53,6 +54,12 @@ export const EFFECT_PRESETS = {
     name: 'ClawScratch',
     times: 1,
     intervalMs: CLAW_SCRATCH_REPEAT_INTERVAL_MS,
+  },
+  // 画面をガラスのように 1 回ひび割れさせる
+  SINGLE_GLASS_CRACK: {
+    name: 'GlassCrack',
+    times: 1,
+    intervalMs: GLASS_CRACK_REPEAT_INTERVAL_MS,
   },
 } satisfies Record<string, EffectPreset>;
 // ↑ satisfies … 「どのプリセットも EffectPreset の形になっているか」を TypeScript に確かめさせる

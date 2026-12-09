@@ -32,6 +32,12 @@ export interface EffectRule {
 
 export const EFFECT_RULES: EffectRule[] = [
   {
+    description: '試し用：add の合図で画面をひび割れさせる',
+    when: (event) => event.subcommand === 'add',
+    effects: ['SINGLE_GLASS_CRACK'],
+  },
+
+  {
     description: '試し用：pull の合図で爪痕を刻む',
     when: (event) => event.subcommand === 'pull',
     effects: ['SINGLE_CLAW_SCRATCH'],
