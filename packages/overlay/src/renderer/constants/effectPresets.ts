@@ -18,8 +18,8 @@
  * 数値は直接書かず、演出ごとの設定ファイル（flashConfig.ts など）から読み込みます。
  */
 import type { EffectName } from '../effects/effectRegistry';
-import { FLASH_REPEAT_INTERVAL_MS } from './flashConfig';
-import { SHATTER_REPEAT_INTERVAL_MS } from './shatterConfig';
+import { FLASH_REPEAT_INTERVAL_MS } from '../effects/ScreenFlash/flashConfig';
+import { SHATTER_REPEAT_INTERVAL_MS } from '../effects/GlassShatter/shatterConfig';
 
 // プリセット1つ分の形
 export interface EffectPreset {

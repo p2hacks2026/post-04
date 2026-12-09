@@ -51,7 +51,7 @@ import {
   SHATTER_WEB_CHANCE,
   SHATTER_WEB_RADII,
   SHATTER_WEB_ROUGHNESS,
-} from '../../constants/shatterConfig';
+} from './shatterConfig';
 import type { EffectProps } from '../effectTypes';
 import './GlassShatter.css';
 

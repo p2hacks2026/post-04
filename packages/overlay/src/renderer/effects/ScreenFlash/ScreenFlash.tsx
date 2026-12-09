@@ -19,7 +19,7 @@
  * 新しい演出を作るときは、このファイルをお手本にしてください。
  */
 import type { CSSProperties } from 'react';
-import { FLASH_COLOR, FLASH_DURATION_MS, FLASH_MAX_OPACITY } from '../../constants/flashConfig';
+import { FLASH_COLOR, FLASH_DURATION_MS, FLASH_MAX_OPACITY } from './flashConfig';
 import type { EffectProps } from '../effectTypes';
 import './ScreenFlash.css';
 
