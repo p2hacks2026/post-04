@@ -13,12 +13,14 @@
  */
 import type { ComponentType } from 'react';
 import type { EffectProps } from './effectTypes';
+import FocusLines from './FocusLines/FocusLines';
 import GlassShatter from './GlassShatter/GlassShatter';
 import ScreenFlash from './ScreenFlash/ScreenFlash';
 
 export const EFFECT_REGISTRY = {
   ScreenFlash,
   GlassShatter,
+  FocusLines,
 } satisfies Record<string, ComponentType<EffectProps>>;
 // ↑ satisfies … 「どれも EffectProps を受け取る部品になっているか」を TypeScript に確かめさせる
 

@@ -22,7 +22,7 @@ export const SHATTER_CRACK_GLOW_COLOR = '#bfe9ff';
 // ---- 時間 ----
 
 /** 割れる直前に、ヒビの入ったガラスを見せておく時間（ミリ秒） */
-export const SHATTER_CRACK_MS = 600;
+export const SHATTER_CRACK_MS = 500;
 
 /** 演出全体の最長時間（ミリ秒）。破片が残っていても、この時間で終わる */
 export const SHATTER_DURATION_MS = 2200;
@@ -33,7 +33,7 @@ export const SHATTER_FADE_MS = 400;
 // ---- ヒビの形 ----
 
 /** 割れる場所が画面の中心からどれだけずれてよいか（0 = 必ず中心、0.4 = 画面の 40% の範囲） */
-export const SHATTER_CENTER_JITTER = 0.3;
+export const SHATTER_CENTER_JITTER = 0.1;
 
 /** 割れる場所から伸びるヒビの本数 */
 export const SHATTER_CRACK_COUNT = 20;
