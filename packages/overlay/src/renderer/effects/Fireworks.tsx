@@ -15,6 +15,7 @@ import {
   FIREWORKS_TRAIL_OPACITY,
 } from '../constants/fireworksConfig';
 import './Fireworks.css';
+import type { EffectProps } from './effectTypes';
 
 // 火花1個分のデータの型
 interface Particle {
@@ -56,16 +57,33 @@ function createParticles(x: number, y: number, hue: number): Particle[] {
   return particles;
 }
 
-function Fireworks() {
+function Fireworks({ onFinish }: EffectProps) {
   // Canvasを操作するための参照
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
+  // 最新の終了処理を保持する
+  const onFinishRef = useRef(onFinish);
+
+  useEffect(() => {
+    onFinishRef.current = onFinish;
+  }, [onFinish]);
+
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+
+    // Canvasが取得できなければ演出を終了する
+    if (!canvas) {
+      onFinish();
+      return;
+    }
 
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+
+    // 描画機能が取得できなければ演出を終了する
+    if (!ctx) {
+      onFinish();
+      return;
+    }
 
     // Canvasの描画サイズを設定
     canvas.width = window.innerWidth;
@@ -197,6 +215,9 @@ function Fireworks() {
       } else {
         // 演出が終了したらCanvasを透明に戻す
         ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // 演出管理側に再生が終了したことを知らせる
+        onFinish();
       }
     }
 
