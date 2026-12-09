@@ -9,6 +9,7 @@ import {
   FIREWORKS_MAX_SPEED,
   FIREWORKS_PARTICLE_SIZE,
   FIREWORKS_BURST_DURATION_MS,
+  FIREWORKS_GRAVITY,
 } from '../constants/fireworksConfig';
 import './Fireworks.css';
 
@@ -125,12 +126,27 @@ function Fireworks() {
           particles = createParticles(x, targetY, hue);
           hasExploded = true;
         } else {
-          // すべての火花の位置を更新する
+          // すべての火花の位置と速度を更新する
           for (const particle of particles) {
+            // 横方向の位置を更新する
             particle.x += particle.vx * deltaTime;
+
+            // 縦方向の位置を更新する
             particle.y += particle.vy * deltaTime;
+
+            // 重力によって下方向への速度を増加させる
+            particle.vy += FIREWORKS_GRAVITY * deltaTime;
           }
         }
+
+        // 花火が開いてからの経過時間（ミリ秒）
+        const burstElapsed = elapsed - FIREWORKS_LAUNCH_DURATION_MS;
+
+        // 開花アニメーションの進行度（0〜1）
+        const burstProgress = Math.min(burstElapsed / FIREWORKS_BURST_DURATION_MS, 1);
+
+        // 火花の不透明度（時間経過とともに減少する）
+        const opacity = 1 - burstProgress;
 
         // すべての火花を描画する
         for (const particle of particles) {
@@ -138,7 +154,7 @@ function Fireworks() {
 
           ctx.arc(particle.x, particle.y, FIREWORKS_PARTICLE_SIZE, 0, Math.PI * 2);
 
-          ctx.fillStyle = `hsl(${particle.hue}, 90%, 68%)`;
+          ctx.fillStyle = `hsla(${particle.hue}, 90%, 68%, ${opacity})`;
           ctx.fill();
         }
       }
