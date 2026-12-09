@@ -5,7 +5,7 @@
  * 全体にかかる CSS（styles/global.css）もここで読み込みます。
  *
  * ふだんこのファイルを触ることはほとんどありません。
- * 演出を足すときは App.tsx を編集します。
+ * 演出を足すときは effects/ と constants/ を編集します（くわしくは README の 6 章）。
  */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

@@ -4,7 +4,8 @@
  * 動き：
  *   1. useGitCommandEvent で、dgit の結果を受け取る
  *   2. 結果が届くたびに、constants/effectRules.ts の表を上から全部見る
- *   3. 当てはまった演出を、times の回数ぶん、intervalMs ずつずらして一覧に「足す」
+ *   3. 当てはまった行のプリセット（constants/effectPresets.ts）を見て、
+ *      演出を times の回数ぶん、intervalMs ずつずらして一覧に「足す」
  *   4. 演出の再生が終わったら（finishPlay が呼ばれたら）、一覧から消す
  *
  *   例：push 成功が届いた（TRIPLE_FLASH の場合）
@@ -22,12 +23,13 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { GitCommandEvent } from '@dgit/shared';
+import { MAX_ACTIVE_EFFECTS, MAX_REPEAT_TIMES } from '../constants/effectLayerConfig';
 import {
-  DEFAULT_REPEAT_INTERVAL_MS,
-  MAX_ACTIVE_EFFECTS,
-  MAX_REPEAT_TIMES,
-} from '../constants/effectLayerConfig';
-import { EFFECT_RULES, type EffectEntry } from '../constants/effectRules';
+  EFFECT_PRESETS,
+  type EffectPreset,
+  type EffectPresetName,
+} from '../constants/effectPresets';
+import { EFFECT_RULES } from '../constants/effectRules';
 import type { EffectName } from '../effects/effectRegistry';
 import { useGitCommandEvent } from './useGitCommandEvent';
 
@@ -43,32 +45,23 @@ export interface EffectPlaysState {
   latestEvent: GitCommandEvent | null;
 }
 
-// 対応表の書き方（名前だけ / 回数つき）を、同じ形にそろえたもの
-interface ResolvedPlan {
-  name: EffectName;
-  times: number;
-  intervalMs: number;
-}
-
-// 'ScreenFlash' のような名前だけの書き方も、回数つきの形にそろえる
-function resolvePlan(entry: EffectEntry): ResolvedPlan {
-  const plan = typeof entry === 'string' ? { name: entry } : entry;
+// プリセットの名前から中身を取り出す（回数は 1 〜 MAX_REPEAT_TIMES の間におさめる）
+function resolvePreset(presetName: EffectPresetName): EffectPreset {
+  const preset: EffectPreset = EFFECT_PRESETS[presetName];
   return {
-    name: plan.name,
-    // 1 〜 MAX_REPEAT_TIMES の間におさめる
-    times: Math.min(Math.max(plan.times ?? 1, 1), MAX_REPEAT_TIMES),
-    intervalMs: plan.intervalMs ?? DEFAULT_REPEAT_INTERVAL_MS,
+    ...preset,
+    times: Math.min(Math.max(preset.times, 1), MAX_REPEAT_TIMES),
   };
 }
 
 // 届いた結果で再生するものを、対応表から集める
 // 同じ演出が2つの行に当てはまったときは、回数が多いほうを使う
-function findPlansToPlay(event: GitCommandEvent): ResolvedPlan[] {
-  const plansByName = new Map<EffectName, ResolvedPlan>();
+function findPlansToPlay(event: GitCommandEvent): EffectPreset[] {
+  const plansByName = new Map<EffectName, EffectPreset>();
   for (const rule of EFFECT_RULES) {
     if (!rule.when(event)) continue;
-    for (const entry of rule.effects) {
-      const plan = resolvePlan(entry);
+    for (const presetName of rule.effects) {
+      const plan = resolvePreset(presetName);
       const current = plansByName.get(plan.name);
       if (!current || plan.times > current.times) {
         plansByName.set(plan.name, plan);

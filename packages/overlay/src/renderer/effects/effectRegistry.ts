@@ -1,7 +1,7 @@
 /**
  * 【このファイルの役割】演出の「名前」と「部品」の対応表
  *
- * 対応表（constants/effectRules.ts）では、演出を名前（'ScreenFlash' など）で書きます。
+ * プリセット（constants/effectPresets.ts）では、演出を名前（'ScreenFlash' など）で書きます。
  * EffectLayer は、ここを見て、名前から実際の部品を探して表示します。
  *
  * 新しい演出を作ったら、ここに1行足してください。
@@ -9,7 +9,7 @@
  *   2. 下の一覧に足す       … RainbowGrass,
  * 名前は、演出のファイル名（PascalCase）と同じになります。
  *
- * ここに登録していない名前を constants/effectRules.ts に書くと、赤線（型のエラー）が出ます。
+ * ここに登録していない名前を constants/effectPresets.ts に書くと、赤線（型のエラー）が出ます。
  */
 import type { ComponentType } from 'react';
 import type { EffectProps } from './effectTypes';
