@@ -1,0 +1,26 @@
+/*
+  【このファイルの役割】アプリに同梱しているフォントを使えるようにする
+
+  OS に入っているフォントは、Mac・Windows・Linux でちがうので、
+  演出で使う文字のフォントは fonts/ フォルダにファイルごと入れて、ここで読み込みます。
+  （ネットにつながっていなくても、どの OS でも同じ見た目になる）
+
+  どちらも OFL（SIL Open Font License）なので、アプリに入れて配ってよいフォントです。
+  ライセンス文は fonts/OFL-〜.txt にあります。
+
+  - DotGothic16      … 電光掲示板のようなドット文字（日本語も出せる）。LedTicker で使う
+  - Dela Gothic One  … 極太の文字。PushLogo で使う
+                       （英数字と記号だけを切り出して、ファイルを小さくしている）
+*/
+
+@font-face {
+  font-family: 'DotGothic16';
+  src: url('../fonts/DotGothic16-Regular.woff2') format('woff2');
+  font-display: block; /* 読み込みが終わるまで、別のフォントで代わりに表示しない */
+}
+
+@font-face {
+  font-family: 'Dela Gothic One';
+  src: url('../fonts/DelaGothicOne-Latin.woff2') format('woff2');
+  font-display: block;
+}

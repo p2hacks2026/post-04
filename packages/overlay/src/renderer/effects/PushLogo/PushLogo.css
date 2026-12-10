@@ -1,0 +1,96 @@
+/*
+  【このファイルの役割】PushLogo の見た目（文字の立体感・ふち・光）
+
+  動き（回る・着地する・脈打つ・吹き飛ぶ）は PushLogo.tsx が付けるので、ここにアニメーションは書きません。
+  色や厚みは pushLogoConfig.ts の値を、PushLogo.tsx が CSS の変数（--push-〜）として渡しています。
+
+  重ね方（下から順に）：
+    .push-logo__rays          … 後ろで回る、放射状の光
+    .push-logo__layer--depth  … 外側の太い黒いふち ＋ 立体に見せる厚み
+    .push-logo__layer--gold   … 内側の金色のふち
+    .push-logo__layer--fill   … 赤いグラデーションの文字
+    .push-logo__particles     … 飛び散る紙ふぶき・火花（canvas）
+*/
+
+.push-logo {
+  position: fixed; /* 画面に固定する */
+  inset: 0; /* 上下左右ぴったり、画面全体を覆う */
+  display: grid;
+  place-items: center; /* 文字を画面のまん中に置く */
+  overflow: hidden;
+  pointer-events: none; /* クリックを下に通す */
+}
+
+/* 中身をまとめて揺らすための箱（着地したときのガタガタ） */
+.push-logo__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+/* 放射状の光。画面の対角線より大きい正方形にして、回しても角が見えないようにする */
+.push-logo__rays {
+  position: absolute;
+  width: 250vmax;
+  height: 250vmax;
+  background: repeating-conic-gradient(
+    var(--push-ray-color) 0deg calc(var(--push-ray-angle) / 2),
+    transparent calc(var(--push-ray-angle) / 2) var(--push-ray-angle)
+  );
+  /* まん中から外へ、だんだん薄くする */
+  mask-image: radial-gradient(circle, #000 0%, transparent 45%);
+  opacity: 0; /* 着地するまでは見せない */
+}
+
+.push-logo__text {
+  position: relative;
+  font-family: 'Dela Gothic One', sans-serif;
+  font-size: var(--push-font-size);
+  line-height: 1;
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+  opacity: 0; /* 飛んでくるまでは見せない */
+}
+
+/* 同じ文字を3枚ぴったり重ねて、ふち・厚み・色を付ける（あとに書いたものほど手前） */
+.push-logo__layer {
+  display: block;
+}
+.push-logo__layer + .push-logo__layer {
+  position: absolute; /* 2枚目からは、1枚目にぴったり重ねる */
+  inset: 0;
+}
+
+/* 1枚目：外側の太い黒いふち ＋ 下へずらした影を何枚も重ねた「厚み」 */
+.push-logo__layer--depth {
+  color: var(--push-outline);
+  -webkit-text-stroke: 0.16em var(--push-outline);
+  text-shadow: var(--push-depth);
+}
+
+/* 2枚目：内側の金色のふち */
+.push-logo__layer--gold {
+  color: var(--push-gold);
+  -webkit-text-stroke: 0.07em var(--push-gold);
+}
+
+/* 3枚目：赤いグラデーションを、文字の形で切り抜く */
+.push-logo__layer--fill {
+  background: linear-gradient(
+    to bottom,
+    var(--push-fill-top) 0%,
+    var(--push-fill-middle) 55%,
+    var(--push-fill-bottom) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.push-logo__particles {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}

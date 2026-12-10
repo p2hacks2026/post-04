@@ -24,6 +24,8 @@ import { FOCUS_LINES_REPEAT_INTERVAL_MS } from '../effects/FocusLines/focusLines
 import { SHAKE_REPEAT_INTERVAL_MS } from '../effects/ScreenShake/shakeConfig';
 import { BLACKOUT_REPEAT_INTERVAL_MS } from '../effects/Blackout/blackoutConfig';
 import { CRT_REPEAT_INTERVAL_MS } from '../effects/CrtOff/crtOffConfig';
+import { LED_REPEAT_INTERVAL_MS } from '../effects/LedTicker/ledTickerConfig';
+import { PUSH_LOGO_REPEAT_INTERVAL_MS } from '../effects/PushLogo/pushLogoConfig';
 
 // プリセット1つ分の形
 export interface EffectPreset {
@@ -74,6 +76,18 @@ export const EFFECT_PRESETS = {
     name: 'CrtOff',
     times: 1,
     intervalMs: CRT_REPEAT_INTERVAL_MS,
+  },
+  // 電光掲示板にコミットメッセージを 1 回流す
+  SINGLE_LED_TICKER: {
+    name: 'LedTicker',
+    times: 1,
+    intervalMs: LED_REPEAT_INTERVAL_MS,
+  },
+  // やかましい「PUSH!!」を 1 回出す
+  SINGLE_PUSH_LOGO: {
+    name: 'PushLogo',
+    times: 1,
+    intervalMs: PUSH_LOGO_REPEAT_INTERVAL_MS,
   },
 } satisfies Record<string, EffectPreset>;
 // ↑ satisfies … 「どのプリセットも EffectPreset の形になっているか」を TypeScript に確かめさせる

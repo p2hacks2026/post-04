@@ -17,6 +17,8 @@ import Blackout from './Blackout/Blackout';
 import CrtOff from './CrtOff/CrtOff';
 import FocusLines from './FocusLines/FocusLines';
 import GlassShatter from './GlassShatter/GlassShatter';
+import LedTicker from './LedTicker/LedTicker';
+import PushLogo from './PushLogo/PushLogo';
 import ScreenShake from './ScreenShake/ScreenShake';
 import ScreenFlash from './ScreenFlash/ScreenFlash';
 
@@ -27,6 +29,8 @@ export const EFFECT_REGISTRY = {
   ScreenShake,
   Blackout,
   CrtOff,
+  LedTicker,
+  PushLogo,
 } satisfies Record<string, ComponentType<EffectProps>>;
 // ↑ satisfies … 「どれも EffectProps を受け取る部品になっているか」を TypeScript に確かめさせる
 
