@@ -1,0 +1,47 @@
+/*
+  【このファイルの役割】MagicCircle の要素の置き場所と、3D の設定
+
+  魔法陣そのものは canvas に描きます。ここには「置き場所・大きさ・3D の重ね方」だけを書きます。
+  傾ける角度や遠近感の強さは、effects/MagicCircle/magicCircleLayout.ts が JS で入れます。
+*/
+
+/* 演出全体（爆発のときは、ここをまとめてゆらす） */
+.magic-circle {
+  position: fixed; /* 画面に固定する */
+  inset: 0; /* 画面いっぱいに広げる */
+  pointer-events: none; /* クリックを下に通す（README のルール：必ず入れる） */
+}
+
+/* 3D の舞台（perspective で遠近感をつける） */
+.magic-circle__scene {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* 斜めに倒す魔法陣の板。中の2枚の canvas を、3D のまま重ねる */
+.magic-circle__plate {
+  position: absolute;
+  transform-style: preserve-3d; /* 上の段を、板から浮かせて見せるため */
+  pointer-events: none;
+}
+
+/* 魔法陣1段分（下の段・上の段） */
+.magic-circle__layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+/* 光の柱と爆発を描く canvas（画面いっぱい） */
+.magic-circle__light {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
