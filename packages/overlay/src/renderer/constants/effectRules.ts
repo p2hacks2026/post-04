@@ -31,7 +31,6 @@
  *   - event.stats            … 追加・削除した行数、変更したファイル数など
  */
 import type { GitCommandEvent } from '@dgit/shared';
-import { PUSH_LOGO_LAND_MS } from '../effects/PushLogo/pushLogoConfig';
 import type { EffectPresetName } from './effectPresets';
 
 // 順番に出すときの「段」1つ分
@@ -61,12 +60,13 @@ export const EFFECT_RULES: EffectRule[] = [
   {
     description: 'push が成功したとき',
     when: (event) => event.subcommand === 'push' && event.success,
-    // 順番に出す：「PUSH!!」が回って落ちてくる → 着地した瞬間にフラッシュ
-    // （集中線 → 画面揺れ → ガラス割れ の例は、ファイル上の説明コメントにある）
-    steps: [
-      { effects: ['SINGLE_PUSH_LOGO'], waitMs: PUSH_LOGO_LAND_MS }, // 1. PUSH!! が回りながら落ちてくる
-      { effects: ['SINGLE_FLASH'] }, // 2. ドーンと着地した瞬間に光る
-    ],
+    // 「PUSH!!」の文字だけを出す（回りながら落ちてきて、ドーンと着地する）
+    effects: ['SINGLE_PUSH_LOGO'],
+    // 着地した瞬間にフラッシュも出したいときは、effects の代わりにこう書く
+    // steps: [
+    //   { effects: ['SINGLE_PUSH_LOGO'], waitMs: PUSH_LOGO_LAND_MS }, // 1. PUSH!! が落ちてくる
+    //   { effects: ['SINGLE_FLASH'] }, // 2. 着地した瞬間に光る
+    // ],
   },
 
   {

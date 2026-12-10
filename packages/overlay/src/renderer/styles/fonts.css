@@ -9,8 +9,8 @@
   ライセンス文は fonts/OFL-〜.txt にあります。
 
   - DotGothic16      … 電光掲示板のようなドット文字（日本語も出せる）。LedTicker で使う
-  - Dela Gothic One  … 極太の文字。PushLogo で使う
-                       （英数字と記号だけを切り出して、ファイルを小さくしている）
+  - Kanit Black Italic … 極太で斜めの文字。PushLogo で使う
+                         （英数字と記号だけを切り出して、ファイルを小さくしている）
 */
 
 @font-face {
@@ -20,7 +20,7 @@
 }
 
 @font-face {
-  font-family: 'Dela Gothic One';
-  src: url('../fonts/DelaGothicOne-Latin.woff2') format('woff2');
+  font-family: 'Kanit Black Italic';
+  src: url('../fonts/Kanit-BlackItalic-Latin.woff2') format('woff2');
   font-display: block;
 }
