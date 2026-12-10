@@ -33,6 +33,9 @@ import { LIGHTNING_REPEAT_INTERVAL_MS } from '../effects/LightningStrike/lightni
 import { CLAW_SCRATCH_REPEAT_INTERVAL_MS } from '../effects/ClawScratch/clawScratchConfig';
 import { GLASS_CRACK_REPEAT_INTERVAL_MS } from '../effects/GlassCrack/glassCrackConfig';
 import { WATER_RIPPLE_REPEAT_INTERVAL_MS } from '../effects/WaterRipple/waterRippleConfig';
+import { GLITCH_NOISE_REPEAT_INTERVAL_MS } from './glitchNoiseConfig';
+import { EDGE_GLOW_REPEAT_INTERVAL_MS } from './edgeGlowConfig';
+import { EDGE_FLOW_REPEAT_INTERVAL_MS } from './edgeFlowConfig';
 
 // プリセット1つ分の形
 export interface EffectPreset {
@@ -137,6 +140,24 @@ export const EFFECT_PRESETS = {
     name: 'WaterRipple',
     times: 1,
     intervalMs: WATER_RIPPLE_REPEAT_INTERVAL_MS,
+  },
+  // グリッチ・ノイズ演出を1回再生するプリセット
+  SINGLE_GLITCH_NOISE: {
+    name: 'GlitchNoise',
+    times: 1,
+    intervalMs: GLITCH_NOISE_REPEAT_INTERVAL_MS,
+  },
+  // 四辺発光エフェクトを1回再生するプリセット
+  SINGLE_EDGE_GLOW: {
+    name: 'EdgeGlow',
+    times: 1,
+    intervalMs: EDGE_GLOW_REPEAT_INTERVAL_MS,
+  },
+  // 外枠を流れる光の演出を1回再生するプリセット
+  SINGLE_EDGE_FLOW: {
+    name: 'EdgeFlow',
+    times: 1,
+    intervalMs: EDGE_FLOW_REPEAT_INTERVAL_MS,
   },
 } satisfies Record<string, EffectPreset>;
 // ↑ satisfies … 「どのプリセットも EffectPreset の形になっているか」を TypeScript に確かめさせる
