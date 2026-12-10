@@ -14,6 +14,7 @@ export default [
       '**/.next/**',
       '**/out/**',
       '**/coverage/**',
+      '.github/modernize/.runtime/**',
     ],
   },
   js.configs.recommended,
