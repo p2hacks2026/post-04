@@ -22,6 +22,8 @@ import { FLASH_REPEAT_INTERVAL_MS } from '../effects/ScreenFlash/flashConfig';
 import { SHATTER_REPEAT_INTERVAL_MS } from '../effects/GlassShatter/shatterConfig';
 import { FOCUS_LINES_REPEAT_INTERVAL_MS } from '../effects/FocusLines/focusLinesConfig';
 import { SHAKE_REPEAT_INTERVAL_MS } from '../effects/ScreenShake/shakeConfig';
+import { BLACKOUT_REPEAT_INTERVAL_MS } from '../effects/Blackout/blackoutConfig';
+import { CRT_REPEAT_INTERVAL_MS } from '../effects/CrtOff/crtOffConfig';
 
 // プリセット1つ分の形
 export interface EffectPreset {
@@ -60,6 +62,18 @@ export const EFFECT_PRESETS = {
     name: 'ScreenShake',
     times: 1,
     intervalMs: SHAKE_REPEAT_INTERVAL_MS,
+  },
+  // 画面を 1 回暗転させる
+  SINGLE_BLACKOUT: {
+    name: 'Blackout',
+    times: 1,
+    intervalMs: BLACKOUT_REPEAT_INTERVAL_MS,
+  },
+  // ブラウン管テレビが消えるように 1 回暗転させる
+  SINGLE_CRT_OFF: {
+    name: 'CrtOff',
+    times: 1,
+    intervalMs: CRT_REPEAT_INTERVAL_MS,
   },
 } satisfies Record<string, EffectPreset>;
 // ↑ satisfies … 「どのプリセットも EffectPreset の形になっているか」を TypeScript に確かめさせる

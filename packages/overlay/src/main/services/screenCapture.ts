@@ -11,7 +11,8 @@
  *   開発中は「Electron」をオンにしてください（オンにしたあと、アプリの再起動が必要）。
  *   許可が無いと、ほかのアプリの窓が写らず、壁紙だけの写真になります。
  */
-import { desktopCapturer, screen } from 'electron';
+import { desktopCapturer, screen, type Rectangle } from 'electron';
+import { getOverlayWindow } from '../window';
 import { SCREEN_CAPTURE_JPEG_QUALITY } from '../constants/screenCaptureConfig';
 
 /**
@@ -33,11 +34,40 @@ export async function captureScreen(): Promise<string | null> {
       sources.find((item) => item.display_id === String(display.id)) ?? sources[0] ?? null;
     if (!source || source.thumbnail.isEmpty()) return null;
 
+    // 撮った画面から、オーバーレイのウィンドウが重なっている部分だけを切り出す
+    // （ウィンドウがディスプレイとずれていても、写真と本物の画面がぴったり重なるようにするため）
+    const image = source.thumbnail.crop(overlayAreaOnDisplay(display.bounds, display.scaleFactor));
+
     // PNG より JPEG のほうが小さくて速く渡せる
-    const jpeg = source.thumbnail.toJPEG(SCREEN_CAPTURE_JPEG_QUALITY);
+    const jpeg = image.toJPEG(SCREEN_CAPTURE_JPEG_QUALITY);
     return `data:image/jpeg;base64,${jpeg.toString('base64')}`;
   } catch (error) {
     console.error('[screenCapture] 画面を撮れませんでした', error);
     return null;
   }
+}
+
+/**
+ * オーバーレイのウィンドウが、撮った写真のどこに当たるか（写真の画素の位置と大きさ）
+ * ウィンドウが無いときは、ディスプレイ全体を返す
+ */
+function overlayAreaOnDisplay(displayBounds: Rectangle, scaleFactor: number): Rectangle {
+  const windowBounds = getOverlayWindow()?.getBounds() ?? displayBounds;
+  // ディスプレイからはみ出している部分は切り取れないので、ディスプレイの内側におさめる
+  const left = Math.max(windowBounds.x, displayBounds.x);
+  const top = Math.max(windowBounds.y, displayBounds.y);
+  const right = Math.min(
+    windowBounds.x + windowBounds.width,
+    displayBounds.x + displayBounds.width,
+  );
+  const bottom = Math.min(
+    windowBounds.y + windowBounds.height,
+    displayBounds.y + displayBounds.height,
+  );
+  return {
+    x: Math.round((left - displayBounds.x) * scaleFactor),
+    y: Math.round((top - displayBounds.y) * scaleFactor),
+    width: Math.round((right - left) * scaleFactor),
+    height: Math.round((bottom - top) * scaleFactor),
+  };
 }

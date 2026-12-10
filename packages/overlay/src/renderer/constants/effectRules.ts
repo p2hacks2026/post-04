@@ -34,8 +34,8 @@ export const EFFECT_RULES: EffectRule[] = [
   {
     description: 'push が成功したとき',
     when: (event) => event.subcommand === 'push' && event.success,
-    // ScreenShake のテスト用の仮の割り当て。集中線に戻すときは ['SINGLE_FOCUS_LINES'] にする
-    effects: ['SINGLE_SHAKE'],
+    // CrtOff のテスト用の仮の割り当て。ふつうの暗転に戻すときは ['SINGLE_BLACKOUT'] にする
+    effects: ['SINGLE_BLACKOUT'],
   },
 
   // {

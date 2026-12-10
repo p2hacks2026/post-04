@@ -32,6 +32,9 @@ export function createOverlayWindow(): BrowserWindow {
     resizable: false, // 大きさを変えられないようにする
     skipTaskbar: true, // タスクバー（Windows）に出さない
     alwaysOnTop: true, // いつも一番手前に出す
+    // Mac では、ふつうのウィンドウはメニューバーに重ならないよう、自動で下にずらされる
+    // （その分、画面の下がはみ出して見切れる）。これを止めて、画面全体をぴったり覆えるようにする
+    enableLargerThanScreen: true,
     show: false, // 準備ができるまでは表示しない（ちらつき防止）
     webPreferences: {
       // 画面が読み込まれる前に動く「窓口」ファイル（preload.ts をビルドしたもの）
@@ -49,6 +52,9 @@ export function createOverlayWindow(): BrowserWindow {
   overlayWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
   // 'screen-saver' はとても高い位置。ほとんどのウィンドウより手前に出る
   overlayWindow.setAlwaysOnTop(true, 'screen-saver');
+  // 手前に出す高さを決めたあとで、もう一度ディスプレイとぴったり同じ位置・大きさにする
+  // （作った時点ではメニューバーの下にずらされていることがあるため。上の enableLargerThanScreen と2段構え）
+  overlayWindow.setBounds(bounds);
 
   // 準備ができたら表示する。showInactive は「フォーカスを奪わずに表示」
   // （ふつうの show だと、今使っているアプリから入力先が移ってしまう）
