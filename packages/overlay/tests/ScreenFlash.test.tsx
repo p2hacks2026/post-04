@@ -5,8 +5,8 @@ import {
   FLASH_COLOR,
   FLASH_DURATION_MS,
   FLASH_MAX_OPACITY,
-} from '../src/renderer/constants/flashConfig';
-import ScreenFlash from '../src/renderer/effects/ScreenFlash';
+} from '../src/renderer/effects/ScreenFlash/flashConfig';
+import ScreenFlash from '../src/renderer/effects/ScreenFlash/ScreenFlash';
 
 afterEach(cleanup);
 
