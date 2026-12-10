@@ -21,6 +21,14 @@ npm test
 npm run test:all:auto
 ```
 
+waylandで権限を保存してテストする用
+
+```
+npm run test:all:auto && \
+  DGIT_VISUAL_REVIEW=1 DGIT_VISUAL_REVIEW_ALL=1 \
+  npm exec --yes --package=electron@46.0.0-beta.2 -- electron packages/overlay
+```
+
 これには40件のテストとカバレッジ計測、テストコード・アプリ本体の型チェック、lint、オーバーレイのビルドが含まれます。画面は開きません。CIもこのコマンドを使います。
 
 自動チェックの後で、Electronを開いて演出も順番に目視確認する場合は次を使います。
@@ -181,7 +189,7 @@ npm run review:overlay -- --effect ScreenFlash
 npm run review:overlay -- --all
 ```
 
-現在は、コマンド別の12ケースと `ScreenFlash` 単体の計13ケースです。単体の一覧は実行時に `EFFECT_REGISTRY` から取得します。単体再生の完了通知を受けてから、次のケースの再生またはウィンドウの終了を待ちます。
+コマンド別の12ケースに続いて、登録済みの15エフェクトを1種類ずつ再生します。演出ごとの効果音と発音のタイミングも確認できます。単体の一覧は実行時に `EFFECT_REGISTRY` から取得します。単体再生の完了通知を受けてから、次のケースの再生またはウィンドウの終了を待ちます。
 
 目視レビューでは WebSocket サーバーや Arduino への接続を開始しません。コマンド別レビューではサンプルイベントを、単体レビューではエフェクト名を Electron の main プロセスから画面へ送ります。Gitコマンドや物理pushは実行しません。見やすいように固定サイズと暗い背景を使用するため、透明な全画面オーバーレイの見え方は通常起動でも別途確認してください。
 
