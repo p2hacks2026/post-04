@@ -6,3 +6,8 @@ export const VISUAL_REVIEW_START_DELAY_MS = 1_000;
 export const VISUAL_REVIEW_INTERVAL_MS = 3_000;
 export const VISUAL_REVIEW_END_DELAY_MS = 3_000;
 export const VISUAL_REVIEW_EFFECT_TIMEOUT_MS = 10_000;
+
+export const isVisualReview = process.env.DGIT_VISUAL_REVIEW === '1';
+export const isVisualReviewGui = isVisualReview && process.env.DGIT_VISUAL_REVIEW_GUI === '1';
+export const isVisualReviewFullscreen =
+  isVisualReview && (isVisualReviewGui || process.env.DGIT_VISUAL_REVIEW_FULLSCREEN === '1');

@@ -16,18 +16,21 @@ import {
   VISUAL_REVIEW_BACKGROUND_COLOR,
   VISUAL_REVIEW_HEIGHT,
   VISUAL_REVIEW_WIDTH,
+  isVisualReview,
+  isVisualReviewFullscreen,
+  isVisualReviewGui,
 } from './constants/visualReviewConfig';
 
 // 作ったウィンドウをここに覚えておく（まだ無いときは null）
 let overlayWindow: BrowserWindow | null = null;
 
 export function createOverlayWindow(): BrowserWindow {
-  const isVisualReview = process.env.DGIT_VISUAL_REVIEW === '1';
+  const windowedReview = isVisualReview && !isVisualReviewFullscreen;
   // メインのディスプレイの位置と大きさを調べる（画面全体を覆うため）
   const { bounds } = screen.getPrimaryDisplay();
 
   overlayWindow = new BrowserWindow({
-    ...(isVisualReview
+    ...(windowedReview
       ? {
           width: VISUAL_REVIEW_WIDTH,
           height: VISUAL_REVIEW_HEIGHT,
@@ -62,7 +65,7 @@ export function createOverlayWindow(): BrowserWindow {
   });
 
   // クリックを下のアプリに通す（これが無いと、透明でもクリックが効かなくなる）
-  if (!isVisualReview) {
+  if (!windowedReview) {
     overlayWindow.setIgnoreMouseEvents(true, { forward: true });
     // どのデスクトップ（Mac の操作スペース）でも、全画面のアプリの上でも表示する
     overlayWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
@@ -76,7 +79,7 @@ export function createOverlayWindow(): BrowserWindow {
   // 準備ができたら表示する。showInactive は「フォーカスを奪わずに表示」
   // （ふつうの show だと、今使っているアプリから入力先が移ってしまう）
   overlayWindow.once('ready-to-show', () => {
-    if (isVisualReview) overlayWindow?.show();
+    if (windowedReview) overlayWindow?.show();
     else overlayWindow?.showInactive();
   });
 
@@ -89,18 +92,24 @@ export function createOverlayWindow(): BrowserWindow {
   //   - 開発中（npm run dev:overlay）：Vite の開発サーバーの URL が入っているのでそれを開く
   //     → コードを保存するとすぐ画面に反映される
   //   - ビルド後：作られた HTML ファイルを開く
+  const query: Record<string, string> = {};
+  if (isVisualReview) query.visualReview = '1';
+  if (isVisualReviewFullscreen) query.visualReviewFullscreen = '1';
+  if (isVisualReviewGui) query.visualReviewGui = '1';
+  loadOverlayRenderer(overlayWindow, query);
+
+  return overlayWindow;
+}
+
+export function loadOverlayRenderer(window: BrowserWindow, query: Record<string, string>): void {
   const devServerUrl = process.env['ELECTRON_RENDERER_URL'];
   if (devServerUrl) {
     const url = new URL(devServerUrl);
-    if (isVisualReview) url.searchParams.set('visualReview', '1');
-    overlayWindow.loadURL(url.toString());
+    for (const [name, value] of Object.entries(query)) url.searchParams.set(name, value);
+    void window.loadURL(url.toString());
   } else {
-    overlayWindow.loadFile(join(__dirname, '../renderer/index.html'), {
-      query: isVisualReview ? { visualReview: '1' } : {},
-    });
+    void window.loadFile(join(__dirname, '../renderer/index.html'), { query });
   }
-
-  return overlayWindow;
 }
 
 // 作ったウィンドウを取り出す（無いときは null）

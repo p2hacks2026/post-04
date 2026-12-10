@@ -17,8 +17,7 @@ import { registerIpcHandlers } from './ipc';
 import { startEffectServer, stopEffectServer } from './services/effectServer';
 import { startSerialBridge, stopSerialBridge } from './services/serialBridge';
 import { startVisualReview, stopVisualReview } from './services/visualReview';
-
-const isVisualReview = process.env.DGIT_VISUAL_REVIEW === '1';
+import { isVisualReview } from './constants/visualReviewConfig';
 
 // app.whenReady() は「Electron の準備ができたら」という意味。
 // 準備ができる前にウィンドウを作るとエラーになるので、必ずこの中で作る

@@ -16,6 +16,7 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron';
 import type { GitCommandEvent } from '@dgit/shared';
 import type { EffectName } from '../renderer/effects/effectRegistry';
+import type { VisualReviewRequest } from './services/visualReviewScenarios';
 import { IPC_CHANNELS } from './ipc/channels';
 
 // 画面に渡す機能をまとめた箱
@@ -47,14 +48,16 @@ const overlayApi = {
   notifyVisualReviewReady: (): void => {
     ipcRenderer.send(IPC_CHANNELS.VISUAL_REVIEW_READY);
   },
-  onVisualReviewEffect: (callback: (name: EffectName) => void): (() => void) => {
-    const listener = (_event: IpcRendererEvent, name: EffectName) => callback(name);
+  onVisualReviewEffect: (callback: (name: EffectName | null) => void): (() => void) => {
+    const listener = (_event: IpcRendererEvent, name: EffectName | null) => callback(name);
     ipcRenderer.on(IPC_CHANNELS.VISUAL_REVIEW_PLAY_EFFECT, listener);
     return () => ipcRenderer.removeListener(IPC_CHANNELS.VISUAL_REVIEW_PLAY_EFFECT, listener);
   },
   notifyVisualReviewEffectFinished: (): void => {
     ipcRenderer.send(IPC_CHANNELS.VISUAL_REVIEW_EFFECT_FINISHED);
   },
+  previewVisualReview: (request: VisualReviewRequest): Promise<void> =>
+    ipcRenderer.invoke(IPC_CHANNELS.VISUAL_REVIEW_PREVIEW, request),
 };
 
 // 箱の「型」を外に出す。renderer/env.d.ts がこれを使って window.overlayApi の型を決める

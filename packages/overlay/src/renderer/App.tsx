@@ -11,7 +11,7 @@
  *   3. constants/effectPresets.ts に、何回・どのくらいの間で出すかをプリセットとして書く
  *   4. constants/effectRules.ts に、いつそのプリセットを出すかを書く
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { GitCommandEvent } from '@dgit/shared';
 import { EFFECT_RULES } from './constants/effectRules';
 import EffectLayer from './effects/EffectLayer';
@@ -19,7 +19,10 @@ import type { EffectName } from './effects/effectRegistry';
 import { useEffectPlays } from './hooks/useEffectPlays';
 import './styles/visualReview.css';
 
-const isVisualReview = new URLSearchParams(window.location.search).get('visualReview') === '1';
+const query = new URLSearchParams(window.location.search);
+const isVisualReview = query.get('visualReview') === '1';
+const isVisualReviewFullscreen = query.get('visualReviewFullscreen') === '1';
+const isVisualReviewGui = query.get('visualReviewGui') === '1';
 const visualReviewEvent: GitCommandEvent = {
   subcommand: 'commit',
   success: true,
@@ -32,25 +35,31 @@ const visualReviewEvent: GitCommandEvent = {
 };
 
 function App() {
-  // いま再生中の演出の一覧と、終わったときに一覧から消す関数
-  const { activePlays, finishPlay, latestEvent } = useEffectPlays();
-  const [reviewEffect, setReviewEffect] = useState<{ name: EffectName; playing: boolean } | null>(
-    null,
-  );
+  const [reviewEffect, setReviewEffect] = useState<{
+    id: number;
+    name: EffectName;
+    playing: boolean;
+  } | null>(null);
+  const nextReviewId = useRef(0);
+  const { activePlays, finishPlay, latestEvent, resetPlays } = useEffectPlays({
+    replaceOnEvent: isVisualReviewGui,
+    onEvent: isVisualReview ? () => setReviewEffect(null) : undefined,
+  });
   const hasConfiguredEffect =
     latestEvent !== null && EFFECT_RULES.some((rule) => rule.when(latestEvent));
 
   useEffect(() => {
     if (!isVisualReview) return;
     const unsubscribe = window.overlayApi.onVisualReviewEffect((name) => {
-      setReviewEffect({ name, playing: true });
+      if (isVisualReviewGui) resetPlays();
+      setReviewEffect(name === null ? null : { id: --nextReviewId.current, name, playing: true });
     });
     window.overlayApi.notifyVisualReviewReady();
     return unsubscribe;
-  }, []);
+  }, [resetPlays]);
 
-  function finishReviewEffect() {
-    if (!reviewEffect?.playing) return;
+  function finishReviewEffect(id: number) {
+    if (!reviewEffect?.playing || reviewEffect.id !== id) return;
     setReviewEffect({ ...reviewEffect, playing: false });
     window.overlayApi.notifyVisualReviewEffectFinished();
   }
@@ -62,7 +71,7 @@ function App() {
         <EffectLayer
           activePlays={
             reviewEffect.playing
-              ? [{ id: 0, name: reviewEffect.name, event: visualReviewEvent }]
+              ? [{ id: reviewEffect.id, name: reviewEffect.name, event: visualReviewEvent }]
               : []
           }
           onFinish={finishReviewEffect}
@@ -70,7 +79,7 @@ function App() {
       ) : (
         <EffectLayer activePlays={activePlays} onFinish={finishPlay} />
       )}
-      {isVisualReview && (
+      {isVisualReview && !isVisualReviewFullscreen && (
         <div className="visual-review-panel" data-testid="visual-review-panel" aria-live="polite">
           <strong>演出の目視レビュー</strong>
           {reviewEffect ? (

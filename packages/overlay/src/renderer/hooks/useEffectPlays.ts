@@ -45,6 +45,7 @@ export interface EffectPlaysState {
   activePlays: ActivePlay[];
   finishPlay: (id: number) => void;
   latestEvent: GitCommandEvent | null;
+  resetPlays: () => void;
 }
 
 // 再生の予定1つ分：プリセットの中身 ＋ 合図から何ミリ秒後に始めるか
@@ -98,13 +99,27 @@ function findPlansToPlay(event: GitCommandEvent): PlayPlan[] {
   return [...plansByKey.values()];
 }
 
-export function useEffectPlays(): EffectPlaysState {
+export function useEffectPlays({
+  replaceOnEvent = false,
+  onEvent,
+}: { replaceOnEvent?: boolean; onEvent?: () => void } = {}): EffectPlaysState {
   const [activePlays, setActivePlays] = useState<ActivePlay[]>([]);
 
   // 次に使う id（画面の描き直しとは関係ないので useRef で覚える）
   const nextIdRef = useRef(1);
   // まだ待っている「◯秒後に再生」の予約。画面が消えるときに取り消すため
   const timerIdsRef = useRef(new Set<number>());
+
+  const clearScheduledPlays = useCallback(() => {
+    const timerIds = timerIdsRef.current;
+    timerIds.forEach((timerId) => window.clearTimeout(timerId));
+    timerIds.clear();
+  }, []);
+
+  const resetPlays = useCallback(() => {
+    clearScheduledPlays();
+    setActivePlays([]);
+  }, [clearScheduledPlays]);
 
   // 一覧に演出を1つ足す（上限を超えたら、古いものから消す）
   const addPlay = useCallback((name: EffectName, event: GitCommandEvent) => {
@@ -120,6 +135,8 @@ export function useEffectPlays(): EffectPlaysState {
 
   // 結果が届くたびに、当てはまった演出を始める時刻まで待ってから、times 回ぶん時間をずらして足す
   const { latestEvent } = useGitCommandEvent((event) => {
+    if (replaceOnEvent) resetPlays();
+    onEvent?.();
     for (const plan of findPlansToPlay(event)) {
       for (let count = 0; count < plan.times; count += 1) {
         const delayMs = plan.delayMs + count * plan.intervalMs;
@@ -138,13 +155,7 @@ export function useEffectPlays(): EffectPlaysState {
   });
 
   // 画面が消えるときに、まだ待っている予約をすべて取り消す（後片付け）
-  useEffect(() => {
-    const timerIds = timerIdsRef.current;
-    return () => {
-      timerIds.forEach((timerId) => window.clearTimeout(timerId));
-      timerIds.clear();
-    };
-  }, []);
+  useEffect(() => clearScheduledPlays, [clearScheduledPlays]);
 
-  return { activePlays, finishPlay, latestEvent };
+  return { activePlays, finishPlay, latestEvent, resetPlays };
 }

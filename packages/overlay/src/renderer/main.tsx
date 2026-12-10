@@ -10,6 +10,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import VisualReviewControls from './VisualReviewControls';
 import './styles/fonts.css'; // 演出で使う文字フォント（アプリに同梱しているので、どのOSでも同じ見た目）
 import './styles/global.css';
 
@@ -21,6 +22,10 @@ if (!rootElement) throw new Error('#root が見つかりません');
 // （開発中は useEffect が2回動くことがあるが、それは StrictMode のチェックなので正常）
 createRoot(rootElement).render(
   <StrictMode>
-    <App />
+    {new URLSearchParams(window.location.search).get('visualReviewControls') === '1' ? (
+      <VisualReviewControls />
+    ) : (
+      <App />
+    )}
   </StrictMode>,
 );

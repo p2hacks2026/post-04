@@ -17,4 +17,5 @@ export const IPC_CHANNELS = {
   VISUAL_REVIEW_READY: 'visual-review:ready',
   VISUAL_REVIEW_PLAY_EFFECT: 'visual-review:play-effect',
   VISUAL_REVIEW_EFFECT_FINISHED: 'visual-review:effect-finished',
+  VISUAL_REVIEW_PREVIEW: 'visual-review:preview',
 } as const; // as const … 中身を書きかえられないようにする（型も文字列そのものになる）

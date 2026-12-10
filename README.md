@@ -43,3 +43,29 @@
 ### その他開発に使用したツール・サービス
 - ここにはその他開発に使用したツールやサービスを書きます。
 - 例: GitHub, Figma, Canva, ChatGPT など
+
+## GitHub Actions の自動チェック
+
+プルリクエストの作成・更新時と、`develop`・`main` への push 時に、次の3環境で同じチェックを実行します。ある OS で失敗しても、ほかの OS のチェックは続行します。 [ワークフロー設定](.github/workflows/test.yml)
+
+| OS      | GitHub Actions のランナー | 成功時のカバレッジ成果物         |
+| ------- | ------------------------- | -------------------------------- |
+| Ubuntu  | `ubuntu-latest`           | `coverage-report-ubuntu-latest`  |
+| macOS   | `macos-latest`            | `coverage-report-macos-latest`   |
+| Windows | `windows-latest`          | `coverage-report-windows-latest` |
+
+各ジョブは Node.js 26 をセットアップし、npm のダウンロードキャッシュを使います。`npm ci` でロックファイルに沿って依存関係をインストールしたあと、`npm run test:all:auto` で次の項目を順番に確認します。
+
+1. Vitest によるテストとカバレッジ計測
+2. テストコードとアプリ本体の型チェック
+3. ESLint による lint
+4. Electron オーバーレイのビルド
+
+ローカルで同じ自動チェックを実行するには、リポジトリのルートで以下を実行します。
+
+```bash
+npm ci
+npm run test:all:auto
+```
+
+Electron を起動して画面や効果音を確認する場合は、ローカルの目視レビューを使います。 [テストと目視レビューの手順](docs/testing.md)
