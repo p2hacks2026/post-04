@@ -6,10 +6,11 @@
  *   - 同じ演出が一覧に3つあれば、3枚重なって再生される（重ねがけ）
  *   - それぞれの演出は、再生が終わると onFinish を呼び、一覧から消える
  *
- * 名前から部品を探すのは effects/effectRegistry.ts の対応表です。
+ * 名前から部品と効果音を探し、再生IDごとに組み合わせます。
  * 新しい演出を足しても、このファイルを変える必要はありません。
  */
 import type { ActivePlay } from '../hooks/useEffectPlays';
+import { useEffectSound } from '../hooks/useEffectSound';
 import { EFFECT_REGISTRY } from './effectRegistry';
 
 interface EffectLayerProps {
@@ -17,15 +18,25 @@ interface EffectLayerProps {
   onFinish: (id: number) => void; // 演出の再生が終わったときに呼ぶ
 }
 
+function EffectPlayback({
+  play,
+  onFinish,
+}: {
+  play: ActivePlay;
+  onFinish: EffectLayerProps['onFinish'];
+}) {
+  const Effect = EFFECT_REGISTRY[play.name];
+  useEffectSound(play.name);
+
+  return <Effect event={play.event} onFinish={() => onFinish(play.id)} />;
+}
+
 function EffectLayer({ activePlays, onFinish }: EffectLayerProps) {
   return (
     <>
-      {activePlays.map((play) => {
-        // 名前（'ScreenFlash' など）から、実際の部品を取り出す
-        const Effect = EFFECT_REGISTRY[play.name];
-        // key に id を使うので、React は再生1回ごとに別の部品として扱う
-        return <Effect key={play.id} event={play.event} onFinish={() => onFinish(play.id)} />;
-      })}
+      {activePlays.map((play) => (
+        <EffectPlayback key={play.id} play={play} onFinish={onFinish} />
+      ))}
     </>
   );
 }
