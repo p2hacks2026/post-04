@@ -40,6 +40,7 @@ beforeEach(() => {
         deliverEvent = undefined;
       };
     },
+    captureScreen: vi.fn(async () => null),
     notifyVisualReviewReady: vi.fn(),
     onVisualReviewEffect: vi.fn(() => () => {}),
     notifyVisualReviewEffectFinished: vi.fn(),

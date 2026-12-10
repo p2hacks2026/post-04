@@ -3,7 +3,7 @@ import type { GitCommandEvent } from '@dgit/shared';
 import { EFFECT_RULES } from '../src/renderer/constants/effectRules';
 
 function matchedEffects(event: GitCommandEvent): string[] {
-  return EFFECT_RULES.filter((rule) => rule.when(event)).flatMap((rule) => rule.effects);
+  return EFFECT_RULES.filter((rule) => rule.when(event)).flatMap((rule) => rule.effects ?? []);
 }
 
 describe('effectRules', () => {
