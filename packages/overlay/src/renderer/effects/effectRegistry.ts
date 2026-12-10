@@ -33,6 +33,7 @@ import Meteors from './Meteors/Meteors';
 import GlitchNoise from './GlitchNoise';
 import EdgeGlow from './EdgeGlow';
 import EdgeFlow from './EdgeFlow';
+import MovingSpotlight from './MovingSpotlight';
 
 export const EFFECT_REGISTRY = {
   ScreenFlash,
@@ -55,6 +56,7 @@ export const EFFECT_REGISTRY = {
   GlitchNoise,
   EdgeGlow,
   EdgeFlow,
+  MovingSpotlight,
 } satisfies Record<string, ComponentType<EffectProps>>;
 // ↑ satisfies … 「どれも EffectProps を受け取る部品になっているか」を TypeScript に確かめさせる
 

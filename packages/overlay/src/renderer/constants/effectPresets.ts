@@ -38,6 +38,7 @@ import { METEORS_REPEAT_INTERVAL_MS } from '../effects/Meteors/meteorsConfig';
 import { GLITCH_NOISE_REPEAT_INTERVAL_MS } from './glitchNoiseConfig';
 import { EDGE_GLOW_REPEAT_INTERVAL_MS } from './edgeGlowConfig';
 import { EDGE_FLOW_REPEAT_INTERVAL_MS } from './edgeFlowConfig';
+import { MOVING_SPOTLIGHT_REPEAT_INTERVAL_MS } from './movingSpotlightConfig';
 
 // プリセット1つ分の形
 export interface EffectPreset {
@@ -172,6 +173,12 @@ export const EFFECT_PRESETS = {
     name: 'EdgeFlow',
     times: 1,
     intervalMs: EDGE_FLOW_REPEAT_INTERVAL_MS,
+  },
+  // ムービングライトを1回再生するプリセット
+  SINGLE_MOVING_SPOTLIGHT: {
+    name: 'MovingSpotlight',
+    times: 1,
+    intervalMs: MOVING_SPOTLIGHT_REPEAT_INTERVAL_MS,
   },
 } satisfies Record<string, EffectPreset>;
 // ↑ satisfies … 「どのプリセットも EffectPreset の形になっているか」を TypeScript に確かめさせる
