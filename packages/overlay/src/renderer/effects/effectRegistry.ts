@@ -16,11 +16,13 @@ import type { EffectProps } from './effectTypes';
 import ScreenFlash from './ScreenFlash';
 import SideCannon from './SideCannon';
 import FlameBurst from './FlameBurst';
+import NeonRing from './NeonRing';
 
 export const EFFECT_REGISTRY = {
   ScreenFlash,
   SideCannon,
   FlameBurst,
+  NeonRing,
 } satisfies Record<string, ComponentType<EffectProps>>;
 // ↑ satisfies … 「どれも EffectProps を受け取る部品になっているか」を TypeScript に確かめさせる
 

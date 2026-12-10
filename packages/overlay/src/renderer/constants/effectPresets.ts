@@ -21,6 +21,7 @@ import type { EffectName } from '../effects/effectRegistry';
 import { FLASH_REPEAT_INTERVAL_MS } from './flashConfig';
 import { SIDE_CANNON_REPEAT_INTERVAL_MS } from './sideCannonConfig';
 import { FLAME_BURST_REPEAT_INTERVAL_MS } from './flameBurstConfig';
+import { NEON_RING_REPEAT_INTERVAL_MS } from './neonRingConfig';
 
 // プリセット1つ分の形
 export interface EffectPreset {
@@ -53,6 +54,12 @@ export const EFFECT_PRESETS = {
     name: 'FlameBurst',
     times: 1,
     intervalMs: FLAME_BURST_REPEAT_INTERVAL_MS,
+  },
+  // ネオンリング演出を1回再生する
+  SINGLE_NEON_RING: {
+    name: 'NeonRing',
+    times: 1,
+    intervalMs: NEON_RING_REPEAT_INTERVAL_MS,
   },
 } satisfies Record<string, EffectPreset>;
 // ↑ satisfies … 「どのプリセットも EffectPreset の形になっているか」を TypeScript に確かめさせる
