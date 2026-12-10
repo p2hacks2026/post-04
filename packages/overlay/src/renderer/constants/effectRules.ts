@@ -58,6 +58,30 @@ export type EffectRule = EffectRuleBase &
 
 export const EFFECT_RULES: EffectRule[] = [
   {
+    description: '試し用：checkout の合図で水の波紋を広げる',
+    when: (event) => event.subcommand === 'checkout',
+    effects: ['SINGLE_WATER_RIPPLE'],
+  },
+
+  {
+    description: '試し用：add の合図で画面をひび割れさせる',
+    when: (event) => event.subcommand === 'add',
+    effects: ['SINGLE_GLASS_CRACK'],
+  },
+
+  {
+    description: '試し用：pull の合図で爪痕を刻む',
+    when: (event) => event.subcommand === 'pull',
+    effects: ['SINGLE_CLAW_SCRATCH'],
+  },
+
+  {
+    description: '試し用：status の合図で雷を落とす',
+    when: (event) => event.subcommand === 'status',
+    effects: ['SINGLE_LIGHTNING'],
+  },
+
+  {
     description: 'push が成功したとき',
     when: (event) => event.subcommand === 'push' && event.success,
     // 「PUSH!!」の文字だけを出す（回りながら落ちてきて、ドーンと着地する）

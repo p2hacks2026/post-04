@@ -29,6 +29,10 @@ import { BLACKOUT_REPEAT_INTERVAL_MS } from '../effects/Blackout/blackoutConfig'
 import { CRT_REPEAT_INTERVAL_MS } from '../effects/CrtOff/crtOffConfig';
 import { LED_REPEAT_INTERVAL_MS } from '../effects/LedTicker/ledTickerConfig';
 import { PUSH_LOGO_REPEAT_INTERVAL_MS } from '../effects/PushLogo/pushLogoConfig';
+import { LIGHTNING_REPEAT_INTERVAL_MS } from '../effects/LightningStrike/lightningConfig';
+import { CLAW_SCRATCH_REPEAT_INTERVAL_MS } from '../effects/ClawScratch/clawScratchConfig';
+import { GLASS_CRACK_REPEAT_INTERVAL_MS } from '../effects/GlassCrack/glassCrackConfig';
+import { WATER_RIPPLE_REPEAT_INTERVAL_MS } from '../effects/WaterRipple/waterRippleConfig';
 
 // プリセット1つ分の形
 export interface EffectPreset {
@@ -109,6 +113,30 @@ export const EFFECT_PRESETS = {
     name: 'PushLogo',
     times: 1,
     intervalMs: PUSH_LOGO_REPEAT_INTERVAL_MS,
+  },
+  // 雷を 1 回落とす
+  SINGLE_LIGHTNING: {
+    name: 'LightningStrike',
+    times: 1,
+    intervalMs: LIGHTNING_REPEAT_INTERVAL_MS,
+  },
+  // 爪痕（3本）を 1 回刻む
+  SINGLE_CLAW_SCRATCH: {
+    name: 'ClawScratch',
+    times: 1,
+    intervalMs: CLAW_SCRATCH_REPEAT_INTERVAL_MS,
+  },
+  // 画面をガラスのように 1 回ひび割れさせる（GlassShatter とは別の、ひびだけが入る演出）
+  SINGLE_GLASS_CRACK: {
+    name: 'GlassCrack',
+    times: 1,
+    intervalMs: GLASS_CRACK_REPEAT_INTERVAL_MS,
+  },
+  // 水滴を 1 回落として、波紋を広げる
+  SINGLE_WATER_RIPPLE: {
+    name: 'WaterRipple',
+    times: 1,
+    intervalMs: WATER_RIPPLE_REPEAT_INTERVAL_MS,
   },
 } satisfies Record<string, EffectPreset>;
 // ↑ satisfies … 「どのプリセットも EffectPreset の形になっているか」を TypeScript に確かめさせる
