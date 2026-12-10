@@ -25,9 +25,9 @@ import PushLogo from './PushLogo/PushLogo';
 import ScreenShake from './ScreenShake/ScreenShake';
 import ScreenFlash from './ScreenFlash/ScreenFlash';
 import WaterRipple from './WaterRipple/WaterRipple';
-import SideCannon from './SideCannon';
-import FlameBurst from './FlameBurst';
-import NeonRing from './NeonRing';
+import SideCannon from './SideCannon/SideCannon';
+import FlameBurst from './FlameBurst/FlameBurst';
+import NeonRing from './NeonRing/NeonRing';
 
 export const EFFECT_REGISTRY = {
   ScreenFlash,

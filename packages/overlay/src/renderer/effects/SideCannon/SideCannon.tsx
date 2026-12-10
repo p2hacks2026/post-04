@@ -10,9 +10,12 @@ import {
   SIDE_CANNON_START_VELOCITY,
   SIDE_CANNON_ORIGIN_Y,
   SIDE_CANNON_COLORS,
-} from '../constants/sideCannonConfig';
-import type { EffectProps } from './effectTypes';
+} from './sideCannonConfig';
 import './SideCannon.css';
+
+type EffectProps = {
+  onFinish: () => void;
+};
 
 function SideCannon({ onFinish }: EffectProps) {
   // Canvasを操作するための参照

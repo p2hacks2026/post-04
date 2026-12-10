@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import type { EffectProps } from './effectTypes';
 import {
   NEON_RING_DURATION_MS,
   NEON_RING_PARTICLE_COUNT,
@@ -13,8 +12,12 @@ import {
   NEON_RING_BASE_WIDTH,
   NEON_RING_BASE_HEIGHT,
   NEON_RING_COLORS,
-} from '../constants/neonRingConfig';
+} from './neonRingConfig';
 import './NeonRing.css';
+
+interface EffectProps {
+  onFinish: () => void;
+}
 
 // 粒子の情報
 interface Particle {
