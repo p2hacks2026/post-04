@@ -35,6 +35,7 @@ import { GLASS_CRACK_REPEAT_INTERVAL_MS } from '../effects/GlassCrack/glassCrack
 import { WATER_RIPPLE_REPEAT_INTERVAL_MS } from '../effects/WaterRipple/waterRippleConfig';
 import { GLITCH_NOISE_REPEAT_INTERVAL_MS } from './glitchNoiseConfig';
 import { EDGE_GLOW_REPEAT_INTERVAL_MS } from './edgeGlowConfig';
+import { EDGE_FLOW_REPEAT_INTERVAL_MS } from './edgeFlowConfig';
 
 // プリセット1つ分の形
 export interface EffectPreset {
@@ -151,6 +152,12 @@ export const EFFECT_PRESETS = {
     name: 'EdgeGlow',
     times: 1,
     intervalMs: EDGE_GLOW_REPEAT_INTERVAL_MS,
+  },
+  // 外枠を流れる光の演出を1回再生するプリセット
+  SINGLE_EDGE_FLOW: {
+    name: 'EdgeFlow',
+    times: 1,
+    intervalMs: EDGE_FLOW_REPEAT_INTERVAL_MS,
   },
 } satisfies Record<string, EffectPreset>;
 // ↑ satisfies … 「どのプリセットも EffectPreset の形になっているか」を TypeScript に確かめさせる
