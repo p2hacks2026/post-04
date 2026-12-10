@@ -11,6 +11,8 @@
 export const IPC_CHANNELS = {
   // dgit（CLI）から git コマンドの結果が届いたことを、画面に知らせる合図
   GIT_COMMAND_EVENT: 'git:command-event',
+  // 画面から main に「いまの画面を撮って」と頼む合図（画面揺れの演出で使う）
+  SCREEN_CAPTURE: 'screen:capture',
   // 目視レビューで、画面側のイベント受信準備が終わったことを main に知らせる。
   VISUAL_REVIEW_READY: 'visual-review:ready',
   VISUAL_REVIEW_PLAY_EFFECT: 'visual-review:play-effect',

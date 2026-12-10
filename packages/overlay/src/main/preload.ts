@@ -37,6 +37,12 @@ const overlayApi = {
       ipcRenderer.removeListener(IPC_CHANNELS.GIT_COMMAND_EVENT, listener);
     };
   },
+  /**
+   * いまの画面を main に撮ってもらう（画面揺れの演出 ScreenShake が使う）
+   *
+   * @returns 撮った画面の写真（<img src> にそのまま入れられる data URL）。撮れなかったときは null
+   */
+  captureScreen: (): Promise<string | null> => ipcRenderer.invoke(IPC_CHANNELS.SCREEN_CAPTURE),
   /** 目視レビュー時だけ、React の受信準備が終わったことを main に知らせる。 */
   notifyVisualReviewReady: (): void => {
     ipcRenderer.send(IPC_CHANNELS.VISUAL_REVIEW_READY);

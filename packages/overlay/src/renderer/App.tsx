@@ -12,6 +12,7 @@
  *   4. constants/effectRules.ts に、いつそのプリセットを出すかを書く
  */
 import { useEffect, useState } from 'react';
+import type { GitCommandEvent } from '@dgit/shared';
 import { EFFECT_RULES } from './constants/effectRules';
 import EffectLayer from './effects/EffectLayer';
 import type { EffectName } from './effects/effectRegistry';
@@ -19,6 +20,16 @@ import { useEffectPlays } from './hooks/useEffectPlays';
 import './styles/visualReview.css';
 
 const isVisualReview = new URLSearchParams(window.location.search).get('visualReview') === '1';
+const visualReviewEvent: GitCommandEvent = {
+  subcommand: 'commit',
+  success: true,
+  stats: {
+    linesAdded: 0,
+    linesDeleted: 0,
+    filesChanged: 0,
+    commitMessage: 'Visual review',
+  },
+};
 
 function App() {
   // いま再生中の演出の一覧と、終わったときに一覧から消す関数
@@ -49,7 +60,11 @@ function App() {
     <div className="overlay-root">
       {reviewEffect ? (
         <EffectLayer
-          activePlays={reviewEffect.playing ? [{ id: 0, name: reviewEffect.name }] : []}
+          activePlays={
+            reviewEffect.playing
+              ? [{ id: 0, name: reviewEffect.name, event: visualReviewEvent }]
+              : []
+          }
           onFinish={finishReviewEffect}
         />
       ) : (

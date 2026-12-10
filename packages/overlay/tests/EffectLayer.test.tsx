@@ -3,14 +3,20 @@ import { fireEvent, render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import EffectLayer from '../src/renderer/effects/EffectLayer';
 
+const event = {
+  subcommand: 'push' as const,
+  success: true,
+  stats: { linesAdded: 0, linesDeleted: 0, filesChanged: 0 },
+};
+
 describe('EffectLayer', () => {
   it('再生中のフラッシュを描画し、アニメーション終了を親へ通知する', () => {
     const onFinish = vi.fn();
     render(
       <EffectLayer
         activePlays={[
-          { id: 1, name: 'ScreenFlash' },
-          { id: 2, name: 'ScreenFlash' },
+          { id: 1, name: 'ScreenFlash', event },
+          { id: 2, name: 'ScreenFlash', event },
         ]}
         onFinish={onFinish}
       />,

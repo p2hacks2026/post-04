@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GitCommandEvent } from '@dgit/shared';
-import { FLASH_REPEAT_INTERVAL_MS } from '../src/renderer/constants/flashConfig';
+import { PUSH_LOGO_REPEAT_INTERVAL_MS } from '../src/renderer/effects/PushLogo/pushLogoConfig';
 import { useEffectPlays } from '../src/renderer/hooks/useEffectPlays';
 
 let deliverEvent: ((event: GitCommandEvent) => void) | undefined;
@@ -40,6 +40,7 @@ beforeEach(() => {
         deliverEvent = undefined;
       };
     },
+    captureScreen: vi.fn(async () => null),
     notifyVisualReviewReady: vi.fn(),
     onVisualReviewEffect: vi.fn(() => () => {}),
     notifyVisualReviewEffectFinished: vi.fn(),
@@ -53,17 +54,14 @@ afterEach(() => {
 });
 
 describe('useEffectPlays', () => {
-  it('push成功でプリセット回数ぶん演出を順に追加する', () => {
+  it('push成功でプリセットの演出を追加する', () => {
     render(<Harness />);
 
     act(() => deliverEvent?.(pushEvent(true)));
     expect(screen.getAllByRole('button')).toHaveLength(1);
 
-    act(() => vi.advanceTimersByTime(FLASH_REPEAT_INTERVAL_MS));
-    expect(screen.getAllByRole('button')).toHaveLength(2);
-
-    act(() => vi.advanceTimersByTime(FLASH_REPEAT_INTERVAL_MS));
-    expect(screen.getAllByRole('button')).toHaveLength(3);
+    act(() => vi.advanceTimersByTime(PUSH_LOGO_REPEAT_INTERVAL_MS));
+    expect(screen.getAllByRole('button')).toHaveLength(1);
     expect(screen.getByTestId('latest-event').textContent).toBe('push');
   });
 
@@ -85,10 +83,10 @@ describe('useEffectPlays', () => {
     expect(screen.queryByTestId('play-1')).toBeNull();
   });
 
-  it('アンマウント時に遅延再生タイマーとイベント購読を解除する', () => {
+  it('push成功は遅延再生を予約しない', () => {
     const { unmount } = render(<Harness />);
     act(() => deliverEvent?.(pushEvent(true)));
-    expect(vi.getTimerCount()).toBe(2);
+    expect(vi.getTimerCount()).toBe(0);
 
     unmount();
     expect(vi.getTimerCount()).toBe(0);

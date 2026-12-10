@@ -35,16 +35,20 @@ export function createOverlayWindow(): BrowserWindow {
           backgroundColor: VISUAL_REVIEW_BACKGROUND_COLOR,
         }
       : {
+          // 位置と大きさを、ディスプレイとぴったり同じにする
           x: bounds.x,
           y: bounds.y,
           width: bounds.width,
           height: bounds.height,
-          transparent: true,
-          frame: false,
-          hasShadow: false,
-          resizable: false,
-          skipTaskbar: true,
-          alwaysOnTop: true,
+          transparent: true, // 背景を透明にする
+          frame: false, // タイトルバーや枠を消す
+          hasShadow: false, // ウィンドウの影を消す
+          resizable: false, // 大きさを変えられないようにする
+          skipTaskbar: true, // タスクバー（Windows）に出さない
+          alwaysOnTop: true, // いつも一番手前に出す
+          // Mac では、ふつうのウィンドウはメニューバーに重ならないよう、自動で下にずらされる
+          // （その分、画面の下がはみ出して見切れる）。これを止めて、画面全体をぴったり覆えるようにする
+          enableLargerThanScreen: true,
         }),
     show: false, // 準備ができるまでは表示しない（ちらつき防止）
     webPreferences: {
@@ -64,6 +68,9 @@ export function createOverlayWindow(): BrowserWindow {
     overlayWindow.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
     // 'screen-saver' はとても高い位置。ほとんどのウィンドウより手前に出る
     overlayWindow.setAlwaysOnTop(true, 'screen-saver');
+    // 手前に出す高さを決めたあとで、もう一度ディスプレイとぴったり同じ位置・大きさにする
+    // （作った時点ではメニューバーの下にずらされていることがあるため。上の enableLargerThanScreen と2段構え）
+    overlayWindow.setBounds(bounds);
   }
 
   // 準備ができたら表示する。showInactive は「フォーカスを奪わずに表示」
