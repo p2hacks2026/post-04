@@ -304,7 +304,9 @@ function GlassShatter({ onFinish }: EffectProps) {
     };
 
     // 1コマぶん描く（requestAnimationFrame から毎コマ呼ばれる）
-    const drawFrame = (now: number) => {
+    const drawFrame = () => {
+      // 開始時刻と同じ時計を使い、フレーム時刻との差で経過時間が負になるのを防ぐ。
+      const now = performance.now();
       const elapsed = now - startTime;
       // 画面の書きかえ速度（60fps / 120fps）が違っても同じ速さで動くように、
       // 「60fps の何コマぶん進んだか」を計算する（止まっていたときに飛びすぎないよう上限 3）
