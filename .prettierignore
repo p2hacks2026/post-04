@@ -3,4 +3,5 @@ dist
 build
 .next
 out
+coverage
 *.ino

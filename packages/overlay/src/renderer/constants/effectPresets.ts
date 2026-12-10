@@ -18,11 +18,18 @@
  * 数値は直接書かず、演出ごとの設定ファイル（flashConfig.ts など）から読み込みます。
  */
 import type { EffectName } from '../effects/effectRegistry';
-import { CLAW_SCRATCH_REPEAT_INTERVAL_MS } from './clawScratchConfig';
-import { FLASH_REPEAT_INTERVAL_MS } from './flashConfig';
-import { GLASS_CRACK_REPEAT_INTERVAL_MS } from './glassCrackConfig';
-import { LIGHTNING_REPEAT_INTERVAL_MS } from './lightningConfig';
-import { WATER_RIPPLE_REPEAT_INTERVAL_MS } from './waterRippleConfig';
+import { FLASH_REPEAT_INTERVAL_MS } from '../effects/ScreenFlash/flashConfig';
+import { SHATTER_REPEAT_INTERVAL_MS } from '../effects/GlassShatter/shatterConfig';
+import { FOCUS_LINES_REPEAT_INTERVAL_MS } from '../effects/FocusLines/focusLinesConfig';
+import { SHAKE_REPEAT_INTERVAL_MS } from '../effects/ScreenShake/shakeConfig';
+import { BLACKOUT_REPEAT_INTERVAL_MS } from '../effects/Blackout/blackoutConfig';
+import { CRT_REPEAT_INTERVAL_MS } from '../effects/CrtOff/crtOffConfig';
+import { LED_REPEAT_INTERVAL_MS } from '../effects/LedTicker/ledTickerConfig';
+import { PUSH_LOGO_REPEAT_INTERVAL_MS } from '../effects/PushLogo/pushLogoConfig';
+import { LIGHTNING_REPEAT_INTERVAL_MS } from '../effects/LightningStrike/lightningConfig';
+import { CLAW_SCRATCH_REPEAT_INTERVAL_MS } from '../effects/ClawScratch/clawScratchConfig';
+import { GLASS_CRACK_REPEAT_INTERVAL_MS } from '../effects/GlassCrack/glassCrackConfig';
+import { WATER_RIPPLE_REPEAT_INTERVAL_MS } from '../effects/WaterRipple/waterRippleConfig';
 
 // プリセット1つ分の形
 export interface EffectPreset {
@@ -44,6 +51,48 @@ export const EFFECT_PRESETS = {
     times: 3,
     intervalMs: FLASH_REPEAT_INTERVAL_MS,
   },
+  // ガラスが 1 回割れる
+  SINGLE_SHATTER: {
+    name: 'GlassShatter',
+    times: 1,
+    intervalMs: SHATTER_REPEAT_INTERVAL_MS,
+  },
+  // 集中線を 1 回
+  SINGLE_FOCUS_LINES: {
+    name: 'FocusLines',
+    times: 1,
+    intervalMs: FOCUS_LINES_REPEAT_INTERVAL_MS,
+  },
+  // 画面を 1 回揺らす
+  SINGLE_SHAKE: {
+    name: 'ScreenShake',
+    times: 1,
+    intervalMs: SHAKE_REPEAT_INTERVAL_MS,
+  },
+  // 画面を 1 回暗転させる
+  SINGLE_BLACKOUT: {
+    name: 'Blackout',
+    times: 1,
+    intervalMs: BLACKOUT_REPEAT_INTERVAL_MS,
+  },
+  // ブラウン管テレビが消えるように 1 回暗転させる
+  SINGLE_CRT_OFF: {
+    name: 'CrtOff',
+    times: 1,
+    intervalMs: CRT_REPEAT_INTERVAL_MS,
+  },
+  // 電光掲示板にコミットメッセージを 1 回流す
+  SINGLE_LED_TICKER: {
+    name: 'LedTicker',
+    times: 1,
+    intervalMs: LED_REPEAT_INTERVAL_MS,
+  },
+  // やかましい「PUSH!!」を 1 回出す
+  SINGLE_PUSH_LOGO: {
+    name: 'PushLogo',
+    times: 1,
+    intervalMs: PUSH_LOGO_REPEAT_INTERVAL_MS,
+  },
   // 雷を 1 回落とす
   SINGLE_LIGHTNING: {
     name: 'LightningStrike',
@@ -56,7 +105,7 @@ export const EFFECT_PRESETS = {
     times: 1,
     intervalMs: CLAW_SCRATCH_REPEAT_INTERVAL_MS,
   },
-  // 画面をガラスのように 1 回ひび割れさせる
+  // 画面をガラスのように 1 回ひび割れさせる（GlassShatter とは別の、ひびだけが入る演出）
   SINGLE_GLASS_CRACK: {
     name: 'GlassCrack',
     times: 1,

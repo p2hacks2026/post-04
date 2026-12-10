@@ -40,7 +40,8 @@ int fadeDirection = 1;
 int rainbowHue = 0;
 
 void sendStrobeStartCommand() {
-  Serial.println("CMD:COMMIT");
+  // 確定ボタンの押下を PC に通知する。PC 側が push 対象を持つ場合だけ実行する。
+  Serial.println(OUTPUT_COMMAND);
 }
 
 void writeSingleRgb(int ledIndex, int red, int green, int blue) {

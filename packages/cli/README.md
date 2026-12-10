@@ -14,9 +14,11 @@
 
 これは、npm が作るローカルの `dgit` コマンドです。`dgit` とだけ入力する方法は、後述の「コマンド名だけで実行する」を参照してください。
 
-Git コマンドの終了後には `GitCommandEvent` を作り、`ws://127.0.0.1:17394` に JSON で送ります。サーバーが起動していない場合も Git の終了コードは変わりません。`dgit commit` で実際にコミットが作られた場合は、コードファイルの追加・削除行数、変更ファイル数、直近24時間の自分のコミット数、コミットメッセージを含めます。現在のローカルブランチ名は、取得できれば各イベントに含めます。
+Git コマンドの終了後には `GitCommandEvent` を作り、`ws://127.0.0.1:17394` に JSON で送ります。サーバーが起動していない場合も Git の終了コードは変わりません。`dgit commit` で実際にコミットが作られた場合は、コードファイルの追加・削除行数、変更ファイル数、直近24時間の自分のコミット数、コミットメッセージ、リポジトリのルートとコミットハッシュを含めます。現在のローカルブランチ名は、取得できれば各イベントに含めます。
 
 `commit --dry-run` は Git コマンドとして成功してもコミットを作りません。CLI は実行前後の `HEAD` を比べ、イベントに `hasCreatedCommit: false` を付けて統計を `0` にします。通常のコミットでは `hasCreatedCommit: true` です。演出側はこの値でコミット演出を出すか判断できます。
+
+overlay と Arduino を起動している場合、成功したコミットのイベントで物理ボタンが待機状態になります。ボタンを押すと overlay が CLI を再び起動して `dgit push origin <現在のブランチ>` を実行します。CLI は通常の `dgit push` と同じように Git の終了コードと push イベントを扱います。詳しい接続・起動手順は `../overlay/README.md` を参照してください。
 
 ## 必要なもの
 
@@ -37,17 +39,16 @@ Node.js は TypeScript から生成した JavaScript を実行します。Git �
 npm install
 ```
 
-ルートの `package.json` は、`packages/cli` と `packages/shared` を npm workspaces として登録しています。CLI の TypeScript コンパイルには、ルートの `typescript` と CLI の `@types/node` を使います。
+ルートの `package.json` は、`packages/*` を npm workspaces として登録しています。CLI の TypeScript コンパイルには、ルートの `typescript` と CLI の `@types/node` を使います。
 
 ### 2. shared と CLI をビルドする
 
 ```bash
 npm run build -w @dgit/shared
 npm run build -w @dgit/cli
-npm install
 ```
 
-`shared` の型定義を先に生成します。`-w @dgit/cli` は CLI パッケージの `build` スクリプトを指定し、`src/index.ts` などから `dist` に JavaScript を生成します。続く `npm install` で、ローカルの `node_modules/.bin/dgit` が生成されたファイルを指すようにします。最初のインストール時に `dist/index.js` がまだなかったため、このリポジトリではビルド後にもう一度実行しました。`dist` は生成物なので Git の管理対象から除外されています。ソースを編集した後は、該当するパッケージをもう一度ビルドしてください。
+`shared` の型定義を先に生成します。`-w @dgit/cli` は CLI パッケージの `build` スクリプトを指定し、`src/index.ts` などから `dist` に JavaScript を生成します。最初の `npm install` で作られた `node_modules/.bin/dgit` は、ビルド後の `dist/index.js` を指します。`dist` は生成物なので Git の管理対象から除外されています。ソースを編集した後は、該当するパッケージをもう一度ビルドしてください。
 
 ### 3. Git と出力を比べる
 
@@ -250,15 +251,15 @@ process.argv.slice(2)
 
 ## ファイルの役割
 
-| ファイル                 | 内容                                                                         |
-| ------------------------ | ---------------------------------------------------------------------------- |
-| `package.json`           | パッケージ名、ビルドコマンド、`dgit` コマンドの実行先を指定します。          |
-| `tsconfig.json`          | TypeScript の変換方法と、`src` から `dist` への出力先を指定します。          |
-| `src/index.ts`           | Git または `gh` を起動し、結果をイベントにまとめます。                       |
-| `src/gitStats.ts`        | コードファイルの行数、直近のコミット数、メッセージ、ブランチ名を取得します。 |
-| `src/effectConfig.ts`    | 演出サーバーの URL と通信の待ち時間を定義します。                            |
-| `src/sendEffectEvent.ts` | イベントをローカル WebSocket に送ります。                                    |
-| `dist/index.js`          | ビルドで作られる実行用ファイルです。直接編集しません。                       |
+| ファイル                 | 内容                                                                                                   |
+| ------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `package.json`           | パッケージ名、ビルドコマンド、`dgit` コマンドの実行先を指定します。                                    |
+| `tsconfig.json`          | TypeScript の変換方法と、`src` から `dist` への出力先を指定します。                                    |
+| `src/index.ts`           | Git または `gh` を起動し、結果をイベントにまとめます。                                                 |
+| `src/gitStats.ts`        | コードファイルの行数、直近のコミット数、メッセージ、ブランチ名、リポジトリの場所と HEAD を取得します。 |
+| `src/effectConfig.ts`    | 演出サーバーの URL と通信の待ち時間を定義します。                                                      |
+| `src/sendEffectEvent.ts` | イベントをローカル WebSocket に送ります。                                                              |
+| `dist/index.js`          | ビルドで作られる実行用ファイルです。直接編集しません。                                                 |
 
 共通イベント型は `../shared/types.ts` にあり、CLI は `import type` で利用しています。
 
@@ -266,6 +267,5 @@ process.argv.slice(2)
 
 - Git がシグナルで終了した場合の扱い
 - 作業量から演出ランクを決める処理と Electron 側の演出
-- 物理 Push ボタンからの起動
 
-現在、Git がシグナルで終了した場合は終了コード `1` として扱います。実際の GitHub への PR 作成は、`gh` が使える環境での確認が必要です。演出サーバーがなくても Git を実行できる構成ですが、画面上の演出そのものはまだ発火しません。
+現在、Git がシグナルで終了した場合は終了コード `1` として扱います。実際の GitHub への PR 作成は、`gh` が使える環境での確認が必要です。演出サーバーがなくても Git を実行でき、overlay が起動していれば push 成功時に画面の演出が発火します。

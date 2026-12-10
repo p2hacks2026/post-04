@@ -39,8 +39,10 @@ CLI が Git の実行結果をまとめるイベントです。
 | `success`          | `boolean`           | 実行した Git または `gh` が成功したかどうか |
 | `stats`            | `GitOperationStats` | その操作の統計情報                          |
 | `hasCreatedCommit` | `boolean`（省略可） | `commit` が実際にコミットを作成したか       |
+| `repositoryPath`   | `string`（省略可）  | コミットしたリポジトリのルートディレクトリ  |
+| `commitHash`       | `string`（省略可）  | 作成したコミットのハッシュ                  |
 
-`success` は起動したコマンドの終了コードが `0` かどうかを表します。`commit --dry-run` は `success: true` でも、`HEAD` が変わらないので `hasCreatedCommit: false` になります。コミット以外の操作では `hasCreatedCommit` を省略します。
+`success` は起動したコマンドの終了コードが `0` かどうかを表します。`commit --dry-run` は `success: true` でも、`HEAD` が変わらないので `hasCreatedCommit: false` になります。コミット以外の操作では `hasCreatedCommit` を省略します。`repositoryPath` と `commitHash` は実際にコミットを作成した場合だけ付けます。overlay はこの2項目と `stats.branchName` を使い、物理ボタンで push する対象を記憶します。
 
 イベントの形は次のようになります。数値とメッセージは説明用の例です。
 
@@ -49,6 +51,8 @@ CLI が Git の実行結果をまとめるイベントです。
   "subcommand": "commit",
   "success": true,
   "hasCreatedCommit": true,
+  "repositoryPath": "/home/user/project",
+  "commitHash": "a45049f7791dd645e23bd3574d9f31719b70310d",
   "stats": {
     "linesAdded": 12,
     "linesDeleted": 3,
@@ -90,4 +94,4 @@ npm run build -w @dgit/cli
 
 ## 現在の実装範囲
 
-CLI は `GitCommandEvent` を作り、ローカル WebSocket に JSON で送ります。コミット成功時にはコードファイルの行数と直近コミット数を付け、`dgit pr create` の結果は `pr` イベントとして送ります。Electron と Arduino 側での受信・演出はこれからです。型は TypeScript のビルド時に確認されます。受信した JSON の内容を実行時に検証する処理はまだありません。
+CLI は `GitCommandEvent` を作り、ローカル WebSocket に JSON で送ります。コミット成功時にはコードファイルの行数・直近コミット数・リポジトリの場所・コミットハッシュを付け、`dgit pr create` の結果は `pr` イベントとして送ります。Electron はイベントを受信し、実際に作成されたコミットなら Arduino へ `READY` を送ります。Arduino から `PUSHED` が届くと、保存した対象で CLI を起動します。型は TypeScript のビルド時に確認されます。Electron は受信した JSON の基本的な形と、物理ボタンに必要な項目を実行時にも確認します。

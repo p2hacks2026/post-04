@@ -12,15 +12,29 @@
  * ここに登録していない名前を constants/effectRules.ts に書くと、赤線（型のエラー）が出ます。
  */
 import type { ComponentType } from 'react';
-import ClawScratch from './ClawScratch';
 import type { EffectProps } from './effectTypes';
-import GlassCrack from './GlassCrack';
-import LightningStrike from './LightningStrike';
-import ScreenFlash from './ScreenFlash';
-import WaterRipple from './WaterRipple';
+import Blackout from './Blackout/Blackout';
+import ClawScratch from './ClawScratch/ClawScratch';
+import CrtOff from './CrtOff/CrtOff';
+import FocusLines from './FocusLines/FocusLines';
+import GlassCrack from './GlassCrack/GlassCrack';
+import GlassShatter from './GlassShatter/GlassShatter';
+import LedTicker from './LedTicker/LedTicker';
+import LightningStrike from './LightningStrike/LightningStrike';
+import PushLogo from './PushLogo/PushLogo';
+import ScreenShake from './ScreenShake/ScreenShake';
+import ScreenFlash from './ScreenFlash/ScreenFlash';
+import WaterRipple from './WaterRipple/WaterRipple';
 
 export const EFFECT_REGISTRY = {
   ScreenFlash,
+  GlassShatter,
+  FocusLines,
+  ScreenShake,
+  Blackout,
+  CrtOff,
+  LedTicker,
+  PushLogo,
   LightningStrike,
   ClawScratch,
   GlassCrack,
