@@ -33,6 +33,8 @@ import { LIGHTNING_REPEAT_INTERVAL_MS } from '../effects/LightningStrike/lightni
 import { CLAW_SCRATCH_REPEAT_INTERVAL_MS } from '../effects/ClawScratch/clawScratchConfig';
 import { GLASS_CRACK_REPEAT_INTERVAL_MS } from '../effects/GlassCrack/glassCrackConfig';
 import { WATER_RIPPLE_REPEAT_INTERVAL_MS } from '../effects/WaterRipple/waterRippleConfig';
+import { LIGHT_RAYS_REPEAT_INTERVAL_MS } from '../effects/LightRays/lightRaysConfig';
+import { METEORS_REPEAT_INTERVAL_MS } from '../effects/Meteors/meteorsConfig';
 import { GLITCH_NOISE_REPEAT_INTERVAL_MS } from './glitchNoiseConfig';
 import { EDGE_GLOW_REPEAT_INTERVAL_MS } from './edgeGlowConfig';
 import { EDGE_FLOW_REPEAT_INTERVAL_MS } from './edgeFlowConfig';
@@ -140,6 +142,18 @@ export const EFFECT_PRESETS = {
     name: 'WaterRipple',
     times: 1,
     intervalMs: WATER_RIPPLE_REPEAT_INTERVAL_MS,
+  },
+  // 光の筋を 1 回差し込ませる（背景は透明なので、ほかの演出と重ねやすい）
+  SINGLE_LIGHT_RAYS: {
+    name: 'LightRays',
+    times: 1,
+    intervalMs: LIGHT_RAYS_REPEAT_INTERVAL_MS,
+  },
+  // 虹色の尾の流れ星を 1 回流す（背景は透明なので、ほかの演出と重ねやすい）
+  SINGLE_METEORS: {
+    name: 'Meteors',
+    times: 1,
+    intervalMs: METEORS_REPEAT_INTERVAL_MS,
   },
   // グリッチ・ノイズ演出を1回再生するプリセット
   SINGLE_GLITCH_NOISE: {

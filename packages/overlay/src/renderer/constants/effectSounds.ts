@@ -16,7 +16,7 @@ import sideCannon from '../assets/sounds/SideCannon.wav?no-inline';
 import waterRipple from '../assets/sounds/WaterRipple.wav?no-inline';
 
 interface EffectSound {
-  src: string;
+  src?: string;
   volume: number; // エフェクトごとの音量（0〜1）
   muted?: boolean; // 省略時は false
   delayMs?: number; // 演出開始から発音までの時間（省略時は 0）
@@ -40,4 +40,9 @@ export const EFFECT_SOUNDS: Record<EffectName, EffectSound> = {
   SideCannon: { src: sideCannon, volume: 0.65 },
   FlameBurst: { src: flameBurst, volume: 0.6 },
   NeonRing: { src: neonRing, volume: 0.6 },
+  LightRays: { volume: 0, muted: true },
+  Meteors: { volume: 0, muted: true },
+  GlitchNoise: { volume: 0, muted: true },
+  EdgeGlow: { volume: 0, muted: true },
+  EdgeFlow: { volume: 0, muted: true },
 };

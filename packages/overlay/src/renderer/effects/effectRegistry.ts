@@ -28,6 +28,8 @@ import WaterRipple from './WaterRipple/WaterRipple';
 import SideCannon from './SideCannon/SideCannon';
 import FlameBurst from './FlameBurst/FlameBurst';
 import NeonRing from './NeonRing/NeonRing';
+import LightRays from './LightRays/LightRays';
+import Meteors from './Meteors/Meteors';
 import GlitchNoise from './GlitchNoise';
 import EdgeGlow from './EdgeGlow';
 import EdgeFlow from './EdgeFlow';
@@ -48,6 +50,8 @@ export const EFFECT_REGISTRY = {
   SideCannon,
   FlameBurst,
   NeonRing,
+  LightRays,
+  Meteors,
   GlitchNoise,
   EdgeGlow,
   EdgeFlow,

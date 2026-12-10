@@ -6,7 +6,7 @@ export function useEffectSound(name: EffectName): void {
   useEffect(() => {
     const { src, volume, muted = false, delayMs = 0 } = EFFECT_SOUNDS[name];
     const playbackVolume = EFFECT_SOUND_MASTER_VOLUME * volume;
-    if (muted || !Number.isFinite(playbackVolume) || playbackVolume <= 0) return;
+    if (muted || !src || !Number.isFinite(playbackVolume) || playbackVolume <= 0) return;
 
     let audio: HTMLAudioElement | undefined;
     // 遅延が 0 でも予約にして、StrictMode の初回セットアップを取り消せるようにする。
