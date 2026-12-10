@@ -1,4 +1,7 @@
 import type { GitCommandEvent, GitSubcommand } from '@dgit/shared';
+import type { EffectName } from '../../renderer/effects/effectRegistry';
+
+export type VisualReviewRequest = { effectName: EffectName } | { scenarioIndex: number } | null;
 
 /** このオブジェクトの型により、新しい GitSubcommand を追加したときはレビュー例の追加も必須になる。 */
 const SCENARIO_LABELS = {

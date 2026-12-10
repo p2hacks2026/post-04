@@ -21,14 +21,6 @@ npm test
 npm run test:all:auto
 ```
 
-waylandで権限を保存してテストする用
-
-```
-npm run test:all:auto && \
-  DGIT_VISUAL_REVIEW=1 DGIT_VISUAL_REVIEW_ALL=1 \
-  npm exec --yes --package=electron@46.0.0-beta.2 -- electron packages/overlay
-```
-
 これにはテストとカバレッジ計測、テストコード・アプリ本体の型チェック、lint、オーバーレイのビルドが含まれます。画面は開きません。CIもこのコマンドを使います。
 
 自動チェックの後で、Electronを開いて演出も順番に目視確認する場合は次を使います。
@@ -48,7 +40,7 @@ npm run typecheck
 
 ## 2. テスト環境の仕組み
 
-[tempRepo.ts](../packages/cli/tests/helpers/tempRepo.ts) は OS の一時フォルダに新しい Git リポジトリを作り、専用の Git ユーザー名とメールアドレスを設定します。テスト後にフォルダを削除します。作業中のリポジトリやグローバル Git 設定は変更しません。
+[tempRepo.ts](../packages/cli/tests/helpers/tempRepo.ts) は OS の一時フォルダに新しい Git リポジトリを作り、専用の Git ユーザー名とメールアドレスを設定します。テスト用のリポジトリでは改行の自動変換、コミットへの署名、フックを無効にします。テスト後にフォルダを削除します。作業中のリポジトリやグローバル Git 設定は変更しません。
 
 CLI のテストは、ビルド済みの `packages/cli/dist/index.js` を別プロセスで起動します。イベント送信を確認するテストだけはテスト用 WebSocket サーバーを起動します。ほかの CLI テストでは、接続できない URL を指定して演出サーバー不在を再現します。GitHub など外部のリモートへ push するテストはありません。
 
@@ -119,11 +111,11 @@ HEADが同じでもブランチが変わった場合は、push対象として拒
 
 場所：[effectRules.test.ts](../packages/overlay/tests/effectRules.test.ts)
 
-| テスト      | 入力イベント                            | 確認する結果                          |
-| ----------- | --------------------------------------- | ------------------------------------- |
-| push 成功   | `subcommand: 'push'`、`success: true`   | `TRIPLE_FLASH` が選ばれる             |
-| push 失敗   | `subcommand: 'push'`、`success: false`  | 成功用の `TRIPLE_FLASH` が選ばれない  |
-| commit 成功 | `subcommand: 'commit'`、`success: true` | push 用の `TRIPLE_FLASH` が選ばれない |
+| テスト      | 入力イベント                            | 確認する結果                              |
+| ----------- | --------------------------------------- | ----------------------------------------- |
+| push 成功   | `subcommand: 'push'`、`success: true`   | `SINGLE_PUSH_LOGO` が選ばれる             |
+| push 失敗   | `subcommand: 'push'`、`success: false`  | 成功用の `SINGLE_PUSH_LOGO` が選ばれない  |
+| commit 成功 | `subcommand: 'commit'`、`success: true` | push 用の `SINGLE_PUSH_LOGO` が選ばれない |
 
 これは演出の**選択ルール**のテストです。画面描画と演出終了通知はRendererのテストで確認します。実際の見た目は目視レビューで確認してください。
 
@@ -133,13 +125,13 @@ HEADが同じでもブランチが変わった場合は、push対象として拒
 
 テスト用WebSocketサーバーとシリアル通信のモックを使い、Arduinoなしでイベント受信後の処理を確認します。正常なコミットでは画面への通知、push対象登録、`READY`送信を確認し、dry-run・失敗・必須情報不足・不正JSON・不正な`stats`ではpush対象を登録しないことを確認します。
 
-### Rendererの演出状態と描画：8 件
+### Renderer の演出状態と描画
 
 場所：[useEffectPlays.test.tsx](../packages/overlay/tests/useEffectPlays.test.tsx)、[EffectLayer.test.tsx](../packages/overlay/tests/EffectLayer.test.tsx)、[ScreenFlash.test.tsx](../packages/overlay/tests/ScreenFlash.test.tsx)
 
-DOM環境で、push成功時の3回再生、push失敗時の演出なし、完了した演出の削除、アンマウント時のタイマーとイベント購読の解除を確認します。`EffectLayer`では複数のフラッシュ描画とアニメーション終了通知を確認します。CSSアニメーションの実際の見た目は自動判定しません。
+DOM 環境で、push 成功時に `PushLogo` が1回追加されること、失敗時の演出なし、完了済みの演出の削除、アンマウント時の予約解除を確認します。手動レビューでは、再生を切り替えたり停止したりすると、表示中の演出と後から再生される予定の両方が消えることも確認します。
 
-`ScreenFlash` の単体テストでは、色・再生時間・最大不透明度の設定が描画に反映されることと、アニメーション終了イベントを受けて完了を1回通知することを確認します。
+`EffectLayer` のテストでは、重ねがけとアニメーションの終了通知に加え、効果音の音量、重複防止、消音、遅延、エラー時の動作を確認します。`ScreenFlash` のテストでは表示設定と終了通知、`GlassShatter` のテストでは最初の描画時刻が古い場合も完了することを確認します。 [発音テスト](../packages/overlay/tests/EffectLayer.test.tsx) · [GlassShatter の回帰テスト](../packages/overlay/tests/GlassShatter.test.tsx)
 
 ### 目視レビューのシナリオ：2 件
 
@@ -152,50 +144,42 @@ DOM環境で、push成功時の3回再生、push失敗時の演出なし、完�
 
 ## 4. Electron で演出を目視確認する
 
-画面が使えるPCで、リポジトリのルートから実行します。
+画面が使える PC で、リポジトリのルートから実行します。
 
-| 確認したいこと                         | コマンド                                         | 再生される内容                                               |
-| -------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------ |
-| Git コマンドに対して演出が選ばれるか   | `npm run review:overlay`                         | コマンド別の12ケース                                         |
-| 1種類のエフェクトの見た目と終了        | `npm run review:overlay -- --effect ScreenFlash` | `ScreenFlash` を1回                                          |
-| コマンド別レビューと全エフェクト       | `npm run review:overlay -- --all`                | コマンド別の12ケースに続き、登録済みエフェクトを1種類ずつ1回 |
-| 自動チェックと目視レビューを続けて実施 | `npm run test:all`                               | 自動チェックがすべて通った後に `--all` と同じ内容            |
+| 確認したいこと                                 | コマンド                                                      |
+| ---------------------------------------------- | ------------------------------------------------------------- |
+| Git コマンド別の12ケースをウィンドウで再生     | `npm run review:overlay`                                      |
+| 1種類の演出をウィンドウで再生                  | `npm run review:overlay -- --effect ScreenFlash`              |
+| コマンド別12ケースと登録済み全エフェクトを再生 | `npm run review:overlay -- --all`                             |
+| 全ケースを透過全画面で再生                     | `npm run review:overlay -- --all --fullscreen`                |
+| 1種類の演出を透過全画面で再生                  | `npm run review:overlay -- --effect ScreenFlash --fullscreen` |
+| GUI から演出やコマンドを選び、透過全画面で再生 | `npm run review:overlay -- --gui`                             |
+| 自動チェックの後で全ケースをウィンドウで再生   | `npm run test:all`                                            |
+| 自動チェックの後で全ケースを透過全画面で再生   | `npm run test:all -- --fullscreen`                            |
 
-### コマンド別レビュー
+### 自動で順番に再生する
 
-```bash
-npm run review:overlay
-```
+ウィンドウ表示では固定サイズと暗い背景を使い、左上に再生内容を表示します。`--fullscreen` を付けると、通常起動と同じくメインディスプレイを透過オーバーレイで覆い、クリックを背後のアプリに通します。全画面では再生内容がターミナルに表示されます。
 
-コマンドがオーバーレイをビルドしてElectronを起動します。画面の左上に現在のサブコマンド、成否、演出が設定されているかを表示します。`GitSubcommand` の11種類の成功ケースを、[設定ファイル](../packages/overlay/src/main/constants/visualReviewConfig.ts)の間隔（現在は3秒）で順番に再生し、最後にpush失敗を再生します。最後の表示が終わるとウィンドウは自動で閉じます。各ケースの名前はターミナルにも表示されます。
+コマンド別のレビューは、11種類の成功ケースと最後の push 失敗ケースを3秒間隔で再生します。現在のルールでは push 成功時に `PushLogo`、commit 成功時に `LedTicker` が出ます。演出が割り当てられていないケースも順番に処理します。 [演出ルール](../packages/overlay/src/renderer/constants/effectRules.ts) · [サンプルイベント](../packages/overlay/src/main/services/visualReviewScenarios.ts)
 
-現時点では、push 成功時に `TRIPLE_FLASH` が選ばれ、フラッシュが3回再生されます。演出が割り当てられていないケースも再生順に含まれ、画面には「演出未設定」と表示されます。新しいエフェクトをコマンド別レビューで確認するには、サンプルの Git イベントに演出ルールが一致し、そのルールが対象エフェクトのプリセットを選ぶように設定します。 [演出ルール](../packages/overlay/src/renderer/constants/effectRules.ts) · [プリセット](../packages/overlay/src/renderer/constants/effectPresets.ts) · [サンプルイベント](../packages/overlay/src/main/services/visualReviewScenarios.ts)
+`--effect` には大文字・小文字も含めて登録名を指定します。`--all` ではコマンド別の後に全エフェクトを1種類ずつ再生します。単体再生は完了通知を受けてから次に進み、10秒以内に届かなければ終了コード `1` で止まります。正常に最後まで進むと自動で閉じます。 [演出の登録一覧](../packages/overlay/src/renderer/effects/effectRegistry.ts) · [再生間隔とタイムアウト](../packages/overlay/src/main/constants/visualReviewConfig.ts)
 
-### エフェクトを単体で再生する
-
-```bash
-npm run review:overlay -- --effect ScreenFlash
-```
-
-指定したエフェクトを Git イベントやプリセットを通さずに1回再生します。左上に「単体再生 / ScreenFlash」と表示され、状態が「再生中」から「再生完了」に変わります。`ScreenFlash` では、画面が1回光ってフェードし、演出が画面から消えるところを確認します。最後のケースが完了するとウィンドウは自動で閉じます。
-
-`--effect` には大文字・小文字を含めて `EFFECT_REGISTRY` の登録名を指定します。未登録の名前を指定すると、ウィンドウを開く前に指定可能な名前をターミナルに表示し、終了コード `1` で終了します。単体再生を開始してから完了通知が届かない場合も、現在は10秒でエフェクト名を表示して終了コード `1` で終了します。その場合は、演出の終了時に `onFinish` が呼ばれる経路を確認してください。 [演出レジストリ](../packages/overlay/src/renderer/effects/effectRegistry.ts) · [レビューの時間設定](../packages/overlay/src/main/constants/visualReviewConfig.ts)
-
-### コマンド別レビューと全エフェクトを再生する
-
-コマンド別シナリオと、登録済みエフェクトすべての単体再生を続けて目視確認するには、次を実行します。`npm run test:all` の目視工程も同じ順番で再生します。
+### GUI から好きなタイミングで再生する
 
 ```bash
-npm run review:overlay -- --all
+npm run review:overlay -- --gui
 ```
 
-コマンド別の12ケースに続いて、登録済みの15エフェクトを1種類ずつ再生します。演出ごとの効果音と発音のタイミングも確認できます。単体の一覧は実行時に `EFFECT_REGISTRY` から取得します。単体再生の完了通知を受けてから、次のケースの再生またはウィンドウの終了を待ちます。
+「演出レビュー」の操作パネルが開きます。「エフェクトを再生」は選んだエフェクトを直接1回再生し、「コマンドを再生」は選んだサンプルの成否や統計を既存の演出ルールに渡します。演出が割り当てられていないときは、パネルに「演出未設定」と表示されます。
 
-目視レビューでは WebSocket サーバーや Arduino への接続を開始しません。コマンド別レビューではサンプルイベントを、単体レビューではエフェクト名を Electron の main プロセスから画面へ送ります。Gitコマンドや物理pushは実行しません。見やすいように固定サイズと暗い背景を使用するため、透明な全画面オーバーレイの見え方は通常起動でも別途確認してください。
+別の再生を始めると、前の演出と効果音、その後の再生予約を取り消します。「停止」では表示中の演出と予約を消します。操作パネルを閉じるとレビューも終了します。GUI の自動テストでは、エフェクト・コマンド・停止の操作がそれぞれ正しい要求を送ることを確認します。 [GUI のテスト](../packages/overlay/tests/VisualReviewControls.test.tsx)
+
+レビューでは実際の Git コマンドを実行せず、WebSocket サーバーや Arduino にも接続しません。`ScreenShake` と `CrtOff` では通常起動と同じ画面取得処理を使うため、OS によって画面選択や許可が表示されます。
 
 ### 新しいエフェクトを追加したとき
 
-1. **単体再生に登録する。** 新しいコンポーネントを `EFFECT_REGISTRY` に登録すると、`--effect 登録名` で指定でき、`--all` と `npm run test:all` の目視工程にも自動で入ります。Git コマンドへの割り当ては不要です。コンポーネントは1回分を描画し、演出が終わったときに `onFinish` を1回呼びます。 [演出レジストリ](../packages/overlay/src/renderer/effects/effectRegistry.ts) · [共通の props](../packages/overlay/src/renderer/effects/effectTypes.ts)
+1. **単体再生に登録する。** 新しいコンポーネントを `EFFECT_REGISTRY` に登録すると、`--effect 登録名` や GUI で指定でき、`--all` と `npm run test:all` の目視工程にも自動で入ります。Git コマンドへの割り当ては不要です。コンポーネントは1回分を描画し、演出が終わったときに `onFinish` を1回呼びます。 [演出レジストリ](../packages/overlay/src/renderer/effects/effectRegistry.ts) · [共通の props](../packages/overlay/src/renderer/effects/effectTypes.ts)
 2. **CI 用のテストを追加する。** `packages/overlay/tests/<エフェクト名>.test.tsx` を作り、先頭で `// @vitest-environment jsdom` を指定します。React Testing Library でコンポーネントを直接描画し、設定値の反映、終了前は `onFinish` が呼ばれないこと、終了イベントなどで1回呼ばれることを確認します。現在の例では `ScreenFlash` に `fireEvent.animationEnd` を送っています。ファイルを追加すれば Vitest が検出し、`npm test` と CI の `npm run test:all:auto` で実行します。 [ScreenFlash の単体テスト](../packages/overlay/tests/ScreenFlash.test.tsx) · [Vitest の設定](../vitest.config.mts)
 3. **Electron で見た目を確認する。** `--effect 登録名` を実行して、アニメーションの見た目、消えるタイミング、再生後に表示が残らないことを確認します。CI で自動判定する範囲は、追加したテストに書いた期待値です。
 

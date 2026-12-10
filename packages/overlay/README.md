@@ -531,6 +531,7 @@ export const EFFECT_PRESETS = {
 
 繰り返し演出では各回の開始を起点に効果音が鳴ります。演出が終了すると、再生中の音は停止し、待機中の再生は取り消されます。
 `npm run review:overlay -- --effect ScreenFlash` で単体、`npm run review:overlay -- --all` で全エフェクトの映像と効果音を確認できます。
+`--fullscreen` を付けると透過全画面で再生します。`npm run review:overlay -- --gui` では、操作パネルで演出やコマンドを選べます。 [目視レビューの手順](../../docs/testing.md#4-electron-で演出を目視確認する)
 
 ### その他の設定
 

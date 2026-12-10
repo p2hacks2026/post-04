@@ -2,17 +2,20 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GitCommandEvent } from '@dgit/shared';
+import { EFFECT_RULES } from '../src/renderer/constants/effectRules';
 import { PUSH_LOGO_REPEAT_INTERVAL_MS } from '../src/renderer/effects/PushLogo/pushLogoConfig';
+import { FLASH_REPEAT_INTERVAL_MS } from '../src/renderer/effects/ScreenFlash/flashConfig';
 import { useEffectPlays } from '../src/renderer/hooks/useEffectPlays';
 
 let deliverEvent: ((event: GitCommandEvent) => void) | undefined;
 
-function Harness() {
-  const { activePlays, finishPlay, latestEvent } = useEffectPlays();
+function Harness({ replaceOnEvent = false }: { replaceOnEvent?: boolean }) {
+  const { activePlays, finishPlay, latestEvent, resetPlays } = useEffectPlays({ replaceOnEvent });
 
   return (
     <div>
       <output data-testid="latest-event">{latestEvent?.subcommand ?? ''}</output>
+      {replaceOnEvent && <button onClick={resetPlays}>停止</button>}
       {activePlays.map((play) => (
         <button key={play.id} onClick={() => finishPlay(play.id)} data-testid={`play-${play.id}`}>
           {play.name}
@@ -44,6 +47,7 @@ beforeEach(() => {
     notifyVisualReviewReady: vi.fn(),
     onVisualReviewEffect: vi.fn(() => () => {}),
     notifyVisualReviewEffectFinished: vi.fn(),
+    previewVisualReview: vi.fn(async () => {}),
   };
 });
 
@@ -91,5 +95,32 @@ describe('useEffectPlays', () => {
     unmount();
     expect(vi.getTimerCount()).toBe(0);
     expect(deliverEvent).toBeUndefined();
+  });
+
+  it('手動レビューで次のコマンドを選ぶか停止すると、再生中の演出と遅延予約を消す', () => {
+    EFFECT_RULES.push({
+      description: 'レビュー用の繰り返し',
+      when: (event) => event.subcommand === 'push' && event.success,
+      effects: ['TRIPLE_FLASH'],
+    });
+    try {
+      render(<Harness replaceOnEvent />);
+
+      act(() => deliverEvent?.(pushEvent(true)));
+      expect(screen.getByRole('button', { name: 'ScreenFlash' })).toBeTruthy();
+      expect(vi.getTimerCount()).toBe(2);
+
+      act(() => deliverEvent?.(pushEvent(false)));
+      expect(vi.getTimerCount()).toBe(0);
+      expect(screen.queryByRole('button', { name: 'ScreenFlash' })).toBeNull();
+
+      act(() => deliverEvent?.(pushEvent(true)));
+      fireEvent.click(screen.getByRole('button', { name: '停止' }));
+      act(() => vi.advanceTimersByTime(FLASH_REPEAT_INTERVAL_MS * 3));
+      expect(vi.getTimerCount()).toBe(0);
+      expect(screen.queryByRole('button', { name: 'ScreenFlash' })).toBeNull();
+    } finally {
+      EFFECT_RULES.pop();
+    }
   });
 });
