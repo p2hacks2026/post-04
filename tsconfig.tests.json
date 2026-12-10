@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": ["node", "vite/client"]
+  },
+  "include": [
+    "vitest.config.mts",
+    "packages/cli/tests/**/*.ts",
+    "packages/overlay/tests/**/*.ts",
+    "packages/overlay/tests/**/*.tsx",
+    "packages/overlay/src/renderer/env.d.ts"
+  ]
+}

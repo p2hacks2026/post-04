@@ -1,0 +1,15 @@
+/*
+  【このファイルの役割】FocusLines の置き場所
+
+  線は FocusLines.tsx が canvas に描くので、ここにアニメーションは書きません。
+  ここでは「画面全体を覆う、クリックを邪魔しない透明な画用紙」を用意するだけです。
+*/
+
+.focus-lines {
+  position: fixed; /* 画面に固定する */
+  inset: 0; /* 上下左右ぴったり、画面全体を覆う */
+  width: 100%; /* canvas は width/height を書かないと小さくなるので、画面いっぱいに広げる */
+  height: 100%;
+  display: block; /* canvas の下にできるすき間を消す */
+  pointer-events: none; /* クリックを下に通す（線が出ている間も作業できる） */
+}
