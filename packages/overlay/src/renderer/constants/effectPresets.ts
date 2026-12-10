@@ -18,6 +18,9 @@
  * 数値は直接書かず、演出ごとの設定ファイル（flashConfig.ts など）から読み込みます。
  */
 import type { EffectName } from '../effects/effectRegistry';
+import { SIDE_CANNON_REPEAT_INTERVAL_MS } from './sideCannonConfig';
+import { FLAME_BURST_REPEAT_INTERVAL_MS } from './flameBurstConfig';
+import { NEON_RING_REPEAT_INTERVAL_MS } from './neonRingConfig';
 import { FLASH_REPEAT_INTERVAL_MS } from '../effects/ScreenFlash/flashConfig';
 import { SHATTER_REPEAT_INTERVAL_MS } from '../effects/GlassShatter/shatterConfig';
 import { FOCUS_LINES_REPEAT_INTERVAL_MS } from '../effects/FocusLines/focusLinesConfig';
@@ -50,6 +53,24 @@ export const EFFECT_PRESETS = {
     name: 'ScreenFlash',
     times: 3,
     intervalMs: FLASH_REPEAT_INTERVAL_MS,
+  },
+  // サイドキャノンを 1 回
+  SINGLE_SIDE_CANNON: {
+    name: 'SideCannon',
+    times: 1,
+    intervalMs: SIDE_CANNON_REPEAT_INTERVAL_MS,
+  },
+  // 炎の演出を1回再生する
+  SINGLE_FLAME_BURST: {
+    name: 'FlameBurst',
+    times: 1,
+    intervalMs: FLAME_BURST_REPEAT_INTERVAL_MS,
+  },
+  // ネオンリング演出を1回再生する
+  SINGLE_NEON_RING: {
+    name: 'NeonRing',
+    times: 1,
+    intervalMs: NEON_RING_REPEAT_INTERVAL_MS,
   },
   // ガラスが 1 回割れる
   SINGLE_SHATTER: {
