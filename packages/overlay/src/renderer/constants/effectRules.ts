@@ -32,6 +32,12 @@ export interface EffectRule {
 
 export const EFFECT_RULES: EffectRule[] = [
   {
+    description: '試し用：checkout の合図で水の波紋を広げる',
+    when: (event) => event.subcommand === 'checkout',
+    effects: ['SINGLE_WATER_RIPPLE'],
+  },
+
+  {
     description: '試し用：add の合図で画面をひび割れさせる',
     when: (event) => event.subcommand === 'add',
     effects: ['SINGLE_GLASS_CRACK'],

@@ -22,6 +22,7 @@ import { CLAW_SCRATCH_REPEAT_INTERVAL_MS } from './clawScratchConfig';
 import { FLASH_REPEAT_INTERVAL_MS } from './flashConfig';
 import { GLASS_CRACK_REPEAT_INTERVAL_MS } from './glassCrackConfig';
 import { LIGHTNING_REPEAT_INTERVAL_MS } from './lightningConfig';
+import { WATER_RIPPLE_REPEAT_INTERVAL_MS } from './waterRippleConfig';
 
 // プリセット1つ分の形
 export interface EffectPreset {
@@ -60,6 +61,12 @@ export const EFFECT_PRESETS = {
     name: 'GlassCrack',
     times: 1,
     intervalMs: GLASS_CRACK_REPEAT_INTERVAL_MS,
+  },
+  // 水滴を 1 回落として、波紋を広げる
+  SINGLE_WATER_RIPPLE: {
+    name: 'WaterRipple',
+    times: 1,
+    intervalMs: WATER_RIPPLE_REPEAT_INTERVAL_MS,
   },
 } satisfies Record<string, EffectPreset>;
 // ↑ satisfies … 「どのプリセットも EffectPreset の形になっているか」を TypeScript に確かめさせる
