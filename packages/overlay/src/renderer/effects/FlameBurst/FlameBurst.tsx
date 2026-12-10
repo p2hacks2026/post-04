@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import type { EffectProps } from './effectTypes';
+import type { EffectProps } from '../effectTypes';
 import {
   FLAME_BURST_RISE_DURATION_MS,
   FLAME_BURST_FADE_DURATION_MS,
@@ -12,7 +12,7 @@ import {
   FLAME_BURST_SPARK_COLORS,
   FLAME_BURST_SHOW_SPARKS,
   FLAME_BURST_HOLD_DURATION_MS,
-} from '../constants/flameBurstConfig';
+} from './flameBurstConfig';
 import './FlameBurst.css';
 
 // 数値を指定範囲内に収める
