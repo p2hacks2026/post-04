@@ -24,7 +24,7 @@ function EffectLayer({ activePlays, onFinish }: EffectLayerProps) {
         // 名前（'ScreenFlash' など）から、実際の部品を取り出す
         const Effect = EFFECT_REGISTRY[play.name];
         // key に id を使うので、React は再生1回ごとに別の部品として扱う
-        return <Effect key={play.id} onFinish={() => onFinish(play.id)} />;
+        return <Effect key={play.id} event={play.event} onFinish={() => onFinish(play.id)} />;
       })}
     </>
   );

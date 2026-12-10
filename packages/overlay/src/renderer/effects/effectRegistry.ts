@@ -13,13 +13,27 @@
  */
 import type { ComponentType } from 'react';
 import type { EffectProps } from './effectTypes';
-import ScreenFlash from './ScreenFlash';
+import Blackout from './Blackout/Blackout';
+import CrtOff from './CrtOff/CrtOff';
+import FocusLines from './FocusLines/FocusLines';
+import GlassShatter from './GlassShatter/GlassShatter';
+import LedTicker from './LedTicker/LedTicker';
+import PushLogo from './PushLogo/PushLogo';
+import ScreenShake from './ScreenShake/ScreenShake';
+import ScreenFlash from './ScreenFlash/ScreenFlash';
 import SideCannon from './SideCannon';
 import FlameBurst from './FlameBurst';
 import NeonRing from './NeonRing';
 
 export const EFFECT_REGISTRY = {
   ScreenFlash,
+  GlassShatter,
+  FocusLines,
+  ScreenShake,
+  Blackout,
+  CrtOff,
+  LedTicker,
+  PushLogo,
   SideCannon,
   FlameBurst,
   NeonRing,
