@@ -17,7 +17,12 @@ function Harness({ replaceOnEvent = false }: { replaceOnEvent?: boolean }) {
       <output data-testid="latest-event">{latestEvent?.subcommand ?? ''}</output>
       {replaceOnEvent && <button onClick={resetPlays}>停止</button>}
       {activePlays.map((play) => (
-        <button key={play.id} onClick={() => finishPlay(play.id)} data-testid={`play-${play.id}`}>
+        <button
+          key={play.id}
+          onClick={() => finishPlay(play.id)}
+          data-testid={`play-${play.id}`}
+          data-commit={play.event.stats.commitMessage}
+        >
           {play.name}
         </button>
       ))}
@@ -58,6 +63,30 @@ afterEach(() => {
 });
 
 describe('useEffectPlays', () => {
+  it('同じブランチの成功 push に直前の成功 commit の情報を一度引き継ぐ', () => {
+    render(<Harness />);
+    const event = pushEvent(true);
+    const push = { ...event, stats: { ...event.stats, branchName: 'main' } };
+    act(() =>
+      deliverEvent?.({
+        ...push,
+        subcommand: 'commit',
+        hasCreatedCommit: true,
+        stats: { ...push.stats, commitMessage: 'test: overlay 側で引き継ぐ' },
+      }),
+    );
+    act(() => deliverEvent?.({ ...push, stats: { ...push.stats, branchName: 'other' } }));
+    act(() => deliverEvent?.(push));
+    act(() => deliverEvent?.(push));
+
+    const logos = screen.getAllByRole('button', { name: 'PushLogo' });
+    expect(logos.map((logo) => logo.getAttribute('data-commit'))).toEqual([
+      null,
+      'test: overlay 側で引き継ぐ',
+      null,
+    ]);
+  });
+
   it('push成功でプリセットの演出を追加する', () => {
     render(<Harness />);
 

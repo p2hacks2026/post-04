@@ -104,6 +104,7 @@ export function useEffectPlays({
   onEvent,
 }: { replaceOnEvent?: boolean; onEvent?: () => void } = {}): EffectPlaysState {
   const [activePlays, setActivePlays] = useState<ActivePlay[]>([]);
+  const latestCommit = useRef<GitCommandEvent | null>(null);
 
   // 次に使う id（画面の描き直しとは関係ないので useRef で覚える）
   const nextIdRef = useRef(1);
@@ -137,6 +138,20 @@ export function useEffectPlays({
   const { latestEvent } = useGitCommandEvent((event) => {
     if (replaceOnEvent) resetPlays();
     onEvent?.();
+    if (event.subcommand === 'commit' && event.success && event.hasCreatedCommit) {
+      latestCommit.current = event;
+    }
+    const commit = latestCommit.current;
+    if (
+      event.subcommand === 'push' &&
+      event.success &&
+      !event.stats.commitMessage &&
+      event.stats.branchName &&
+      commit?.stats.branchName === event.stats.branchName
+    ) {
+      event = { ...event, commitHash: commit.commitHash, stats: commit.stats };
+      latestCommit.current = null;
+    }
     for (const plan of findPlansToPlay(event)) {
       for (let count = 0; count < plan.times; count += 1) {
         const delayMs = plan.delayMs + count * plan.intervalMs;
