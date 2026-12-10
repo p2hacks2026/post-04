@@ -14,14 +14,16 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@dgit/cli": "0.1.0",
     "@dgit/shared": "0.1.0",
+    "canvas-confetti": "^1.9.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "serialport": "^13.0.0",
-    "ws": "^8.23.1",
-    "@dgit/cli": "0.1.0"
+    "ws": "^8.23.1"
   },
   "devDependencies": {
+    "@types/canvas-confetti": "^1.9.0",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

@@ -21,6 +21,9 @@ import LedTicker from './LedTicker/LedTicker';
 import PushLogo from './PushLogo/PushLogo';
 import ScreenShake from './ScreenShake/ScreenShake';
 import ScreenFlash from './ScreenFlash/ScreenFlash';
+import SideCannon from './SideCannon';
+import FlameBurst from './FlameBurst';
+import NeonRing from './NeonRing';
 
 export const EFFECT_REGISTRY = {
   ScreenFlash,
@@ -31,6 +34,9 @@ export const EFFECT_REGISTRY = {
   CrtOff,
   LedTicker,
   PushLogo,
+  SideCannon,
+  FlameBurst,
+  NeonRing,
 } satisfies Record<string, ComponentType<EffectProps>>;
 // ↑ satisfies … 「どれも EffectProps を受け取る部品になっているか」を TypeScript に確かめさせる
 
