@@ -15,6 +15,7 @@
  */
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron';
 import type { GitCommandEvent } from '@dgit/shared';
+import type { EffectName } from '../renderer/effects/effectRegistry';
 import { IPC_CHANNELS } from './ipc/channels';
 
 // 画面に渡す機能をまとめた箱
@@ -35,6 +36,18 @@ const overlayApi = {
     return () => {
       ipcRenderer.removeListener(IPC_CHANNELS.GIT_COMMAND_EVENT, listener);
     };
+  },
+  /** 目視レビュー時だけ、React の受信準備が終わったことを main に知らせる。 */
+  notifyVisualReviewReady: (): void => {
+    ipcRenderer.send(IPC_CHANNELS.VISUAL_REVIEW_READY);
+  },
+  onVisualReviewEffect: (callback: (name: EffectName) => void): (() => void) => {
+    const listener = (_event: IpcRendererEvent, name: EffectName) => callback(name);
+    ipcRenderer.on(IPC_CHANNELS.VISUAL_REVIEW_PLAY_EFFECT, listener);
+    return () => ipcRenderer.removeListener(IPC_CHANNELS.VISUAL_REVIEW_PLAY_EFFECT, listener);
+  },
+  notifyVisualReviewEffectFinished: (): void => {
+    ipcRenderer.send(IPC_CHANNELS.VISUAL_REVIEW_EFFECT_FINISHED);
   },
 };
 
