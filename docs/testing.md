@@ -1,6 +1,6 @@
 # 自動テストの実行方法と確認内容
 
-この資料では、dgit の自動テスト **40 件**の実行方法と確認内容、Electron での演出レビュー、新しいエフェクトのテスト追加手順を説明します。
+この資料では、dgit の自動テストの実行方法と確認内容、Electron での演出レビュー、新しいエフェクトのテスト追加手順を説明します。
 
 ## 1. 準備と実行
 
@@ -21,7 +21,15 @@ npm test
 npm run test:all:auto
 ```
 
-これには40件のテストとカバレッジ計測、テストコード・アプリ本体の型チェック、lint、オーバーレイのビルドが含まれます。画面は開きません。CIもこのコマンドを使います。
+waylandで権限を保存してテストする用
+
+```
+npm run test:all:auto && \
+  DGIT_VISUAL_REVIEW=1 DGIT_VISUAL_REVIEW_ALL=1 \
+  npm exec --yes --package=electron@46.0.0-beta.2 -- electron packages/overlay
+```
+
+これにはテストとカバレッジ計測、テストコード・アプリ本体の型チェック、lint、オーバーレイのビルドが含まれます。画面は開きません。CIもこのコマンドを使います。
 
 自動チェックの後で、Electronを開いて演出も順番に目視確認する場合は次を使います。
 
@@ -181,7 +189,7 @@ npm run review:overlay -- --effect ScreenFlash
 npm run review:overlay -- --all
 ```
 
-現在は、コマンド別の12ケースと `ScreenFlash` 単体の計13ケースです。単体の一覧は実行時に `EFFECT_REGISTRY` から取得します。単体再生の完了通知を受けてから、次のケースの再生またはウィンドウの終了を待ちます。
+コマンド別の12ケースに続いて、登録済みの15エフェクトを1種類ずつ再生します。演出ごとの効果音と発音のタイミングも確認できます。単体の一覧は実行時に `EFFECT_REGISTRY` から取得します。単体再生の完了通知を受けてから、次のケースの再生またはウィンドウの終了を待ちます。
 
 目視レビューでは WebSocket サーバーや Arduino への接続を開始しません。コマンド別レビューではサンプルイベントを、単体レビューではエフェクト名を Electron の main プロセスから画面へ送ります。Gitコマンドや物理pushは実行しません。見やすいように固定サイズと暗い背景を使用するため、透明な全画面オーバーレイの見え方は通常起動でも別途確認してください。
 
@@ -213,18 +221,17 @@ npm run test:coverage
 
 ## 6. CI での実行
 
-[GitHub Actions の設定](../.github/workflows/test.yml)は、PR と `develop`・`main` への push で動きます。Ubuntu 上で以下を実行します。
+[GitHub Actions の設定](../.github/workflows/test.yml)は、PR と `develop`・`main` への push で動きます。Ubuntu、macOS、Windows でそれぞれ以下を実行します。
 
 1. `npm ci`
 2. `npm run test:all:auto`（テスト・カバレッジ・型チェック・lint・ビルド）
 
-成功した実行では、`coverage/` が `coverage-report` という成果物として保存されます。現時点の CI は Ubuntu のみです。
+成功した実行では、`coverage/` が `coverage-report-ubuntu-latest` など OS ごとの成果物として保存されます。
 
 ## 7. 現在確認していないこと
 
 - GitHub など実際のリモートへの push と、ボタン押下から push 成功までの通し動作
 - Arduino の配線、LED、物理ボタンのチャタリング
 - Electron 画面に表示される演出の見た目と音の自動判定
-- Windows・macOS での CI 実行
 
 これらは実機確認や今後のテスト追加で扱います。テストが通っても、上記まで確認済みという意味にはなりません。

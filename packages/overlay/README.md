@@ -376,14 +376,14 @@ export const EFFECT_RULES: EffectRule[] = [
 
 ### 手順の全体
 
-| ステップ | やること                 | ファイル                                   |
-| -------- | ------------------------ | ------------------------------------------ |
-| 1        | 数値を決める             | `constants/colorPulseConfig.ts`（新規）    |
-| 2        | 1回分の見た目を作る      | `effects/ColorPulse.tsx` と `.css`（新規） |
-| 3        | 登録簿に登録する         | `effects/effectRegistry.ts`                |
-| 4        | プリセットを作る         | `constants/effectPresets.ts`               |
-| 5        | いつ出すかを対応表に書く | `constants/effectRules.ts`                 |
-| 6        | 動かして確かめる         | [2-3 の B](#2-3-演出を出してみる) の合図   |
+| ステップ | やること                 | ファイル                                                   |
+| -------- | ------------------------ | ---------------------------------------------------------- |
+| 1        | 数値を決める             | `constants/colorPulseConfig.ts`（新規）                    |
+| 2        | 1回分の見た目を作る      | `effects/ColorPulse.tsx` と `.css`（新規）                 |
+| 3        | 演出と効果音を登録する   | `effects/effectRegistry.ts` と `constants/effectSounds.ts` |
+| 4        | プリセットを作る         | `constants/effectPresets.ts`                               |
+| 5        | いつ出すかを対応表に書く | `constants/effectRules.ts`                                 |
+| 6        | 動かして確かめる         | [2-3 の B](#2-3-演出を出してみる) の合図                   |
 
 `App.tsx`・main・preload は**触りません**。
 
@@ -455,7 +455,7 @@ export default ColorPulse;
 }
 ```
 
-### ステップ3：登録簿に登録する（`effects/effectRegistry.ts`）
+### ステップ3：演出と効果音を登録する
 
 ```ts
 import ColorPulse from './ColorPulse'; // ← 足す
@@ -469,6 +469,10 @@ export const EFFECT_REGISTRY = {
 
 ここに書いた名前（`ColorPulse`）が、対応表で使う名前になります。
 登録を忘れると、ステップ4・5 で赤線（型のエラー）が出るので気づけます。
+
+`src/renderer/assets/sounds/ColorPulse.wav` に効果音を置き、`constants/effectSounds.ts` で
+`import colorPulse from '../assets/sounds/ColorPulse.wav?no-inline';` と読み込みます。
+`EFFECT_SOUNDS` に `ColorPulse: { src: colorPulse, volume: 0.6 }` を追加してください。
 
 ### ステップ4：プリセットを作る（`constants/effectPresets.ts`）
 
@@ -510,6 +514,25 @@ export const EFFECT_PRESETS = {
 ---
 
 ## 7. 調整できる値の一覧
+
+### 効果音
+
+音源の差し替えや追加は [効果音の README](src/renderer/assets/sounds/README.md) を参照してください。
+
+各エフェクトの WAV は `src/renderer/assets/sounds/` にあり、アプリのビルドに同梱されます。
+差し替えるときは、同じ名前の WAV を置き換えて `npm run build:overlay` を実行してください。
+
+| `src/renderer/constants/effectSounds.ts` の設定 | 動作                                                                   |
+| ----------------------------------------------- | ---------------------------------------------------------------------- |
+| `EFFECT_SOUND_MASTER_VOLUME`                    | 全体の音量（0〜1）。初期値は `0.5`、`0` で全体を消音。                 |
+| `volume`                                        | エフェクトごとの音量（0〜1）。実際の音量は全体の音量と掛け合わせた値。 |
+| `muted`                                         | `true` でそのエフェクトだけ消音。省略時は `false`。                    |
+| `delayMs`                                       | 演出の開始から効果音を鳴らすまでのミリ秒。省略時は `0`。               |
+
+繰り返し演出では各回の開始を起点に効果音が鳴ります。演出が終了すると、再生中の音は停止し、待機中の再生は取り消されます。
+`npm run review:overlay -- --effect ScreenFlash` で単体、`npm run review:overlay -- --all` で全エフェクトの映像と効果音を確認できます。
+
+### その他の設定
 
 | ファイル                                  | 名前                       | 今の値      | 意味                                            |
 | ----------------------------------------- | -------------------------- | ----------- | ----------------------------------------------- |
