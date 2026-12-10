@@ -11,6 +11,7 @@ import {
   FLAME_BURST_SPARK_COUNT,
   FLAME_BURST_SPARK_COLORS,
   FLAME_BURST_SHOW_SPARKS,
+  FLAME_BURST_HOLD_DURATION_MS,
 } from '../constants/flameBurstConfig';
 import './FlameBurst.css';
 
@@ -99,12 +100,13 @@ function FlameBurst({ onFinish }: EffectProps) {
 
     const imageData = bufferContext.createImageData(renderWidth, renderHeight);
 
-    const totalDuration = FLAME_BURST_RISE_DURATION_MS + FLAME_BURST_FADE_DURATION_MS;
+    const totalDuration =
+      FLAME_BURST_RISE_DURATION_MS + FLAME_BURST_HOLD_DURATION_MS + FLAME_BURST_FADE_DURATION_MS;
 
     let animationId = 0;
 
     // 炎を描画する
-    function draw(progress: number, opacity: number) {
+    function draw(progress: number, opacity: number, elapsed: number) {
       if (!context || !bufferContext) return;
 
       context.clearRect(0, 0, width, height);
@@ -114,7 +116,7 @@ function FlameBurst({ onFinish }: EffectProps) {
       const rise = 1 - Math.pow(1 - clamp(progress), 1.7);
 
       const flameHeight = FLAME_BURST_HEIGHT_RATIO * rise;
-      const time = progress * 2.6;
+      const time = (elapsed / FLAME_BURST_RISE_DURATION_MS) * 2.6;
 
       const pixels = imageData.data;
 
@@ -215,14 +217,19 @@ function FlameBurst({ onFinish }: EffectProps) {
         return;
       }
 
+      // 炎の高さを制御する
       const progress = clamp(elapsed / FLAME_BURST_RISE_DURATION_MS);
 
-      const opacity =
-        elapsed < FLAME_BURST_RISE_DURATION_MS
-          ? 1
-          : clamp(1 - (elapsed - FLAME_BURST_RISE_DURATION_MS) / FLAME_BURST_FADE_DURATION_MS);
+      // 炎の維持が終了する時刻
+      const fadeStartTime = FLAME_BURST_RISE_DURATION_MS + FLAME_BURST_HOLD_DURATION_MS;
 
-      draw(progress, opacity);
+      // 維持時間が終了したら炎を消す
+      const opacity =
+        elapsed < fadeStartTime
+          ? 1
+          : clamp(1 - (elapsed - fadeStartTime) / FLAME_BURST_FADE_DURATION_MS);
+
+      draw(progress, opacity, elapsed);
 
       animationId = requestAnimationFrame(frame);
     }

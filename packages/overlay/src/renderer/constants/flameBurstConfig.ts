@@ -1,5 +1,8 @@
 // 炎が噴き上がる時間（ミリ秒）
-export const FLAME_BURST_RISE_DURATION_MS = 550;
+export const FLAME_BURST_RISE_DURATION_MS = 300;
+
+// 炎が最高到達高度で燃え続ける時間
+export const FLAME_BURST_HOLD_DURATION_MS = 700;
 
 // 炎が消失する時間（ミリ秒）
 export const FLAME_BURST_FADE_DURATION_MS = 80;
