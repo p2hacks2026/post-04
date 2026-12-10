@@ -28,6 +28,7 @@ import WaterRipple from './WaterRipple/WaterRipple';
 import SideCannon from './SideCannon/SideCannon';
 import FlameBurst from './FlameBurst/FlameBurst';
 import NeonRing from './NeonRing/NeonRing';
+import GlitchNoise from './GlitchNoise';
 
 export const EFFECT_REGISTRY = {
   ScreenFlash,
@@ -45,6 +46,7 @@ export const EFFECT_REGISTRY = {
   SideCannon,
   FlameBurst,
   NeonRing,
+  GlitchNoise,
 } satisfies Record<string, ComponentType<EffectProps>>;
 // ↑ satisfies … 「どれも EffectProps を受け取る部品になっているか」を TypeScript に確かめさせる
 
