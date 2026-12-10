@@ -34,6 +34,7 @@ import { CLAW_SCRATCH_REPEAT_INTERVAL_MS } from '../effects/ClawScratch/clawScra
 import { GLASS_CRACK_REPEAT_INTERVAL_MS } from '../effects/GlassCrack/glassCrackConfig';
 import { WATER_RIPPLE_REPEAT_INTERVAL_MS } from '../effects/WaterRipple/waterRippleConfig';
 import { LIGHT_RAYS_REPEAT_INTERVAL_MS } from '../effects/LightRays/lightRaysConfig';
+import { METEORS_REPEAT_INTERVAL_MS } from '../effects/Meteors/meteorsConfig';
 
 // プリセット1つ分の形
 export interface EffectPreset {
@@ -144,6 +145,12 @@ export const EFFECT_PRESETS = {
     name: 'LightRays',
     times: 1,
     intervalMs: LIGHT_RAYS_REPEAT_INTERVAL_MS,
+  },
+  // 虹色の尾の流れ星を 1 回流す（背景は透明なので、ほかの演出と重ねやすい）
+  SINGLE_METEORS: {
+    name: 'Meteors',
+    times: 1,
+    intervalMs: METEORS_REPEAT_INTERVAL_MS,
   },
 } satisfies Record<string, EffectPreset>;
 // ↑ satisfies … 「どのプリセットも EffectPreset の形になっているか」を TypeScript に確かめさせる

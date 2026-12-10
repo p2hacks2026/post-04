@@ -88,6 +88,12 @@ export const EFFECT_RULES: EffectRule[] = [
   },
 
   {
+    description: '試し用：init の合図で虹色の流れ星を流す',
+    when: (event) => event.subcommand === 'init',
+    effects: ['SINGLE_METEORS'],
+  },
+
+  {
     description: 'push が成功したとき',
     when: (event) => event.subcommand === 'push' && event.success,
     // 「PUSH!!」の文字だけを出す（回りながら落ちてきて、ドーンと着地する）
