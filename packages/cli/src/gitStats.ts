@@ -71,6 +71,10 @@ const CODE_FILE_NAMES = [
   'rakefile',
 ] as const;
 
+function isNumstatValue(value: string): boolean {
+  return /^\d+$|^-$/.test(value);
+}
+
 export function parseNumstat(output: string): GitOperationStats {
   // 集計結果の初期値を用意
   const stats: GitOperationStats = {
@@ -85,9 +89,11 @@ export function parseNumstat(output: string): GitOperationStats {
     if (!line) continue;
 
     // タブ区切り（追加行数 \t 削除行数 \t ファイルパス）を分解
-    const [addedText, deletedText, filePath] = line.split('\t');
+    const [addedText, deletedText, filePath] = line.replace(/\r$/, '').split('\t');
     // 想定外のフォーマット行は除外
     if (filePath === undefined) continue;
+
+    if (!isNumstatValue(addedText) || !isNumstatValue(deletedText)) continue;
 
     //カウントするファイルの判別
     const normalizedPath = filePath.toLowerCase();
@@ -181,6 +187,21 @@ export function readHeadHash(): string | undefined {
 
     return hash || undefined;
   } catch {
+    return undefined;
+  }
+}
+
+// サブフォルダで dgit を使っても push 先を特定できるよう、リポジトリのルートを取得する。
+export function readRepositoryPath(): string | undefined {
+  try {
+    const repositoryPath = execFileSync('git', ['rev-parse', '--show-toplevel'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+
+    return repositoryPath || undefined;
+  } catch {
+    // 統計情報の取得失敗で、実行済みの Git コマンドの結果を変えない。
     return undefined;
   }
 }

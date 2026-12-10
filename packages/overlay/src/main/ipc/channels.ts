@@ -13,4 +13,8 @@ export const IPC_CHANNELS = {
   GIT_COMMAND_EVENT: 'git:command-event',
   // 画面から main に「いまの画面を撮って」と頼む合図（画面揺れの演出で使う）
   SCREEN_CAPTURE: 'screen:capture',
+  // 目視レビューで、画面側のイベント受信準備が終わったことを main に知らせる。
+  VISUAL_REVIEW_READY: 'visual-review:ready',
+  VISUAL_REVIEW_PLAY_EFFECT: 'visual-review:play-effect',
+  VISUAL_REVIEW_EFFECT_FINISHED: 'visual-review:effect-finished',
 } as const; // as const … 中身を書きかえられないようにする（型も文字列そのものになる）

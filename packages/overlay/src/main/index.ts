@@ -9,35 +9,50 @@
  *   1. IPC（画面とのやり取り）を登録する      → ipc/index.ts
  *   2. 透明なオーバーレイウィンドウを作る      → window.ts
  *   3. dgit からの結果を受け取るサーバーを起動 → services/effectServer.ts
+ *   4. Arduino のシリアルポートを開く      → services/serialBridge.ts
  */
 import { app, BrowserWindow } from 'electron';
 import { createOverlayWindow } from './window';
 import { registerIpcHandlers } from './ipc';
 import { startEffectServer, stopEffectServer } from './services/effectServer';
+import { startSerialBridge, stopSerialBridge } from './services/serialBridge';
+import { startVisualReview, stopVisualReview } from './services/visualReview';
+
+const isVisualReview = process.env.DGIT_VISUAL_REVIEW === '1';
 
 // app.whenReady() は「Electron の準備ができたら」という意味。
 // 準備ができる前にウィンドウを作るとエラーになるので、必ずこの中で作る
 app.whenReady().then(() => {
+  if (isVisualReview && !startVisualReview()) {
+    app.exit(1);
+    return;
+  }
   registerIpcHandlers();
   createOverlayWindow();
 
-  // services/ の機能はここで起動する
-  // （今後、シリアル通信などもここに足していく）
-  startEffectServer();
+  // CLI の結果を受け取るサーバーと、Arduino とのシリアル通信を開始する。
+  if (!isVisualReview) {
+    startEffectServer();
+    startSerialBridge();
+  }
 
   // Mac で Dock のアイコンを押したとき、ウィンドウが無ければ作り直す
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createOverlayWindow();
-  });
+  if (!isVisualReview) {
+    app.on('activate', () => {
+      if (BrowserWindow.getAllWindows().length === 0) createOverlayWindow();
+    });
+  }
 });
 
-// アプリが終わる直前に呼ばれる。サーバーをきちんと止めておく
+// アプリ終了時は WebSocket とシリアルポートを閉じる。
 app.on('will-quit', () => {
+  stopVisualReview();
   stopEffectServer();
+  stopSerialBridge();
 });
 
 // ウィンドウが全部閉じたらアプリを終わらせる
 // （Mac は「ウィンドウを閉じてもアプリは残る」のがふつうなので終わらせない）
 app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') app.quit();
+  if (isVisualReview || process.platform !== 'darwin') app.quit();
 });
