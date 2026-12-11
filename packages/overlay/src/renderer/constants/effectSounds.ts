@@ -5,6 +5,7 @@ import crtOff from '../assets/sounds/CrtOff.wav?no-inline';
 import edgeFlow from '../assets/sounds/EdgeFlow.wav?no-inline';
 import edgeGlow from '../assets/sounds/EdgeGlow.wav?no-inline';
 import flameBurst from '../assets/sounds/FlameBurst.mp3?no-inline';
+import floorLights from '../assets/sounds/FloorLights.wav?no-inline';
 import focusLines from '../assets/sounds/FocusLines.wav?no-inline';
 import glassCrack from '../assets/sounds/GlassCrack.wav?no-inline';
 import glassShatter from '../assets/sounds/GlassShatter.wav?no-inline';
@@ -14,6 +15,7 @@ import lightRays from '../assets/sounds/LightRays.wav?no-inline';
 import lightningStrike from '../assets/sounds/LightningStrike.wav?no-inline';
 import magicCircle from '../assets/sounds/MagicCircle.wav?no-inline';
 import meteors from '../assets/sounds/Meteors.wav?no-inline';
+import movingSpotlight from '../assets/sounds/MovingSpotlight.wav?no-inline';
 import neonRing from '../assets/sounds/NeonRing.wav?no-inline';
 import pushCutIn from '../assets/sounds/PushCutIn.wav?no-inline';
 import screenShake from '../assets/sounds/ScreenShake.wav?no-inline';
@@ -53,8 +55,8 @@ export const EFFECT_SOUNDS: Record<EffectName, EffectSound> = {
   GlitchNoise: { src: glitchNoise, volume: 1 },
   EdgeGlow: { src: edgeGlow, volume: 1 },
   EdgeFlow: { src: edgeFlow, volume: 1 },
-  MovingSpotlight: { volume: 0, muted: true },
-  FloorLights: { volume: 0, muted: true },
+  MovingSpotlight: { src: movingSpotlight, volume: 1 },
+  FloorLights: { src: floorLights, volume: 1 },
   BranchSwitch: { src: branchSwitch, volume: 1 },
   MagicCircle: { src: magicCircle, volume: 1 },
 };
