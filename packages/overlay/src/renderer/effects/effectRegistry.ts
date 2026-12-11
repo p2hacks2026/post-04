@@ -22,6 +22,7 @@ import GlassShatter from './GlassShatter/GlassShatter';
 import LedTicker from './LedTicker/LedTicker';
 import LightningStrike from './LightningStrike/LightningStrike';
 import PushLogo from './PushLogo/PushLogo';
+import PushCutIn from './PushCutIn/PushCutIn';
 import BranchSwitch from './BranchSwitch/BranchSwitch';
 import ScreenShake from './ScreenShake/ScreenShake';
 import ScreenFlash from './ScreenFlash/ScreenFlash';
@@ -45,6 +46,7 @@ export const EFFECT_REGISTRY = {
   CrtOff,
   LedTicker,
   PushLogo,
+  PushCutIn,
   LightningStrike,
   ClawScratch,
   GlassCrack,

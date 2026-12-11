@@ -161,9 +161,15 @@ DOM 環境で、push 成功時に `PushLogo` が1回追加されること、失�
 
 ウィンドウ表示では固定サイズと暗い背景を使い、左上に再生内容を表示します。`--fullscreen` を付けると、通常起動と同じくメインディスプレイを透過オーバーレイで覆い、クリックを背後のアプリに通します。全画面では再生内容がターミナルに表示されます。
 
-コマンド別のレビューは、11種類の成功ケースと最後の push 失敗ケースを3秒間隔で再生します。現在のルールでは push 成功時に `PushLogo`、commit 成功時に `LedTicker` が出ます。演出が割り当てられていないケースも順番に処理します。 [演出ルール](../packages/overlay/src/renderer/constants/effectRules.ts) · [サンプルイベント](../packages/overlay/src/main/services/visualReviewScenarios.ts)
+コマンド別のレビューは、11種類の成功ケースと最後の push 失敗ケースを3秒間隔で再生します。現在のルールでは push 成功時に `PushLogo`、その終了後に `PushCutIn` が出ます。commit 成功時は `LedTicker` を再生します。演出が割り当てられていないケースも順番に処理します。 [演出ルール](../packages/overlay/src/renderer/constants/effectRules.ts) · [サンプルイベント](../packages/overlay/src/main/services/visualReviewScenarios.ts)
 
 `--effect` には大文字・小文字も含めて登録名を指定します。`--all` ではコマンド別の後に全エフェクトを1種類ずつ再生します。単体再生は完了通知を受けてから次に進み、10秒以内に届かなければ終了コード `1` で止まります。正常に最後まで進むと自動で閉じます。 [演出の登録一覧](../packages/overlay/src/renderer/effects/effectRegistry.ts) · [再生間隔とタイムアウト](../packages/overlay/src/main/constants/visualReviewConfig.ts)
+
+### push のカットインを確認する
+
+GUI の `push / 成功` を選ぶと、`PUSH!!` の演出が終わってから、サンプルのブランチ・コミット件名・変更行数が表示されます。カットインだけを再生するには `npm run review:overlay -- --effect PushCutIn --fullscreen` を実行します。
+
+実際の push では、Electron が直前に受け取った成功 commit のブランチ名が一致すると、件名と変更統計をカットインに引き継ぎます。一致する commit がなければ、受信した push イベントで表示できる項目だけを出します。
 
 ### GUI から好きなタイミングで再生する
 
