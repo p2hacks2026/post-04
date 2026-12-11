@@ -32,7 +32,6 @@ import SideCannon from './SideCannon/SideCannon';
 import FlameBurst from './FlameBurst/FlameBurst';
 import NeonRing from './NeonRing/NeonRing';
 import LightRays from './LightRays/LightRays';
-import LightRaysStairs from './LightRaysStairs/LightRaysStairs';
 import Meteors from './Meteors/Meteors';
 import GlitchNoise from './GlitchNoise/GlitchNoise';
 import EdgeGlow from './EdgeGlow/EdgeGlow';
@@ -60,7 +59,6 @@ export const EFFECT_REGISTRY = {
   FlameBurst,
   NeonRing,
   LightRays,
-  LightRaysStairs,
   Meteors,
   GlitchNoise,
   EdgeGlow,
