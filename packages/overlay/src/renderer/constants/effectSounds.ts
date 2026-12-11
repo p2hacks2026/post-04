@@ -52,6 +52,7 @@ export const EFFECT_SOUNDS: Record<EffectName, EffectSound> = {
   FlameBurst: { src: flameBurst, volume: 1 },
   NeonRing: { src: neonRing, volume: 1 },
   LightRays: { src: lightRays, volume: 1 },
+  LightRaysStairs: { src: lightRays, volume: 1 }, // 光の筋（LightRays）と同じ音
   Meteors: { src: meteors, volume: 1 },
   GlitchNoise: { src: glitchNoise, volume: 1 },
   EdgeGlow: { src: edgeGlow, volume: 1 },
