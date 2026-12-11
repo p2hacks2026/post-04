@@ -39,6 +39,8 @@ import { METEORS_REPEAT_INTERVAL_MS } from '../effects/Meteors/meteorsConfig';
 import { GLITCH_NOISE_REPEAT_INTERVAL_MS } from '../effects/GlitchNoise/glitchNoiseConfig';
 import { EDGE_GLOW_REPEAT_INTERVAL_MS } from '../effects/EdgeGlow/edgeGlowConfig';
 import { EDGE_FLOW_REPEAT_INTERVAL_MS } from '../effects/EdgeFlow/edgeFlowConfig';
+import { MOVING_SPOTLIGHT_REPEAT_INTERVAL_MS } from './movingSpotlightConfig';
+import { FLOOR_LIGHTS_REPEAT_INTERVAL_MS } from './floorLightsConfig';
 import { MAGIC_CIRCLE_REPEAT_INTERVAL_MS } from '../effects/MagicCircle/magicCircleConfig';
 
 // プリセット1つ分の形
@@ -174,6 +176,17 @@ export const EFFECT_PRESETS = {
     name: 'EdgeFlow',
     times: 1,
     intervalMs: EDGE_FLOW_REPEAT_INTERVAL_MS,
+  },
+  // ムービングライトを1回再生するプリセット
+  SINGLE_MOVING_SPOTLIGHT: {
+    name: 'MovingSpotlight',
+    times: 1,
+    intervalMs: MOVING_SPOTLIGHT_REPEAT_INTERVAL_MS,
+  },
+  SINGLE_FLOOR_LIGHTS: {
+    name: 'FloorLights',
+    times: 1,
+    intervalMs: FLOOR_LIGHTS_REPEAT_INTERVAL_MS,
   },
   // 切り替えたブランチ名を、格闘ゲームの試合開始のように 1 回出す
   SINGLE_BRANCH_SWITCH: {
