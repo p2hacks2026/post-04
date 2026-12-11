@@ -15,6 +15,7 @@ import screenFlash from '../assets/sounds/ScreenFlash.wav?no-inline';
 import screenShake from '../assets/sounds/ScreenShake.wav?no-inline';
 import sideCannon from '../assets/sounds/SideCannon.wav?no-inline';
 import waterRipple from '../assets/sounds/WaterRipple.wav?no-inline';
+import BranchSwitch from '../assets/sounds/BranchSwitch.wav?no-inline';
 
 interface EffectSound {
   src?: string;
@@ -24,6 +25,7 @@ interface EffectSound {
 }
 
 export const EFFECT_SOUND_MASTER_VOLUME: number = 0.5; // 全体の音量（0〜1）
+export const EFFECT_SOUND_FADE_OUT_MS = 1_000; // 演出の終了後に音量を下げる時間
 
 export const EFFECT_SOUNDS: Record<EffectName, EffectSound> = {
   ScreenFlash: { src: screenFlash, volume: 0.6 },
@@ -47,6 +49,6 @@ export const EFFECT_SOUNDS: Record<EffectName, EffectSound> = {
   GlitchNoise: { volume: 0, muted: true },
   EdgeGlow: { volume: 0, muted: true },
   EdgeFlow: { volume: 0, muted: true },
-  BranchSwitch: { volume: 0, muted: true },
+  BranchSwitch: { src: BranchSwitch, volume: 1 },
   MagicCircle: { volume: 0, muted: true }, // 音はまだない
 };

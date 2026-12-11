@@ -116,8 +116,16 @@ function PushCutIn({ event, onFinish }: EffectProps) {
 }
 
 export function PushCutInWithSound(props: EffectProps) {
-  useEffectSound('PushCutIn');
-  return <PushCutIn {...props} />;
+  const finishSound = useEffectSound('PushCutIn');
+  return (
+    <PushCutIn
+      event={props.event}
+      onFinish={() => {
+        finishSound();
+        props.onFinish();
+      }}
+    />
+  );
 }
 
 export default PushCutIn;

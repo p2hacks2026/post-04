@@ -40,10 +40,16 @@ function App() {
     name: EffectName;
     playing: boolean;
   } | null>(null);
+  const [reviewPlaybackVersion, setReviewPlaybackVersion] = useState(0);
   const nextReviewId = useRef(0);
   const { activePlays, finishPlay, latestEvent, resetPlays } = useEffectPlays({
     replaceOnEvent: isVisualReviewGui,
-    onEvent: isVisualReview ? () => setReviewEffect(null) : undefined,
+    onEvent: isVisualReview
+      ? () => {
+          setReviewEffect(null);
+          if (isVisualReviewGui) setReviewPlaybackVersion((version) => version + 1);
+        }
+      : undefined,
   });
   const hasConfiguredEffect =
     latestEvent !== null && EFFECT_RULES.some((rule) => rule.when(latestEvent));
@@ -51,7 +57,10 @@ function App() {
   useEffect(() => {
     if (!isVisualReview) return;
     const unsubscribe = window.overlayApi.onVisualReviewEffect((name) => {
-      if (isVisualReviewGui) resetPlays();
+      if (isVisualReviewGui) {
+        resetPlays();
+        setReviewPlaybackVersion((version) => version + 1);
+      }
       setReviewEffect(name === null ? null : { id: --nextReviewId.current, name, playing: true });
     });
     window.overlayApi.notifyVisualReviewReady();
@@ -64,21 +73,18 @@ function App() {
     window.overlayApi.notifyVisualReviewEffectFinished();
   }
 
+  const reviewPlays = reviewEffect?.playing
+    ? [{ id: reviewEffect.id, name: reviewEffect.name, event: visualReviewEvent }]
+    : [];
+
   return (
     // overlay-root は画面全体を覆う透明な箱（styles/global.css で指定）
     <div className="overlay-root">
-      {reviewEffect ? (
-        <EffectLayer
-          activePlays={
-            reviewEffect.playing
-              ? [{ id: reviewEffect.id, name: reviewEffect.name, event: visualReviewEvent }]
-              : []
-          }
-          onFinish={finishReviewEffect}
-        />
-      ) : (
-        <EffectLayer activePlays={activePlays} onFinish={finishPlay} />
-      )}
+      <EffectLayer
+        key={reviewPlaybackVersion}
+        activePlays={reviewEffect ? reviewPlays : activePlays}
+        onFinish={reviewEffect ? finishReviewEffect : finishPlay}
+      />
       {isVisualReview && !isVisualReviewFullscreen && (
         <div className="visual-review-panel" data-testid="visual-review-panel" aria-live="polite">
           <strong>演出の目視レビュー</strong>
