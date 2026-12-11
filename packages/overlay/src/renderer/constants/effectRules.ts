@@ -95,6 +95,12 @@ export const EFFECT_RULES: EffectRule[] = [
   },
 
   {
+    description: '試し用：merge の合図で魔法陣に光を落とす',
+    when: (event) => event.subcommand === 'merge',
+    effects: ['SINGLE_MAGIC_CIRCLE'],
+  },
+
+  {
     description: 'push が成功したとき',
     when: (event) => event.subcommand === 'push' && event.success,
     // 「PUSH!!」の文字だけを出す（回りながら落ちてきて、ドーンと着地する）

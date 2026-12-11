@@ -11,10 +11,10 @@ import {
   GLITCH_NOISE_STRENGTH,
   GLITCH_NOISE_RGB_STRENGTH,
   GLITCH_NOISE_RGB_COLORS,
-} from '../constants/glitchNoiseConfig';
+} from './glitchNoiseConfig';
 
 // 各エフェクトで共通して使用する型
-import type { EffectProps } from './effectTypes';
+import type { EffectProps } from '../effectTypes';
 
 import './GlitchNoise.css';
 

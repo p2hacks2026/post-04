@@ -36,9 +36,10 @@ import { GLASS_CRACK_REPEAT_INTERVAL_MS } from '../effects/GlassCrack/glassCrack
 import { WATER_RIPPLE_REPEAT_INTERVAL_MS } from '../effects/WaterRipple/waterRippleConfig';
 import { LIGHT_RAYS_REPEAT_INTERVAL_MS } from '../effects/LightRays/lightRaysConfig';
 import { METEORS_REPEAT_INTERVAL_MS } from '../effects/Meteors/meteorsConfig';
-import { GLITCH_NOISE_REPEAT_INTERVAL_MS } from './glitchNoiseConfig';
-import { EDGE_GLOW_REPEAT_INTERVAL_MS } from './edgeGlowConfig';
-import { EDGE_FLOW_REPEAT_INTERVAL_MS } from './edgeFlowConfig';
+import { GLITCH_NOISE_REPEAT_INTERVAL_MS } from '../effects/GlitchNoise/glitchNoiseConfig';
+import { EDGE_GLOW_REPEAT_INTERVAL_MS } from '../effects/EdgeGlow/edgeGlowConfig';
+import { EDGE_FLOW_REPEAT_INTERVAL_MS } from '../effects/EdgeFlow/edgeFlowConfig';
+import { MAGIC_CIRCLE_REPEAT_INTERVAL_MS } from '../effects/MagicCircle/magicCircleConfig';
 
 // プリセット1つ分の形
 export interface EffectPreset {
@@ -179,6 +180,12 @@ export const EFFECT_PRESETS = {
     name: 'BranchSwitch',
     times: 1,
     intervalMs: BRANCH_SWITCH_REPEAT_INTERVAL_MS,
+  },
+  // 魔法陣が現れて、右上から光が降りて爆発する演出を 1 回
+  SINGLE_MAGIC_CIRCLE: {
+    name: 'MagicCircle',
+    times: 1,
+    intervalMs: MAGIC_CIRCLE_REPEAT_INTERVAL_MS,
   },
 } satisfies Record<string, EffectPreset>;
 // ↑ satisfies … 「どのプリセットも EffectPreset の形になっているか」を TypeScript に確かめさせる
