@@ -18,9 +18,11 @@ const event = {
 
 describe('EffectLayer', () => {
   const firstPlay = { id: 1, name: 'ScreenFlash', event } as const;
-  const screenFlashSound = EFFECT_SOUNDS.ScreenFlash;
+  const originalScreenFlashSound = EFFECT_SOUNDS.ScreenFlash;
+  const screenFlashSound = { src: EFFECT_SOUNDS.GlassShatter.src, volume: 1 };
 
   beforeEach(() => {
+    EFFECT_SOUNDS.ScreenFlash = screenFlashSound;
     vi.useFakeTimers();
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
     vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
@@ -29,7 +31,7 @@ describe('EffectLayer', () => {
 
   afterEach(() => {
     cleanup();
-    EFFECT_SOUNDS.ScreenFlash = screenFlashSound;
+    EFFECT_SOUNDS.ScreenFlash = originalScreenFlashSound;
     vi.useRealTimers();
     vi.restoreAllMocks();
   });
@@ -73,7 +75,7 @@ describe('EffectLayer', () => {
     expect(play).toHaveBeenCalledTimes(1);
     const firstAudio = play.mock.contexts[0];
     assert(firstAudio instanceof HTMLAudioElement);
-    expect(firstAudio.src).toMatch(/\/ScreenFlash\.wav(?:\?|$)/);
+    expect(firstAudio.src).toMatch(/\/GlassShatter\.wav(?:\?|$)/);
     expect(firstAudio.volume).toBeCloseTo(EFFECT_SOUND_MASTER_VOLUME * screenFlashSound.volume);
 
     rerender(
