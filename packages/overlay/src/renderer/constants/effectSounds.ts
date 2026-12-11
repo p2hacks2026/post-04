@@ -10,6 +10,7 @@ import ledTicker from '../assets/sounds/LedTicker.wav?no-inline';
 import lightningStrike from '../assets/sounds/LightningStrike.wav?no-inline';
 import neonRing from '../assets/sounds/NeonRing.wav?no-inline';
 import pushLogo from '../assets/sounds/PushLogo.wav?no-inline';
+import pushCutIn from '../assets/sounds/PushCutIn.wav?no-inline';
 import screenFlash from '../assets/sounds/ScreenFlash.wav?no-inline';
 import screenShake from '../assets/sounds/ScreenShake.wav?no-inline';
 import sideCannon from '../assets/sounds/SideCannon.wav?no-inline';
@@ -33,6 +34,7 @@ export const EFFECT_SOUNDS: Record<EffectName, EffectSound> = {
   CrtOff: { src: crtOff, volume: 0.6 },
   LedTicker: { src: ledTicker, volume: 0.5 },
   PushLogo: { src: pushLogo, volume: 0.7 },
+  PushCutIn: { src: pushCutIn, volume: 0.65 },
   LightningStrike: { src: lightningStrike, volume: 0.65 },
   ClawScratch: { src: clawScratch, volume: 0.65 },
   GlassCrack: { src: glassCrack, volume: 0.6 },
@@ -47,4 +49,6 @@ export const EFFECT_SOUNDS: Record<EffectName, EffectSound> = {
   EdgeFlow: { volume: 0, muted: true },
   MovingSpotlight: { volume: 0, muted: true },
   FloorLights: { volume: 0, muted: true },
+  BranchSwitch: { volume: 0, muted: true },
+  MagicCircle: { volume: 0, muted: true }, // 音はまだない
 };

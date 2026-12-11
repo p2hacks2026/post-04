@@ -23,8 +23,9 @@
  *
  * 文字・色・時間・動きは同じフォルダの pushLogoConfig.ts から読み込んでいます（ここに数値は書かない）。
  */
-import { useEffect, useRef, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { EffectProps } from '../effectTypes';
+import { PushCutInWithSound } from '../PushCutIn/PushCutIn';
 import {
   PUSH_LOGO_BASE_OFFSET_EM,
   PUSH_LOGO_BASE_WIDTH_EM,
@@ -144,7 +145,7 @@ function makeDust(left: number, right: number, groundY: number, bornMs: number):
   });
 }
 
-function PushLogo({ onFinish }: EffectProps) {
+function PushLogoAnimation({ onFinish }: Pick<EffectProps, 'onFinish'>) {
   const textRef = useRef<HTMLDivElement>(null);
   const pulseRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -480,4 +481,13 @@ function PushLogo({ onFinish }: EffectProps) {
   );
 }
 
-export default PushLogo;
+export default function PushLogo({ event, onFinish }: EffectProps) {
+  const [showCutIn, setShowCutIn] = useState(false);
+  if (showCutIn) return <PushCutInWithSound event={event} onFinish={onFinish} />;
+
+  return (
+    <PushLogoAnimation
+      onFinish={event.subcommand === 'push' && event.success ? () => setShowCutIn(true) : onFinish}
+    />
+  );
+}

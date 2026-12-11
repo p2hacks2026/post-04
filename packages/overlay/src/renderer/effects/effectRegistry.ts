@@ -22,6 +22,8 @@ import GlassShatter from './GlassShatter/GlassShatter';
 import LedTicker from './LedTicker/LedTicker';
 import LightningStrike from './LightningStrike/LightningStrike';
 import PushLogo from './PushLogo/PushLogo';
+import PushCutIn from './PushCutIn/PushCutIn';
+import BranchSwitch from './BranchSwitch/BranchSwitch';
 import ScreenShake from './ScreenShake/ScreenShake';
 import ScreenFlash from './ScreenFlash/ScreenFlash';
 import WaterRipple from './WaterRipple/WaterRipple';
@@ -30,11 +32,12 @@ import FlameBurst from './FlameBurst/FlameBurst';
 import NeonRing from './NeonRing/NeonRing';
 import LightRays from './LightRays/LightRays';
 import Meteors from './Meteors/Meteors';
-import GlitchNoise from './GlitchNoise';
-import EdgeGlow from './EdgeGlow';
-import EdgeFlow from './EdgeFlow';
+import GlitchNoise from './GlitchNoise/GlitchNoise';
+import EdgeGlow from './EdgeGlow/EdgeGlow';
+import EdgeFlow from './EdgeFlow/EdgeFlow';
 import MovingSpotlight from './MovingSpotlight';
 import FloorLights from './FloorLights';
+import MagicCircle from './MagicCircle/MagicCircle';
 
 export const EFFECT_REGISTRY = {
   ScreenFlash,
@@ -45,6 +48,7 @@ export const EFFECT_REGISTRY = {
   CrtOff,
   LedTicker,
   PushLogo,
+  PushCutIn,
   LightningStrike,
   ClawScratch,
   GlassCrack,
@@ -59,6 +63,8 @@ export const EFFECT_REGISTRY = {
   EdgeFlow,
   MovingSpotlight,
   FloorLights,
+  BranchSwitch,
+  MagicCircle,
 } satisfies Record<string, ComponentType<EffectProps>>;
 // ↑ satisfies … 「どれも EffectProps を受け取る部品になっているか」を TypeScript に確かめさせる
 

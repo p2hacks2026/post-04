@@ -32,13 +32,14 @@ export const VISUAL_REVIEW_SCENARIOS: readonly VisualReviewScenario[] = [
       subcommand,
       success: true,
       stats: {
-        linesAdded: subcommand === 'commit' ? 20 : 0,
-        linesDeleted: subcommand === 'commit' ? 3 : 0,
-        filesChanged: subcommand === 'commit' ? 2 : 0,
+        linesAdded: subcommand === 'push' ? 24 : subcommand === 'commit' ? 20 : 0,
+        linesDeleted: subcommand === 'push' ? 8 : subcommand === 'commit' ? 3 : 0,
+        filesChanged: subcommand === 'push' ? 3 : subcommand === 'commit' ? 2 : 0,
         branchName: 'visual-review',
         ...(subcommand === 'commit'
           ? { recentCommitCount: 3, commitMessage: 'review: sample commit' }
           : {}),
+        ...(subcommand === 'push' ? { commitMessage: 'ログイン画面の入力チェックを追加' } : {}),
       },
       ...(subcommand === 'commit' ? { hasCreatedCommit: true } : {}),
     },

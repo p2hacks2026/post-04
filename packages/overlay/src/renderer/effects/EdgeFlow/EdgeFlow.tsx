@@ -14,9 +14,9 @@ import {
   EDGE_FLOW_PARTICLE_OPACITY,
   EDGE_FLOW_BASE_WIDTH,
   EDGE_FLOW_BASE_HEIGHT,
-} from '../constants/edgeFlowConfig';
+} from './edgeFlowConfig';
 
-import type { EffectProps } from './effectTypes';
+import type { EffectProps } from '../effectTypes';
 
 import './EdgeFlow.css';
 
