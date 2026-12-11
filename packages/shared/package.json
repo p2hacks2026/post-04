@@ -1,9 +1,0 @@
-{
-  "name": "@dgit/shared",
-  "version": "0.1.0",
-  "private": true,
-  "scripts": {
-    "build": "tsc -p tsconfig.json"
-  },
-  "types": "./dist/types.d.ts"
-}
