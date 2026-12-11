@@ -23,6 +23,7 @@ const query = new URLSearchParams(window.location.search);
 const isVisualReview = query.get('visualReview') === '1';
 const isVisualReviewFullscreen = query.get('visualReviewFullscreen') === '1';
 const isVisualReviewGui = query.get('visualReviewGui') === '1';
+const notifyReviewFinished = () => window.overlayApi.notifyVisualReviewEffectFinished();
 const visualReviewEvent: GitCommandEvent = {
   subcommand: 'commit',
   success: true,
@@ -44,6 +45,7 @@ function App() {
   const nextReviewId = useRef(0);
   const { activePlays, finishPlay, latestEvent, resetPlays } = useEffectPlays({
     replaceOnEvent: isVisualReviewGui,
+    onPlaybackIdle: isVisualReview && !isVisualReviewGui ? notifyReviewFinished : undefined,
     onEvent: isVisualReview
       ? () => {
           setReviewEffect(null);
@@ -70,7 +72,7 @@ function App() {
   function finishReviewEffect(id: number) {
     if (!reviewEffect?.playing || reviewEffect.id !== id) return;
     setReviewEffect({ ...reviewEffect, playing: false });
-    window.overlayApi.notifyVisualReviewEffectFinished();
+    notifyReviewFinished();
   }
 
   const reviewPlays = reviewEffect?.playing

@@ -113,7 +113,7 @@ HEADが同じでもブランチが変わった場合は、push対象として拒
 
 | テスト      | 入力イベント                            | 確認する結果                              |
 | ----------- | --------------------------------------- | ----------------------------------------- |
-| push 成功   | `subcommand: 'push'`、`success: true`   | `SINGLE_PUSH_LOGO` が選ばれる             |
+| push 成功   | `subcommand: 'push'`、`success: true`   | 候補に `SINGLE_PUSH_LOGO` が含まれる      |
 | push 失敗   | `subcommand: 'push'`、`success: false`  | 成功用の `SINGLE_PUSH_LOGO` が選ばれない  |
 | commit 成功 | `subcommand: 'commit'`、`success: true` | push 用の `SINGLE_PUSH_LOGO` が選ばれない |
 
@@ -129,7 +129,7 @@ HEADが同じでもブランチが変わった場合は、push対象として拒
 
 場所：[useEffectPlays.test.tsx](../packages/overlay/tests/useEffectPlays.test.tsx)、[EffectLayer.test.tsx](../packages/overlay/tests/EffectLayer.test.tsx)、[ScreenFlash.test.tsx](../packages/overlay/tests/ScreenFlash.test.tsx)
 
-DOM 環境で、push 成功時に `PushLogo` が1回追加されること、失敗時の演出なし、完了済みの演出の削除、アンマウント時の予約解除を確認します。手動レビューでは、再生を切り替えたり停止したりすると、表示中の演出と後から再生される予定の両方が消えることも確認します。
+DOM 環境で、push が同時再生の終了を待ってカットインへ進むこと、checkout と switch が先行する演出の終了後に抽選すること、抽選対象から指定のエフェクトが除外されることを確認します。アンマウントや手動レビューの停止時は、遅延予約が解除されることも確認します。
 
 `EffectLayer` のテストでは、重ねがけとアニメーションの終了通知に加え、効果音の音量、重複防止、消音、遅延、演出終了後のフェードアウト、エラー時の動作を確認します。`ScreenFlash` のテストでは表示設定と終了通知、`GlassShatter` のテストでは最初の描画時刻が古い場合も完了することを確認します。 [発音テスト](../packages/overlay/tests/EffectLayer.test.tsx) · [GlassShatter の回帰テスト](../packages/overlay/tests/GlassShatter.test.tsx)
 
@@ -161,13 +161,13 @@ DOM 環境で、push 成功時に `PushLogo` が1回追加されること、失�
 
 ウィンドウ表示では固定サイズと暗い背景を使い、左上に再生内容を表示します。`--fullscreen` を付けると、通常起動と同じくメインディスプレイを透過オーバーレイで覆い、クリックを背後のアプリに通します。全画面では再生内容がターミナルに表示されます。
 
-コマンド別のレビューは、11種類の成功ケースと最後の push 失敗ケースを3秒間隔で再生します。現在のルールでは push 成功時に `PushLogo`、その終了後に `PushCutIn` が出ます。commit 成功時は `LedTicker` を再生します。演出が割り当てられていないケースも順番に処理します。 [演出ルール](../packages/overlay/src/renderer/constants/effectRules.ts) · [サンプルイベント](../packages/overlay/src/main/services/visualReviewScenarios.ts)
+コマンド別のレビューは、11種類の成功ケースと最後の push 失敗ケースを順に再生します。同時再生、順次再生、遅延予約がすべて終わってから、3秒後に次のケースへ進みます。演出が割り当てられていないケースはすぐに完了扱いになり、60秒以内に完了通知が届かない場合は終了コード `1` で止まります。 [コマンドごとの演出](../packages/overlay/README.md#2-5-どんなときに何が起きる) · [サンプルイベント](../packages/overlay/src/main/services/visualReviewScenarios.ts)
 
 `--effect` には大文字・小文字も含めて登録名を指定します。`--all` ではコマンド別の後に全エフェクトを1種類ずつ再生します。単体再生は完了通知を受けてから次に進み、10秒以内に届かなければ終了コード `1` で止まります。正常に最後まで進むと自動で閉じます。 [演出の登録一覧](../packages/overlay/src/renderer/effects/effectRegistry.ts) · [再生間隔とタイムアウト](../packages/overlay/src/main/constants/visualReviewConfig.ts)
 
 ### push のカットインを確認する
 
-GUI の `push / 成功` を選ぶと、`PUSH!!` の演出が終わってから、サンプルのブランチ・コミット件名・変更行数が表示されます。カットインだけを再生するには `npm run review:overlay -- --effect PushCutIn --fullscreen` を実行します。
+GUI の `push / 成功` を選ぶと、`PushLogo` と `EdgeGlow` が同時に始まり、両方の終了後に `PushCutIn` が表示されます。カットインにはサンプルのブランチ・コミット件名・変更行数が表示されます。単体で再生するには `npm run review:overlay -- --effect PushCutIn --fullscreen` を実行します。
 
 実際の push では、Electron が直前に受け取った成功 commit のブランチ名が一致すると、件名と変更統計をカットインに引き継ぎます。一致する commit がなければ、受信した push イベントで表示できる項目だけを出します。
 

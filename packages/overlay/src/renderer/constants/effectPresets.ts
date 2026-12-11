@@ -30,6 +30,7 @@ import { CRT_REPEAT_INTERVAL_MS } from '../effects/CrtOff/crtOffConfig';
 import { CRT_POP_REPEAT_INTERVAL_MS } from '../effects/CrtOffPop/crtOffPopConfig';
 import { LED_REPEAT_INTERVAL_MS } from '../effects/LedTicker/ledTickerConfig';
 import { PUSH_LOGO_REPEAT_INTERVAL_MS } from '../effects/PushLogo/pushLogoConfig';
+import { PUSH_CUT_IN_DURATION_MS } from '../effects/PushCutIn/pushCutInConfig';
 import { BRANCH_SWITCH_REPEAT_INTERVAL_MS } from '../effects/BranchSwitch/branchSwitchConfig';
 import { LIGHTNING_REPEAT_INTERVAL_MS } from '../effects/LightningStrike/lightningConfig';
 import { CLAW_SCRATCH_REPEAT_INTERVAL_MS } from '../effects/ClawScratch/clawScratchConfig';
@@ -131,6 +132,11 @@ export const EFFECT_PRESETS = {
     name: 'PushLogo',
     times: 1,
     intervalMs: PUSH_LOGO_REPEAT_INTERVAL_MS,
+  },
+  SINGLE_PUSH_CUT_IN: {
+    name: 'PushCutIn',
+    times: 1,
+    intervalMs: PUSH_CUT_IN_DURATION_MS,
   },
   // 雷を 1 回落とす
   SINGLE_LIGHTNING: {
