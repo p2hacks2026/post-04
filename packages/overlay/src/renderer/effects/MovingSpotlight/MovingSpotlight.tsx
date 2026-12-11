@@ -13,9 +13,9 @@ import {
   MOVING_SPOTLIGHT_BASE_WIDTH,
   MOVING_SPOTLIGHT_BASE_HEIGHT,
   MOVING_SPOTLIGHT_SOURCE_RADIUS,
-} from '../constants/movingSpotlightConfig';
+} from './movingSpotlightConfig';
 
-import type { EffectProps } from './effectTypes';
+import type { EffectProps } from '../effectTypes';
 
 import './MovingSpotlight.css';
 

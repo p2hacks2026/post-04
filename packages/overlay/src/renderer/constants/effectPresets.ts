@@ -39,8 +39,8 @@ import { METEORS_REPEAT_INTERVAL_MS } from '../effects/Meteors/meteorsConfig';
 import { GLITCH_NOISE_REPEAT_INTERVAL_MS } from '../effects/GlitchNoise/glitchNoiseConfig';
 import { EDGE_GLOW_REPEAT_INTERVAL_MS } from '../effects/EdgeGlow/edgeGlowConfig';
 import { EDGE_FLOW_REPEAT_INTERVAL_MS } from '../effects/EdgeFlow/edgeFlowConfig';
-import { MOVING_SPOTLIGHT_REPEAT_INTERVAL_MS } from './movingSpotlightConfig';
-import { FLOOR_LIGHTS_REPEAT_INTERVAL_MS } from './floorLightsConfig';
+import { MOVING_SPOTLIGHT_REPEAT_INTERVAL_MS } from '../effects/MovingSpotlight/movingSpotlightConfig';
+import { FLOOR_LIGHTS_REPEAT_INTERVAL_MS } from '../effects/FloorLights/floorLightsConfig';
 import { MAGIC_CIRCLE_REPEAT_INTERVAL_MS } from '../effects/MagicCircle/magicCircleConfig';
 
 // プリセット1つ分の形

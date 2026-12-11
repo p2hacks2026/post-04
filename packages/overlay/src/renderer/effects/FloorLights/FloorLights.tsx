@@ -14,9 +14,9 @@ import {
   FLOOR_LIGHTS_LIGHTNESS,
   FLOOR_LIGHTS_BASE_WIDTH,
   FLOOR_LIGHTS_BASE_HEIGHT,
-} from '../constants/floorLightsConfig';
+} from './floorLightsConfig';
 
-import type { EffectProps } from './effectTypes';
+import type { EffectProps } from '../effectTypes';
 
 import './FloorLights.css';
 
