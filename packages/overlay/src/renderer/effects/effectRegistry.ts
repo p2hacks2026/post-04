@@ -32,6 +32,7 @@ import FlameBurst from './FlameBurst/FlameBurst';
 import NeonRing from './NeonRing/NeonRing';
 import LightRays from './LightRays/LightRays';
 import Meteors from './Meteors/Meteors';
+import StarryMeteors from './StarryMeteors/StarryMeteors';
 import GlitchNoise from './GlitchNoise/GlitchNoise';
 import EdgeGlow from './EdgeGlow/EdgeGlow';
 import EdgeFlow from './EdgeFlow/EdgeFlow';
@@ -58,6 +59,7 @@ export const EFFECT_REGISTRY = {
   NeonRing,
   LightRays,
   Meteors,
+  StarryMeteors,
   GlitchNoise,
   EdgeGlow,
   EdgeFlow,

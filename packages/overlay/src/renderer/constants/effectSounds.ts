@@ -52,6 +52,7 @@ export const EFFECT_SOUNDS: Record<EffectName, EffectSound> = {
   NeonRing: { src: neonRing, volume: 1 },
   LightRays: { src: lightRays, volume: 1 },
   Meteors: { src: meteors, volume: 1 },
+  StarryMeteors: { src: meteors, volume: 1 }, // 流れ星の音は Meteors と同じものを使う
   GlitchNoise: { src: glitchNoise, volume: 1 },
   EdgeGlow: { src: edgeGlow, volume: 1 },
   EdgeFlow: { src: edgeFlow, volume: 1 },
