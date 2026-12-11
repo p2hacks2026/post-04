@@ -82,15 +82,22 @@ export const EFFECT_RULES: EffectRule[] = [
   },
 
   {
-    description: '試し用：switch の合図で光の筋を差し込ませる',
-    when: (event) => event.subcommand === 'switch',
-    effects: ['SINGLE_LIGHT_RAYS'],
+    // 前は SINGLE_LIGHT_RAYS（光の筋）を出していた
+    description: '試し用：switch が成功したら、切り替えたブランチ名をやかましく出す',
+    when: (event) => event.subcommand === 'switch' && event.success,
+    effects: ['SINGLE_BRANCH_SWITCH'],
   },
 
   {
     description: '試し用：init の合図で虹色の流れ星を流す',
     when: (event) => event.subcommand === 'init',
     effects: ['SINGLE_METEORS'],
+  },
+
+  {
+    description: '試し用：merge の合図で魔法陣に光を落とす',
+    when: (event) => event.subcommand === 'merge',
+    effects: ['SINGLE_MAGIC_CIRCLE'],
   },
 
   {

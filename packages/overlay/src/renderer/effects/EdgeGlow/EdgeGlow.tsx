@@ -8,9 +8,9 @@ import {
   EDGE_GLOW_HUE_OFFSETS,
   EDGE_GLOW_SATURATION,
   EDGE_GLOW_LIGHTNESS,
-} from '../constants/edgeGlowConfig';
+} from './edgeGlowConfig';
 
-import type { EffectProps } from './effectTypes';
+import type { EffectProps } from '../effectTypes';
 
 import './EdgeGlow.css';
 
