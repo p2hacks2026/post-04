@@ -16,6 +16,7 @@ import type { EffectProps } from './effectTypes';
 import Blackout from './Blackout/Blackout';
 import ClawScratch from './ClawScratch/ClawScratch';
 import CrtOff from './CrtOff/CrtOff';
+import CrtOffPop from './CrtOffPop/CrtOffPop';
 import FocusLines from './FocusLines/FocusLines';
 import GlassCrack from './GlassCrack/GlassCrack';
 import GlassShatter from './GlassShatter/GlassShatter';
@@ -47,6 +48,7 @@ export const EFFECT_REGISTRY = {
   ScreenShake,
   Blackout,
   CrtOff,
+  CrtOffPop,
   LedTicker,
   PushLogo,
   PushCutIn,

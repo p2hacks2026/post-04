@@ -41,6 +41,7 @@ export const EFFECT_SOUNDS: Record<EffectName, EffectSound> = {
   ScreenShake: { src: screenShake, volume: 1 },
   Blackout: { src: blackout, volume: 1 },
   CrtOff: { src: crtOff, volume: 1 },
+  CrtOffPop: { src: crtOff, volume: 1 }, // 今は CrtOff と同じ音（弾ける音はまだ無い）
   LedTicker: { src: ledTicker, volume: 1 },
   PushLogo: { src: pushLogo, volume: 1 },
   PushCutIn: { src: pushCutIn, volume: 1 },
