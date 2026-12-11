@@ -35,6 +35,8 @@ import Meteors from './Meteors/Meteors';
 import GlitchNoise from './GlitchNoise/GlitchNoise';
 import EdgeGlow from './EdgeGlow/EdgeGlow';
 import EdgeFlow from './EdgeFlow/EdgeFlow';
+import MovingSpotlight from './MovingSpotlight/MovingSpotlight';
+import FloorLights from './FloorLights/FloorLights';
 import MagicCircle from './MagicCircle/MagicCircle';
 
 export const EFFECT_REGISTRY = {
@@ -59,6 +61,8 @@ export const EFFECT_REGISTRY = {
   GlitchNoise,
   EdgeGlow,
   EdgeFlow,
+  MovingSpotlight,
+  FloorLights,
   BranchSwitch,
   MagicCircle,
 } satisfies Record<string, ComponentType<EffectProps>>;

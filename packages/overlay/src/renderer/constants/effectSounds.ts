@@ -53,6 +53,8 @@ export const EFFECT_SOUNDS: Record<EffectName, EffectSound> = {
   GlitchNoise: { src: glitchNoise, volume: 1 },
   EdgeGlow: { src: edgeGlow, volume: 1 },
   EdgeFlow: { src: edgeFlow, volume: 1 },
+  MovingSpotlight: { volume: 0, muted: true },
+  FloorLights: { volume: 0, muted: true },
   BranchSwitch: { src: branchSwitch, volume: 1 },
   MagicCircle: { src: magicCircle, volume: 1 },
 };
