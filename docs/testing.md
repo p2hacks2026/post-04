@@ -131,7 +131,7 @@ HEADが同じでもブランチが変わった場合は、push対象として拒
 
 DOM 環境で、push 成功時に `PushLogo` が1回追加されること、失敗時の演出なし、完了済みの演出の削除、アンマウント時の予約解除を確認します。手動レビューでは、再生を切り替えたり停止したりすると、表示中の演出と後から再生される予定の両方が消えることも確認します。
 
-`EffectLayer` のテストでは、重ねがけとアニメーションの終了通知に加え、効果音の音量、重複防止、消音、遅延、エラー時の動作を確認します。`ScreenFlash` のテストでは表示設定と終了通知、`GlassShatter` のテストでは最初の描画時刻が古い場合も完了することを確認します。 [発音テスト](../packages/overlay/tests/EffectLayer.test.tsx) · [GlassShatter の回帰テスト](../packages/overlay/tests/GlassShatter.test.tsx)
+`EffectLayer` のテストでは、重ねがけとアニメーションの終了通知に加え、効果音の音量、重複防止、消音、遅延、演出終了後のフェードアウト、エラー時の動作を確認します。`ScreenFlash` のテストでは表示設定と終了通知、`GlassShatter` のテストでは最初の描画時刻が古い場合も完了することを確認します。 [発音テスト](../packages/overlay/tests/EffectLayer.test.tsx) · [GlassShatter の回帰テスト](../packages/overlay/tests/GlassShatter.test.tsx)
 
 ### 目視レビューのシナリオ：2 件
 

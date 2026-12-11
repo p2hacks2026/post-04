@@ -3,7 +3,11 @@ import assert from 'node:assert/strict';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { EFFECT_SOUND_MASTER_VOLUME, EFFECT_SOUNDS } from '../src/renderer/constants/effectSounds';
+import {
+  EFFECT_SOUND_FADE_OUT_MS,
+  EFFECT_SOUND_MASTER_VOLUME,
+  EFFECT_SOUNDS,
+} from '../src/renderer/constants/effectSounds';
 import EffectLayer from '../src/renderer/effects/EffectLayer';
 
 const event = {
@@ -14,9 +18,11 @@ const event = {
 
 describe('EffectLayer', () => {
   const firstPlay = { id: 1, name: 'ScreenFlash', event } as const;
-  const screenFlashSound = EFFECT_SOUNDS.ScreenFlash;
+  const originalScreenFlashSound = EFFECT_SOUNDS.ScreenFlash;
+  const screenFlashSound = { src: EFFECT_SOUNDS.GlassShatter.src, volume: 1 };
 
   beforeEach(() => {
+    EFFECT_SOUNDS.ScreenFlash = screenFlashSound;
     vi.useFakeTimers();
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
     vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
@@ -25,7 +31,7 @@ describe('EffectLayer', () => {
 
   afterEach(() => {
     cleanup();
-    EFFECT_SOUNDS.ScreenFlash = screenFlashSound;
+    EFFECT_SOUNDS.ScreenFlash = originalScreenFlashSound;
     vi.useRealTimers();
     vi.restoreAllMocks();
   });
@@ -69,7 +75,7 @@ describe('EffectLayer', () => {
     expect(play).toHaveBeenCalledTimes(1);
     const firstAudio = play.mock.contexts[0];
     assert(firstAudio instanceof HTMLAudioElement);
-    expect(firstAudio.src).toMatch(/\/ScreenFlash\.wav(?:\?|$)/);
+    expect(firstAudio.src).toMatch(/\/GlassShatter\.wav(?:\?|$)/);
     expect(firstAudio.volume).toBeCloseTo(EFFECT_SOUND_MASTER_VOLUME * screenFlashSound.volume);
 
     rerender(
@@ -111,9 +117,83 @@ describe('EffectLayer', () => {
     act(() => vi.advanceTimersByTime(99));
     expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
 
+    fireEvent.animationEnd(document.querySelectorAll('.screen-flash')[1]);
     rerender(<EffectLayer activePlays={[firstPlay]} onFinish={vi.fn()} />);
     act(() => vi.advanceTimersByTime(1));
     expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(1);
+  });
+
+  it('映像の終了後、対応する音だけを1秒かけてフェードアウトする', async () => {
+    const secondPlay = { ...firstPlay, id: 2 };
+    const play = vi.mocked(HTMLMediaElement.prototype.play);
+    const pause = vi.mocked(HTMLMediaElement.prototype.pause);
+    const onFinish = vi.fn();
+    const { container, rerender } = render(
+      <EffectLayer activePlays={[firstPlay, secondPlay]} onFinish={onFinish} />,
+    );
+    await act(async () => vi.runOnlyPendingTimersAsync());
+    const [firstAudio, secondAudio] = play.mock.contexts;
+    assert(firstAudio instanceof HTMLAudioElement && secondAudio instanceof HTMLAudioElement);
+    Object.defineProperty(firstAudio, 'paused', { value: false });
+    Object.defineProperty(firstAudio, 'duration', { value: 5 });
+    const originalVolume = firstAudio.volume;
+
+    fireEvent.animationEnd(container.querySelectorAll('.screen-flash')[0]);
+    expect(onFinish).toHaveBeenCalledExactlyOnceWith(firstPlay.id);
+    rerender(<EffectLayer activePlays={[secondPlay]} onFinish={onFinish} />);
+    expect(container.querySelectorAll('.screen-flash')).toHaveLength(1);
+    expect(pause).not.toHaveBeenCalled();
+
+    act(() => vi.advanceTimersByTime(EFFECT_SOUND_FADE_OUT_MS / 2));
+    expect(firstAudio.volume).toBeCloseTo(originalVolume / 2);
+    expect(secondAudio.volume).toBe(originalVolume);
+
+    act(() => vi.advanceTimersByTime(EFFECT_SOUND_FADE_OUT_MS / 2));
+    expect(firstAudio.volume).toBe(0);
+    expect(firstAudio.hasAttribute('src')).toBe(false);
+    expect(pause.mock.contexts).toEqual([firstAudio]);
+  });
+
+  it.each([
+    { duration: 0.5, isInterrupted: false },
+    { duration: 5, isInterrupted: true },
+  ])('残り $duration 秒の音を終端またはレイヤーの破棄で停止する', async (settings) => {
+    const play = vi.mocked(HTMLMediaElement.prototype.play);
+    const pause = vi.mocked(HTMLMediaElement.prototype.pause);
+    const { container, rerender, unmount } = render(
+      <EffectLayer activePlays={[firstPlay]} onFinish={vi.fn()} />,
+    );
+    await act(async () => vi.runOnlyPendingTimersAsync());
+    const audio = play.mock.contexts[0];
+    assert(audio instanceof HTMLAudioElement);
+    Object.defineProperty(audio, 'paused', { value: false });
+    Object.defineProperty(audio, 'duration', { value: settings.duration });
+
+    fireEvent.animationEnd(container.querySelector('.screen-flash')!);
+    rerender(<EffectLayer activePlays={[]} onFinish={vi.fn()} />);
+    act(() => vi.advanceTimersByTime(250));
+    expect(pause).not.toHaveBeenCalled();
+
+    if (settings.isInterrupted) unmount();
+    else act(() => vi.advanceTimersByTime(250));
+
+    expect(pause.mock.contexts).toEqual([audio]);
+    expect(audio.hasAttribute('src')).toBe(false);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('効果音が先に終了した場合は、映像の終了後にフェードを予約しない', async () => {
+    const play = vi.mocked(HTMLMediaElement.prototype.play);
+    const { container } = render(<EffectLayer activePlays={[firstPlay]} onFinish={vi.fn()} />);
+    await act(async () => vi.runOnlyPendingTimersAsync());
+    const audio = play.mock.contexts[0];
+    assert(audio instanceof HTMLAudioElement);
+
+    fireEvent(audio, new Event('ended'));
+    fireEvent.animationEnd(container.querySelector('.screen-flash')!);
+
+    expect(audio.hasAttribute('src')).toBe(false);
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it('音の再生に失敗しても演出を終了できる', async () => {

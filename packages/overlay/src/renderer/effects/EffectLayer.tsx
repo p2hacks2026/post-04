@@ -9,8 +9,9 @@
  * 名前から部品と効果音を探し、再生IDごとに組み合わせます。
  * 新しい演出を足しても、このファイルを変える必要はありません。
  */
+import { useEffect, useState } from 'react';
 import type { ActivePlay } from '../hooks/useEffectPlays';
-import { useEffectSound } from '../hooks/useEffectSound';
+import { FadingSoundsContext, useEffectSound } from '../hooks/useEffectSound';
 import { EFFECT_REGISTRY } from './effectRegistry';
 
 interface EffectLayerProps {
@@ -26,18 +27,29 @@ function EffectPlayback({
   onFinish: EffectLayerProps['onFinish'];
 }) {
   const Effect = EFFECT_REGISTRY[play.name];
-  useEffectSound(play.name);
+  const finishSound = useEffectSound(play.name);
 
-  return <Effect event={play.event} onFinish={() => onFinish(play.id)} />;
+  return (
+    <Effect
+      event={play.event}
+      onFinish={() => {
+        finishSound();
+        onFinish(play.id);
+      }}
+    />
+  );
 }
 
 function EffectLayer({ activePlays, onFinish }: EffectLayerProps) {
+  const [fadingSounds] = useState(() => new Set<() => void>());
+  useEffect(() => () => fadingSounds.forEach((stopSound) => stopSound()), [fadingSounds]);
+
   return (
-    <>
+    <FadingSoundsContext value={fadingSounds}>
       {activePlays.map((play) => (
         <EffectPlayback key={play.id} play={play} onFinish={onFinish} />
       ))}
-    </>
+    </FadingSoundsContext>
   );
 }
 
