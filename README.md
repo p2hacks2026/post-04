@@ -66,6 +66,34 @@ npm run review:overlay -- --gui
 
 GUI で `push / 成功` を選ぶと、落下するロゴからコミット情報のカットインまでを続けて再生します。
 
+## 演出の動画
+
+<video controls width="200" src="effect-videos/PushLogo.mp4"></video>
+<video controls width="200" src="effect-videos/PushCutIn.mp4"></video>
+<video controls width="200" src="effect-videos/BranchSwitch.mp4"></video>
+<video controls width="200" src="effect-videos/LedTicker.mp4"></video>
+<video controls width="200" src="effect-videos/LightningStrike.mp4"></video>
+<video controls width="200" src="effect-videos/GlassCrack.mp4"></video>
+<video controls width="200" src="effect-videos/GlassShatter.mp4"></video>
+<video controls width="200" src="effect-videos/FocusLines.mp4"></video>
+<video controls width="200" src="effect-videos/CrtOff.mp4"></video>
+<video controls width="200" src="effect-videos/Blackout.mp4"></video>
+<video controls width="200" src="effect-videos/ScreenShake.mp4"></video>
+<video controls width="200" src="effect-videos/ScreenFlash.mp4"></video>
+<video controls width="200" src="effect-videos/ClawScratch.mp4"></video>
+<video controls width="200" src="effect-videos/WaterRipple.mp4"></video>
+<video controls width="200" src="effect-videos/SideCannon.mp4"></video>
+<video controls width="200" src="effect-videos/FlameBurst.mp4"></video>
+<video controls width="200" src="effect-videos/NeonRing.mp4"></video>
+<video controls width="200" src="effect-videos/LightRays.mp4"></video>
+<video controls width="200" src="effect-videos/Meteors.mp4"></video>
+<video controls width="200" src="effect-videos/GlitchNoise.mp4"></video>
+<video controls width="200" src="effect-videos/EdgeGlow.mp4"></video>
+<video controls width="200" src="effect-videos/EdgeFlow.mp4"></video>
+<video controls width="200" src="effect-videos/MovingSpotlight.mp4"></video>
+<video controls width="200" src="effect-videos/FloorLights.mp4"></video>
+<video controls width="200" src="effect-videos/MagicCircle.mp4"></video>
+
 ## 開発体制
 
 開発環境の設定、命名規則、Git 運用、Codex・Claude Code の使い方は [開発ガイド](CONTRIBUTING.md) を参照してください。
