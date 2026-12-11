@@ -31,7 +31,7 @@ import NeonRing from './NeonRing/NeonRing';
 import LightRays from './LightRays/LightRays';
 import Meteors from './Meteors/Meteors';
 import GlitchNoise from './GlitchNoise/GlitchNoise';
-import EdgeGlow from './EdgeGlow';
+import EdgeGlow from './EdgeGlow/EdgeGlow';
 import EdgeFlow from './EdgeFlow/EdgeFlow';
 import MagicCircle from './MagicCircle/MagicCircle';
 

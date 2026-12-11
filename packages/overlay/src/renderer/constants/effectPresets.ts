@@ -36,7 +36,7 @@ import { WATER_RIPPLE_REPEAT_INTERVAL_MS } from '../effects/WaterRipple/waterRip
 import { LIGHT_RAYS_REPEAT_INTERVAL_MS } from '../effects/LightRays/lightRaysConfig';
 import { METEORS_REPEAT_INTERVAL_MS } from '../effects/Meteors/meteorsConfig';
 import { GLITCH_NOISE_REPEAT_INTERVAL_MS } from '../effects/GlitchNoise/glitchNoiseConfig';
-import { EDGE_GLOW_REPEAT_INTERVAL_MS } from './edgeGlowConfig';
+import { EDGE_GLOW_REPEAT_INTERVAL_MS } from '../effects/EdgeGlow/edgeGlowConfig';
 import { EDGE_FLOW_REPEAT_INTERVAL_MS } from '../effects/EdgeFlow/edgeFlowConfig';
 import { MAGIC_CIRCLE_REPEAT_INTERVAL_MS } from '../effects/MagicCircle/magicCircleConfig';
 
