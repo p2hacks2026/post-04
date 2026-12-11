@@ -1,6 +1,6 @@
 {
   "name": "@post-04/overlay",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "常駐透過オーバーレイ（Electron + React）",
   "main": "out/main/index.js",
@@ -14,8 +14,6 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@dgit/cli": "0.1.0",
-    "@dgit/shared": "0.1.0",
     "canvas-confetti": "^1.9.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -23,6 +21,8 @@
     "ws": "^8.23.1"
   },
   "devDependencies": {
+    "@dgit/cli": "0.1.0",
+    "@dgit/shared": "0.1.0",
     "@types/canvas-confetti": "^1.9.0",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",

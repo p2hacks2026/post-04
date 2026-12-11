@@ -11,13 +11,25 @@
  *   3. dgit からの結果を受け取るサーバーを起動 → services/effectServer.ts
  *   4. Arduino のシリアルポートを開く      → services/serialBridge.ts
  */
-import { app, BrowserWindow } from 'electron';
+import { app, BrowserWindow, Menu, Tray } from 'electron';
+import { delimiter } from 'node:path';
 import { createOverlayWindow } from './window';
 import { registerIpcHandlers } from './ipc';
 import { startEffectServer, stopEffectServer } from './services/effectServer';
 import { startSerialBridge, stopSerialBridge } from './services/serialBridge';
 import { startVisualReview, stopVisualReview } from './services/visualReview';
 import { isVisualReview } from './constants/visualReviewConfig';
+
+let tray: Tray | undefined;
+
+if (app.isPackaged && process.platform === 'darwin') {
+  // Finder から起動したときも、物理ボタンから Homebrew の Git を呼び出せるようにする。
+  process.env.PATH = [
+    '/opt/homebrew/bin',
+    '/usr/local/bin',
+    process.env.PATH ?? '/usr/bin:/bin',
+  ].join(delimiter);
+}
 
 // app.whenReady() は「Electron の準備ができたら」という意味。
 // 準備ができる前にウィンドウを作るとエラーになるので、必ずこの中で作る
@@ -33,6 +45,18 @@ app.whenReady().then(() => {
   if (!isVisualReview) {
     startEffectServer();
     startSerialBridge();
+    if (app.isPackaged && process.platform === 'win32') {
+      void app
+        .getFileIcon(process.execPath, { size: 'small' })
+        .then((icon) => {
+          tray = new Tray(icon);
+          tray.setToolTip('dgit Overlay');
+          tray.setContextMenu(Menu.buildFromTemplate([{ label: '終了', role: 'quit' }]));
+        })
+        .catch((error: unknown) =>
+          console.error('[overlay] 通知領域にアイコンを表示できません', error),
+        );
+    }
   }
 
   // Mac で Dock のアイコンを押したとき、ウィンドウが無ければ作り直す
@@ -45,6 +69,7 @@ app.whenReady().then(() => {
 
 // アプリ終了時は WebSocket とシリアルポートを閉じる。
 app.on('will-quit', () => {
+  tray?.destroy();
   stopVisualReview();
   stopEffectServer();
   stopSerialBridge();

@@ -564,6 +564,23 @@ export const EFFECT_PRESETS = {
 
 ---
 
+## 配布用インストーラー
+
+リポジトリのルートで `npm ci` を実行してから、対象 OS のコマンドを実行します。ビルドに使う Node.js は、対象 CPU 向けの公式配布版を使用してください。GitHub Actions では Node.js 26 を使用します。
+
+| 対象                        | ビルドコマンド     | 成果物                     |
+| --------------------------- | ------------------ | -------------------------- |
+| Windows x64                 | `npm run dist:win` | NSIS の `.exe`             |
+| macOS Apple Silicon / Intel | `npm run dist:mac` | 実行した CPU 向けの `.pkg` |
+
+成果物は `packages/overlay/dist/release/` に生成されます。GitHub Actions の **Distribution** を手動起動すると、3環境の成果物をそれぞれダウンロードできます。 [配布ワークフロー](../../.github/workflows/distribution.yml)
+
+インストーラーにはオーバーレイ、`dgit` CLI、Node.js を同梱します。利用者は Git を用意してインストーラーを実行し、Windows のスタートメニューまたは macOS のアプリケーションから **dgit Overlay** を開きます。新しく開いたターミナルで `dgit status` を実行すると動作を確認できます。待機中の画面は透明です。Windows では通知領域のアイコンから、macOS ではアプリケーションメニューから終了できます。
+
+Windows ではインストーラーがユーザーの `PATH` を設定します。macOS では `/usr/local/bin/dgit` にリンクを作成します。独自の `PATH` を使っている場合は `/usr/local/bin` を含めてください。PR 作成には GitHub CLI が必要です。物理ボタンを使うときは、`DGIT_SERIAL_PORT` を設定したターミナルからインストール済みの実行ファイルを起動します。 [シリアルポートの設定](#2-2-overlay-を起動する)
+
+署名用の資格情報がないビルドは試験配布用です。配布前に、Git を用意したクリーンな環境で、CLI の起動、演出、Arduino を使った push、アンインストールまたは再インストールを確認してください。
+
 ## 9. 困ったとき
 
 **`Error: Electron uninstall` と出て起動しない**
