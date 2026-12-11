@@ -27,6 +27,7 @@ import { FOCUS_LINES_REPEAT_INTERVAL_MS } from '../effects/FocusLines/focusLines
 import { SHAKE_REPEAT_INTERVAL_MS } from '../effects/ScreenShake/shakeConfig';
 import { BLACKOUT_REPEAT_INTERVAL_MS } from '../effects/Blackout/blackoutConfig';
 import { CRT_REPEAT_INTERVAL_MS } from '../effects/CrtOff/crtOffConfig';
+import { CRT_POP_REPEAT_INTERVAL_MS } from '../effects/CrtOffPop/crtOffPopConfig';
 import { LED_REPEAT_INTERVAL_MS } from '../effects/LedTicker/ledTickerConfig';
 import { PUSH_LOGO_REPEAT_INTERVAL_MS } from '../effects/PushLogo/pushLogoConfig';
 import { BRANCH_SWITCH_REPEAT_INTERVAL_MS } from '../effects/BranchSwitch/branchSwitchConfig';
@@ -110,6 +111,12 @@ export const EFFECT_PRESETS = {
     name: 'CrtOff',
     times: 1,
     intervalMs: CRT_REPEAT_INTERVAL_MS,
+  },
+  // ブラウン管テレビが一瞬で消えて、最後に光が「ぷっちゅん」と弾ける暗転を 1 回出す
+  SINGLE_CRT_OFF_POP: {
+    name: 'CrtOffPop',
+    times: 1,
+    intervalMs: CRT_POP_REPEAT_INTERVAL_MS,
   },
   // 電光掲示板にコミットメッセージを 1 回流す
   SINGLE_LED_TICKER: {
