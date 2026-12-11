@@ -4,7 +4,7 @@ import clawScratch from '../assets/sounds/ClawScratch.wav?no-inline';
 import crtOff from '../assets/sounds/CrtOff.wav?no-inline';
 import edgeFlow from '../assets/sounds/EdgeFlow.wav?no-inline';
 import edgeGlow from '../assets/sounds/EdgeGlow.wav?no-inline';
-import flameBurst from '../assets/sounds/FlameBurst.mp3?no-inline';
+import flameBurst from '../assets/sounds/FlameBurst.wav?no-inline';
 import floorLights from '../assets/sounds/FloorLights.wav?no-inline';
 import focusLines from '../assets/sounds/FocusLines.wav?no-inline';
 import glassCrack from '../assets/sounds/GlassCrack.wav?no-inline';
@@ -18,6 +18,7 @@ import meteors from '../assets/sounds/Meteors.wav?no-inline';
 import movingSpotlight from '../assets/sounds/MovingSpotlight.wav?no-inline';
 import neonRing from '../assets/sounds/NeonRing.wav?no-inline';
 import pushCutIn from '../assets/sounds/PushCutIn.wav?no-inline';
+import pushLogo from '../assets/sounds/PushLogo.wav?no-inline';
 import screenShake from '../assets/sounds/ScreenShake.wav?no-inline';
 import sideCannon from '../assets/sounds/SideCannon.wav?no-inline';
 import waterRipple from '../assets/sounds/WaterRipple.wav?no-inline';
@@ -41,7 +42,7 @@ export const EFFECT_SOUNDS: Record<EffectName, EffectSound> = {
   Blackout: { src: blackout, volume: 1 },
   CrtOff: { src: crtOff, volume: 1 },
   LedTicker: { src: ledTicker, volume: 1 },
-  PushLogo: { volume: 1, muted: true },
+  PushLogo: { src: pushLogo, volume: 1 },
   PushCutIn: { src: pushCutIn, volume: 1 },
   LightningStrike: { src: lightningStrike, volume: 1 },
   ClawScratch: { src: clawScratch, volume: 1 },
