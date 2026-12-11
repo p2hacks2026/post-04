@@ -29,6 +29,7 @@ import { BLACKOUT_REPEAT_INTERVAL_MS } from '../effects/Blackout/blackoutConfig'
 import { CRT_REPEAT_INTERVAL_MS } from '../effects/CrtOff/crtOffConfig';
 import { LED_REPEAT_INTERVAL_MS } from '../effects/LedTicker/ledTickerConfig';
 import { PUSH_LOGO_REPEAT_INTERVAL_MS } from '../effects/PushLogo/pushLogoConfig';
+import { BRANCH_SWITCH_REPEAT_INTERVAL_MS } from '../effects/BranchSwitch/branchSwitchConfig';
 import { LIGHTNING_REPEAT_INTERVAL_MS } from '../effects/LightningStrike/lightningConfig';
 import { CLAW_SCRATCH_REPEAT_INTERVAL_MS } from '../effects/ClawScratch/clawScratchConfig';
 import { GLASS_CRACK_REPEAT_INTERVAL_MS } from '../effects/GlassCrack/glassCrackConfig';
@@ -172,6 +173,12 @@ export const EFFECT_PRESETS = {
     name: 'EdgeFlow',
     times: 1,
     intervalMs: EDGE_FLOW_REPEAT_INTERVAL_MS,
+  },
+  // 切り替えたブランチ名を、格闘ゲームの試合開始のように 1 回出す
+  SINGLE_BRANCH_SWITCH: {
+    name: 'BranchSwitch',
+    times: 1,
+    intervalMs: BRANCH_SWITCH_REPEAT_INTERVAL_MS,
   },
 } satisfies Record<string, EffectPreset>;
 // ↑ satisfies … 「どのプリセットも EffectPreset の形になっているか」を TypeScript に確かめさせる

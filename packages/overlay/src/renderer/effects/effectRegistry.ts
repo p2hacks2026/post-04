@@ -22,6 +22,7 @@ import GlassShatter from './GlassShatter/GlassShatter';
 import LedTicker from './LedTicker/LedTicker';
 import LightningStrike from './LightningStrike/LightningStrike';
 import PushLogo from './PushLogo/PushLogo';
+import BranchSwitch from './BranchSwitch/BranchSwitch';
 import ScreenShake from './ScreenShake/ScreenShake';
 import ScreenFlash from './ScreenFlash/ScreenFlash';
 import WaterRipple from './WaterRipple/WaterRipple';
@@ -55,6 +56,7 @@ export const EFFECT_REGISTRY = {
   GlitchNoise,
   EdgeGlow,
   EdgeFlow,
+  BranchSwitch,
 } satisfies Record<string, ComponentType<EffectProps>>;
 // ↑ satisfies … 「どれも EffectProps を受け取る部品になっているか」を TypeScript に確かめさせる
 
