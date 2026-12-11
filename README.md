@@ -68,31 +68,17 @@ GUI で `push / 成功` を選ぶと、落下するロゴからコミット情�
 
 ## 演出の動画
 
-<video controls width="200" src="effect-videos/PushLogo.mp4"></video>
-<video controls width="200" src="effect-videos/PushCutIn.mp4"></video>
-<video controls width="200" src="effect-videos/BranchSwitch.mp4"></video>
-<video controls width="200" src="effect-videos/LedTicker.mp4"></video>
-<video controls width="200" src="effect-videos/LightningStrike.mp4"></video>
-<video controls width="200" src="effect-videos/GlassCrack.mp4"></video>
-<video controls width="200" src="effect-videos/GlassShatter.mp4"></video>
-<video controls width="200" src="effect-videos/FocusLines.mp4"></video>
-<video controls width="200" src="effect-videos/CrtOff.mp4"></video>
-<video controls width="200" src="effect-videos/Blackout.mp4"></video>
-<video controls width="200" src="effect-videos/ScreenShake.mp4"></video>
-<video controls width="200" src="effect-videos/ScreenFlash.mp4"></video>
-<video controls width="200" src="effect-videos/ClawScratch.mp4"></video>
-<video controls width="200" src="effect-videos/WaterRipple.mp4"></video>
-<video controls width="200" src="effect-videos/SideCannon.mp4"></video>
-<video controls width="200" src="effect-videos/FlameBurst.mp4"></video>
-<video controls width="200" src="effect-videos/NeonRing.mp4"></video>
-<video controls width="200" src="effect-videos/LightRays.mp4"></video>
-<video controls width="200" src="effect-videos/Meteors.mp4"></video>
-<video controls width="200" src="effect-videos/GlitchNoise.mp4"></video>
-<video controls width="200" src="effect-videos/EdgeGlow.mp4"></video>
-<video controls width="200" src="effect-videos/EdgeFlow.mp4"></video>
-<video controls width="200" src="effect-videos/MovingSpotlight.mp4"></video>
-<video controls width="200" src="effect-videos/FloorLights.mp4"></video>
-<video controls width="200" src="effect-videos/MagicCircle.mp4"></video>
+画像をクリックすると、効果音つきの mp4 を開けます。
+
+<table>
+  <tr><td align="center"><a href="effect-videos/PushLogo.mp4"><img width="200" alt="PushLogo" src="effect-videos/gif/PushLogo.gif" /></a><br />PushLogo</td><td align="center"><a href="effect-videos/PushCutIn.mp4"><img width="200" alt="PushCutIn" src="effect-videos/gif/PushCutIn.gif" /></a><br />PushCutIn</td><td align="center"><a href="effect-videos/BranchSwitch.mp4"><img width="200" alt="BranchSwitch" src="effect-videos/gif/BranchSwitch.gif" /></a><br />BranchSwitch</td><td align="center"><a href="effect-videos/LedTicker.mp4"><img width="200" alt="LedTicker" src="effect-videos/gif/LedTicker.gif" /></a><br />LedTicker</td><td align="center"><a href="effect-videos/LightningStrike.mp4"><img width="200" alt="LightningStrike" src="effect-videos/gif/LightningStrike.gif" /></a><br />LightningStrike</td></tr>
+  <tr><td align="center"><a href="effect-videos/GlassCrack.mp4"><img width="200" alt="GlassCrack" src="effect-videos/gif/GlassCrack.gif" /></a><br />GlassCrack</td><td align="center"><a href="effect-videos/GlassShatter.mp4"><img width="200" alt="GlassShatter" src="effect-videos/gif/GlassShatter.gif" /></a><br />GlassShatter</td><td align="center"><a href="effect-videos/FocusLines.mp4"><img width="200" alt="FocusLines" src="effect-videos/gif/FocusLines.gif" /></a><br />FocusLines</td><td align="center"><a href="effect-videos/CrtOff.mp4"><img width="200" alt="CrtOff" src="effect-videos/gif/CrtOff.gif" /></a><br />CrtOff</td><td align="center"><a href="effect-videos/Blackout.mp4"><img width="200" alt="Blackout" src="effect-videos/gif/Blackout.gif" /></a><br />Blackout</td></tr>
+  <tr><td align="center"><a href="effect-videos/ScreenShake.mp4"><img width="200" alt="ScreenShake" src="effect-videos/gif/ScreenShake.gif" /></a><br />ScreenShake</td><td align="center"><a href="effect-videos/ScreenFlash.mp4"><img width="200" alt="ScreenFlash" src="effect-videos/gif/ScreenFlash.gif" /></a><br />ScreenFlash</td><td align="center"><a href="effect-videos/ClawScratch.mp4"><img width="200" alt="ClawScratch" src="effect-videos/gif/ClawScratch.gif" /></a><br />ClawScratch</td><td align="center"><a href="effect-videos/WaterRipple.mp4"><img width="200" alt="WaterRipple" src="effect-videos/gif/WaterRipple.gif" /></a><br />WaterRipple</td><td align="center"><a href="effect-videos/SideCannon.mp4"><img width="200" alt="SideCannon" src="effect-videos/gif/SideCannon.gif" /></a><br />SideCannon</td></tr>
+  <tr><td align="center"><a href="effect-videos/FlameBurst.mp4"><img width="200" alt="FlameBurst" src="effect-videos/gif/FlameBurst.gif" /></a><br />FlameBurst</td><td align="center"><a href="effect-videos/NeonRing.mp4"><img width="200" alt="NeonRing" src="effect-videos/gif/NeonRing.gif" /></a><br />NeonRing</td><td align="center"><a href="effect-videos/LightRays.mp4"><img width="200" alt="LightRays" src="effect-videos/gif/LightRays.gif" /></a><br />LightRays</td><td align="center"><a href="effect-videos/Meteors.mp4"><img width="200" alt="Meteors" src="effect-videos/gif/Meteors.gif" /></a><br />Meteors</td><td align="center"><a href="effect-videos/GlitchNoise.mp4"><img width="200" alt="GlitchNoise" src="effect-videos/gif/GlitchNoise.gif" /></a><br />GlitchNoise</td></tr>
+  <tr><td align="center"><a href="effect-videos/EdgeGlow.mp4"><img width="200" alt="EdgeGlow" src="effect-videos/gif/EdgeGlow.gif" /></a><br />EdgeGlow</td><td align="center"><a href="effect-videos/EdgeFlow.mp4"><img width="200" alt="EdgeFlow" src="effect-videos/gif/EdgeFlow.gif" /></a><br />EdgeFlow</td><td align="center"><a href="effect-videos/MovingSpotlight.mp4"><img width="200" alt="MovingSpotlight" src="effect-videos/gif/MovingSpotlight.gif" /></a><br />MovingSpotlight</td><td align="center"><a href="effect-videos/FloorLights.mp4"><img width="200" alt="FloorLights" src="effect-videos/gif/FloorLights.gif" /></a><br />FloorLights</td><td align="center"><a href="effect-videos/MagicCircle.mp4"><img width="200" alt="MagicCircle" src="effect-videos/gif/MagicCircle.gif" /></a><br />MagicCircle</td></tr>
+</table>
+
+この下に各commandごとの演出を入れる感じかな
 
 ## 開発体制
 
