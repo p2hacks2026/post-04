@@ -34,6 +34,7 @@ import GlitchNoise from './GlitchNoise';
 import EdgeGlow from './EdgeGlow';
 import EdgeFlow from './EdgeFlow';
 import MovingSpotlight from './MovingSpotlight';
+import FloorLights from './FloorLights';
 
 export const EFFECT_REGISTRY = {
   ScreenFlash,
@@ -57,6 +58,7 @@ export const EFFECT_REGISTRY = {
   EdgeGlow,
   EdgeFlow,
   MovingSpotlight,
+  FloorLights,
 } satisfies Record<string, ComponentType<EffectProps>>;
 // ↑ satisfies … 「どれも EffectProps を受け取る部品になっているか」を TypeScript に確かめさせる
 

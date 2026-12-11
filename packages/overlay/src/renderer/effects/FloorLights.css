@@ -1,0 +1,13 @@
+/* 円形スポットライトの描画領域 */
+.floor-lights-canvas {
+  /* ウィンドウ全体に固定する */
+  position: fixed;
+  inset: 0;
+
+  /* 画面全体を描画範囲にする */
+  width: 100%;
+  height: 100%;
+
+  /* 作業中のマウス操作を妨げない */
+  pointer-events: none;
+}

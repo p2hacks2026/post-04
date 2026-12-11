@@ -39,6 +39,7 @@ import { GLITCH_NOISE_REPEAT_INTERVAL_MS } from './glitchNoiseConfig';
 import { EDGE_GLOW_REPEAT_INTERVAL_MS } from './edgeGlowConfig';
 import { EDGE_FLOW_REPEAT_INTERVAL_MS } from './edgeFlowConfig';
 import { MOVING_SPOTLIGHT_REPEAT_INTERVAL_MS } from './movingSpotlightConfig';
+import { FLOOR_LIGHTS_REPEAT_INTERVAL_MS } from './floorLightsConfig';
 
 // プリセット1つ分の形
 export interface EffectPreset {
@@ -179,6 +180,11 @@ export const EFFECT_PRESETS = {
     name: 'MovingSpotlight',
     times: 1,
     intervalMs: MOVING_SPOTLIGHT_REPEAT_INTERVAL_MS,
+  },
+  SINGLE_FLOOR_LIGHTS: {
+    name: 'FloorLights',
+    times: 1,
+    intervalMs: FLOOR_LIGHTS_REPEAT_INTERVAL_MS,
   },
 } satisfies Record<string, EffectPreset>;
 // ↑ satisfies … 「どのプリセットも EffectPreset の形になっているか」を TypeScript に確かめさせる
