@@ -1,0 +1,166 @@
+/*
+  【このファイルの役割】PushLogo の見た目（金属っぽい文字の立体感・ふち・つや）
+
+  動き（回る・着地する・脈打つ・吹き飛ぶ）は PushLogo.tsx が付けるので、ここにアニメーションは書きません。
+  色や太さは pushLogoConfig.ts の値を、PushLogo.tsx が CSS の変数（--push-〜）として渡しています。
+
+  同じ文字を7枚ぴったり重ねて作ります（下から順に。あとに書いたものほど手前）：
+    .push-logo__layer--base    … 黒い土台（いちばん下にずらす）
+    .push-logo__layer--silver  … 銀の厚み（少し下にずらす）
+    .push-logo__layer--outline … 外側の黒いふち
+    .push-logo__layer--gold    … 金のふち
+    .push-logo__layer--line    … 赤い文字のまわりの細い線
+    .push-logo__layer--fill    … 赤い文字
+    .push-logo__layer--gloss   … つや（斜めの光の筋）
+    .push-logo__layer--shine   … 文字の上を走る光（PushLogo.tsx が動かす）
+    .push-logo__sparkles       … キラッと光る星
+  いちばん後ろに、着地したときの土ぼこり（.push-logo__dust、canvas）を描きます。
+*/
+
+.push-logo {
+  position: fixed; /* 画面に固定する */
+  inset: 0; /* 上下左右ぴったり、画面全体を覆う */
+  display: grid;
+  place-items: center; /* 文字を画面のまん中に置く */
+  overflow: hidden;
+  pointer-events: none; /* クリックを下に通す */
+}
+
+/* 中身をまとめて揺らすための箱（着地したときのガタガタ） */
+.push-logo__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+/* 文字を入れる箱（ここを回したり大きくしたりする） */
+.push-logo__text {
+  position: relative;
+  font-family: 'Kanit Black Italic', sans-serif;
+  font-size: var(--push-font-size);
+  line-height: 1.2;
+  white-space: nowrap;
+  opacity: 0; /* 飛んでくるまでは見せない */
+}
+
+/* 文字を右に傾ける */
+.push-logo__skew {
+  position: relative;
+  transform: skewX(var(--push-skew));
+}
+
+/* 同じ文字をぴったり重ねる */
+.push-logo__layer {
+  display: block;
+  /* 斜めの文字は箱の外にはみ出すので、左右にすき間を作る（はみ出した所の色が欠けないように） */
+  padding: 0 var(--push-side-padding);
+}
+.push-logo__layer + .push-logo__layer {
+  position: absolute; /* 2枚目からは、1枚目にぴったり重ねる */
+  inset: 0;
+}
+
+/* グラデーションを、文字の形（ふちも含む）で切り抜くときの共通の書き方 */
+.push-logo__layer--silver,
+.push-logo__layer--gold,
+.push-logo__layer--fill,
+.push-logo__layer--gloss {
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.push-logo__layer--base {
+  color: var(--push-outline);
+  -webkit-text-stroke: var(--push-base-width) var(--push-outline);
+  transform: translateY(var(--push-base-offset));
+}
+
+.push-logo__layer--silver {
+  background-image: var(--push-silver);
+  -webkit-text-stroke: var(--push-silver-width) transparent;
+  transform: translateY(var(--push-silver-offset));
+}
+
+.push-logo__layer--outline {
+  color: var(--push-outline);
+  -webkit-text-stroke: var(--push-outline-width) var(--push-outline);
+}
+
+.push-logo__layer--gold {
+  background-image: var(--push-gold);
+  -webkit-text-stroke: var(--push-gold-width) transparent;
+}
+
+.push-logo__layer--line {
+  color: var(--push-inner-line);
+  -webkit-text-stroke: var(--push-inner-line-width) var(--push-inner-line);
+}
+
+/* 赤い文字。まん中（47%）で色がパキッと切り替わる */
+.push-logo__layer--fill {
+  background-image: linear-gradient(
+    to bottom,
+    var(--push-fill-top) 0%,
+    var(--push-fill-upper) 47%,
+    var(--push-fill-lower) 47.5%,
+    var(--push-fill-deep) 65%,
+    var(--push-fill-bottom) 100%
+  );
+}
+
+/* つや：斜めの光の筋2本 ＋ 上半分のてかり */
+.push-logo__layer--gloss {
+  background-image:
+    linear-gradient(
+      115deg,
+      transparent 0 30%,
+      var(--push-gloss-stripe) 30% 33%,
+      transparent 33% 62%,
+      var(--push-gloss-stripe) 62% 64%,
+      transparent 64%
+    ),
+    linear-gradient(to bottom, var(--push-gloss-top) 0%, transparent 40%);
+}
+
+/* 文字の上を走る光。横に3倍の長さの帯を作り、その位置を PushLogo.tsx が動かす */
+.push-logo__layer--shine {
+  -webkit-text-stroke: var(--push-gold-width) transparent; /* 金のふちの上も光らせる */
+  background-image: linear-gradient(
+    105deg,
+    transparent 42%,
+    var(--push-shine-color) 50%,
+    transparent 58%
+  );
+  background-size: 300% 100%;
+  background-repeat: no-repeat;
+  background-position: 100% 0; /* 最初は、光が文字の右の外にある（見えない） */
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* キラッと光る星を置く箱（文字にぴったり重ねる） */
+.push-logo__sparkles {
+  position: absolute;
+  inset: 0;
+}
+
+/* 星1つ。4つのとがりがある形に切り抜く */
+.push-logo__sparkle {
+  position: absolute;
+  width: var(--push-sparkle-size);
+  height: var(--push-sparkle-size);
+  background: var(--push-sparkle-color);
+  clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+  opacity: 0; /* 光るまでは見せない */
+}
+
+/* 着地したときの土ぼこりを描く canvas（画面全体） */
+.push-logo__dust {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}

@@ -1,0 +1,38 @@
+{
+  "name": "post-04",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:overlay": "npm run dev -w @post-04/overlay",
+    "build:overlay": "npm run build -w @post-04/overlay",
+    "review:overlay": "npm run build:overlay && install-electron --no && node scripts/reviewOverlay.mjs",
+    "pretest": "npm run build -w @dgit/shared && npm run build -w @dgit/cli",
+    "test": "vitest run",
+    "test:coverage": "npm run pretest && vitest run --coverage",
+    "test:typecheck": "tsc -p tsconfig.tests.json",
+    "test:all:auto": "npm run test:coverage && npm run test:typecheck && npm run typecheck && npm run lint && npm run build:overlay",
+    "test:all": "npm run test:all:auto && install-electron --no && node scripts/reviewOverlay.mjs --all",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@testing-library/react": "^16.3.3",
+    "@types/canvas-confetti": "^1.9.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "jsdom": "^26.1.0",
+    "prettier": "^3.10.2",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}
