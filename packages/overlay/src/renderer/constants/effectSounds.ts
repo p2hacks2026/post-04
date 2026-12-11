@@ -45,4 +45,5 @@ export const EFFECT_SOUNDS: Record<EffectName, EffectSound> = {
   GlitchNoise: { volume: 0, muted: true },
   EdgeGlow: { volume: 0, muted: true },
   EdgeFlow: { volume: 0, muted: true },
+  MagicCircle: { volume: 0, muted: true }, // 音はまだない
 };
