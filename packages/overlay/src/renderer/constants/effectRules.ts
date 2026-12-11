@@ -31,18 +31,18 @@ export type EffectRule = EffectRuleBase &
 export const EFFECT_RULES: EffectRule[] = [
   {
     description: '初期化で波紋と光の階段を重ねる',
-    when: (event) => event.subcommand === 'init',
+    when: (event) => event.subcommand === 'init' && event.success,
     effects: ['SINGLE_WATER_RIPPLE', 'SINGLE_LIGHT_RAYS_STAIRS'],
   },
   {
     description: '状態確認で四辺の発光と星空を重ねる',
-    when: (event) => event.subcommand === 'status',
+    when: (event) => event.subcommand === 'status' && event.success,
     effects: ['SINGLE_EDGE_GLOW', 'SINGLE_STARRY_METEORS'],
     randomEffectCount: 1,
   },
   {
     description: 'ステージングで外枠の光または雷からグリッチノイズへの演出を出す',
-    when: (event) => event.subcommand === 'add',
+    when: (event) => event.subcommand === 'add' && event.success,
     randomEffectCount: 1,
     variants: [
       { effects: ['SINGLE_EDGE_FLOW'] },
@@ -51,7 +51,7 @@ export const EFFECT_RULES: EffectRule[] = [
   },
   {
     description: 'チェックアウトでブラウン管の電源オフのあとに1種類を抽選する',
-    when: (event) => event.subcommand === 'checkout',
+    when: (event) => event.subcommand === 'checkout' && event.success,
     sequence: [{ effects: ['SINGLE_CRT_OFF'] }, { randomDraw: 1 }],
   },
   {
@@ -61,7 +61,7 @@ export const EFFECT_RULES: EffectRule[] = [
   },
   {
     description: 'プルで流れ星、光の階段、スポットライトから選ぶ',
-    when: (event) => event.subcommand === 'pull',
+    when: (event) => event.subcommand === 'pull' && event.success,
     randomEffectCount: 1,
     variants: [
       { effects: ['SINGLE_METEORS'] },
@@ -80,7 +80,7 @@ export const EFFECT_RULES: EffectRule[] = [
   },
   {
     description: 'マージで魔法陣と流れ星から光の階段へつなぐ',
-    when: (event) => event.subcommand === 'merge',
+    when: (event) => event.subcommand === 'merge' && event.success,
     randomEffectCount: 1,
     sequence: [
       { effects: ['SINGLE_MAGIC_CIRCLE', 'SINGLE_METEORS'] },
@@ -99,7 +99,7 @@ export const EFFECT_RULES: EffectRule[] = [
   },
   {
     description: 'その他のコマンドでは3種類の演出をランダムに重ねる',
-    when: (event) => event.subcommand === 'other',
+    when: (event) => event.subcommand === 'other' && event.success,
     effects: [],
     randomEffectCount: 3,
   },

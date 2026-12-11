@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GitCommandEvent } from '@dgit/shared';
+import { VISUAL_REVIEW_SCENARIOS } from '../src/main/services/visualReviewScenarios';
 import { EFFECT_RULES } from '../src/renderer/constants/effectRules';
 import { EFFECT_REGISTRY } from '../src/renderer/effects/effectRegistry';
 import { FLASH_REPEAT_INTERVAL_MS } from '../src/renderer/effects/ScreenFlash/flashConfig';
@@ -131,14 +132,20 @@ describe('useEffectPlays', () => {
     expect(screen.getByRole('button', { name: 'ScreenFlash' })).toBeTruthy();
   });
 
-  it('push失敗では演出を追加せず、最後のイベントは更新する', () => {
+  it.each(
+    VISUAL_REVIEW_SCENARIOS.filter(({ event }) => event.success).map(
+      ({ event }) => event.subcommand,
+    ),
+  )('%s の失敗では演出や抽選を開始しない', (subcommand) => {
     const onPlaybackIdle = vi.fn();
     render(<Harness onPlaybackIdle={onPlaybackIdle} />);
 
-    act(() => deliverEvent?.(pushEvent(false)));
+    act(() => deliverEvent?.({ ...pushEvent(false), subcommand }));
 
     expect(screen.queryAllByRole('button')).toHaveLength(0);
-    expect(screen.getByTestId('latest-event').textContent).toBe('push');
+    expect(screen.getByTestId('latest-event').textContent).toBe(subcommand);
+    expect(Math.random).not.toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(0);
     expect(onPlaybackIdle).toHaveBeenCalledOnce();
   });
 
@@ -176,9 +183,9 @@ describe('useEffectPlays', () => {
     ]);
   });
 
-  it('status は成否に関わらず EdgeGlow と StarryMeteors に1種類を重ねる', () => {
+  it('status 成功時は EdgeGlow と StarryMeteors に1種類を重ねる', () => {
     render(<Harness />);
-    act(() => deliverEvent?.({ ...pushEvent(false), subcommand: 'status' }));
+    act(() => deliverEvent?.({ ...pushEvent(true), subcommand: 'status' }));
     expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
       'ScreenFlash',
       'EdgeGlow',
@@ -196,12 +203,13 @@ describe('useEffectPlays', () => {
       'BranchSwitch',
       'PushLogo',
       'PushCutIn',
+      'LedTicker',
     ]);
     const candidates = Object.keys(EFFECT_REGISTRY).filter((name) => !excluded.has(name));
     const candidateCount = candidates.length;
     for (let index = 0; index < candidateCount; index += 1) {
       vi.mocked(Math.random).mockReturnValue((index + 0.5) / candidateCount);
-      act(() => deliverEvent?.({ ...pushEvent(false), subcommand: 'other' }));
+      act(() => deliverEvent?.({ ...pushEvent(true), subcommand: 'other' }));
       const effects = screen.getAllByTestId(/^play-/).map((button) => button.textContent);
       expect(effects).toHaveLength(3);
       expect(new Set(effects).size).toBe(3);
@@ -213,6 +221,7 @@ describe('useEffectPlays', () => {
   it.each([
     ['init', ['WaterRipple', 'LightRaysStairs']],
     ['pr', ['SideCannon', 'MovingSpotlight', 'LightRays']],
+    ['commit', ['LedTicker']],
   ] as const)('%s は指定された演出だけを同時再生する', (subcommand, effects) => {
     render(<Harness />);
     act(() => deliverEvent?.({ ...pushEvent(true), subcommand }));
@@ -220,9 +229,9 @@ describe('useEffectPlays', () => {
     expect(Math.random).not.toHaveBeenCalled();
   });
 
-  it('checkout は失敗時も CrtOff が終了してから1種類を抽選する', () => {
+  it('checkout 成功時は CrtOff が終了してから1種類を抽選する', () => {
     render(<Harness />);
-    act(() => deliverEvent?.({ ...pushEvent(false), subcommand: 'checkout' }));
+    act(() => deliverEvent?.({ ...pushEvent(true), subcommand: 'checkout' }));
     expect(screen.getAllByRole('button')).toEqual([screen.getByRole('button', { name: 'CrtOff' })]);
     expect(Math.random).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'CrtOff' }));

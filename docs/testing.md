@@ -129,7 +129,7 @@ HEADが同じでもブランチが変わった場合は、push対象として拒
 
 場所：[useEffectPlays.test.tsx](../packages/overlay/tests/useEffectPlays.test.tsx)、[EffectLayer.test.tsx](../packages/overlay/tests/EffectLayer.test.tsx)、[ScreenFlash.test.tsx](../packages/overlay/tests/ScreenFlash.test.tsx)
 
-DOM 環境で、push が同時再生の終了を待ってカットインへ進むこと、checkout と switch が先行する演出の終了後に抽選すること、抽選対象から指定のエフェクトが除外されることを確認します。アンマウントや手動レビューの停止時は、遅延予約が解除されることも確認します。
+DOM 環境で、全コマンドの失敗時に演出や抽選を開始しないこと、push が同時再生の終了を待ってカットインへ進むこと、checkout と switch が先行する演出の終了後に抽選することを確認します。抽選の除外対象と、アンマウントや手動レビューの停止時に遅延予約が解除されることも確認します。
 
 `EffectLayer` のテストでは、重ねがけとアニメーションの終了通知に加え、効果音の音量、重複防止、消音、遅延、演出終了後のフェードアウト、エラー時の動作を確認します。`ScreenFlash` のテストでは表示設定と終了通知、`GlassShatter` のテストでは最初の描画時刻が古い場合も完了することを確認します。 [発音テスト](../packages/overlay/tests/EffectLayer.test.tsx) · [GlassShatter の回帰テスト](../packages/overlay/tests/GlassShatter.test.tsx)
 

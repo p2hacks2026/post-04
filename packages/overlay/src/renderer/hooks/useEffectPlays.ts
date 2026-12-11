@@ -60,6 +60,7 @@ const EXCLUDED_RANDOM_EFFECTS = new Set<EffectName>([
   'BranchSwitch',
   'PushLogo',
   'PushCutIn',
+  'LedTicker',
 ]);
 const RANDOM_EFFECT_PRESETS = new Map<EffectName, EffectPresetName>();
 for (const presetName of Object.keys(EFFECT_PRESETS) as EffectPresetName[]) {
