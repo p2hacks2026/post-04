@@ -35,6 +35,7 @@ import { CLAW_SCRATCH_REPEAT_INTERVAL_MS } from '../effects/ClawScratch/clawScra
 import { GLASS_CRACK_REPEAT_INTERVAL_MS } from '../effects/GlassCrack/glassCrackConfig';
 import { WATER_RIPPLE_REPEAT_INTERVAL_MS } from '../effects/WaterRipple/waterRippleConfig';
 import { LIGHT_RAYS_REPEAT_INTERVAL_MS } from '../effects/LightRays/lightRaysConfig';
+import { LIGHT_RAYS_STAIRS_REPEAT_INTERVAL_MS } from '../effects/LightRaysStairs/lightRaysStairsConfig';
 import { METEORS_REPEAT_INTERVAL_MS } from '../effects/Meteors/meteorsConfig';
 import { GLITCH_NOISE_REPEAT_INTERVAL_MS } from '../effects/GlitchNoise/glitchNoiseConfig';
 import { EDGE_GLOW_REPEAT_INTERVAL_MS } from '../effects/EdgeGlow/edgeGlowConfig';
@@ -152,6 +153,12 @@ export const EFFECT_PRESETS = {
     name: 'LightRays',
     times: 1,
     intervalMs: LIGHT_RAYS_REPEAT_INTERVAL_MS,
+  },
+  // 光の筋の中に、光へ続く階段と雲を 1 回出す（まわりは透明なので、下の画面が見える）
+  SINGLE_LIGHT_RAYS_STAIRS: {
+    name: 'LightRaysStairs',
+    times: 1,
+    intervalMs: LIGHT_RAYS_STAIRS_REPEAT_INTERVAL_MS,
   },
   // 虹色の尾の流れ星を 1 回流す（背景は透明なので、ほかの演出と重ねやすい）
   SINGLE_METEORS: {
