@@ -38,6 +38,7 @@ import { WATER_RIPPLE_REPEAT_INTERVAL_MS } from '../effects/WaterRipple/waterRip
 import { LIGHT_RAYS_REPEAT_INTERVAL_MS } from '../effects/LightRays/lightRaysConfig';
 import { LIGHT_RAYS_STAIRS_REPEAT_INTERVAL_MS } from '../effects/LightRaysStairs/lightRaysStairsConfig';
 import { METEORS_REPEAT_INTERVAL_MS } from '../effects/Meteors/meteorsConfig';
+import { STARRY_METEORS_REPEAT_INTERVAL_MS } from '../effects/StarryMeteors/starryMeteorsConfig';
 import { GLITCH_NOISE_REPEAT_INTERVAL_MS } from '../effects/GlitchNoise/glitchNoiseConfig';
 import { EDGE_GLOW_REPEAT_INTERVAL_MS } from '../effects/EdgeGlow/edgeGlowConfig';
 import { EDGE_FLOW_REPEAT_INTERVAL_MS } from '../effects/EdgeFlow/edgeFlowConfig';
@@ -172,6 +173,12 @@ export const EFFECT_PRESETS = {
     name: 'Meteors',
     times: 1,
     intervalMs: METEORS_REPEAT_INTERVAL_MS,
+  },
+  // 瞬く星空に白い流れ星をたくさん流す（背景は透明なので、ほかの演出と重ねやすい）
+  SINGLE_STARRY_METEORS: {
+    name: 'StarryMeteors',
+    times: 1,
+    intervalMs: STARRY_METEORS_REPEAT_INTERVAL_MS,
   },
   // グリッチ・ノイズ演出を1回再生するプリセット
   SINGLE_GLITCH_NOISE: {
