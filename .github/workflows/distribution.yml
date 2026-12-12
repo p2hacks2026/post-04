@@ -26,6 +26,10 @@ jobs:
             runner: macos-15-intel
             target: mac
             extension: pkg
+          - name: linux-x64
+            runner: ubuntu-24.04
+            target: linux
+            extension: tar.gz
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
