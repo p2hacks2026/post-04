@@ -80,6 +80,14 @@ GUI で `push / 成功` を選ぶと、落下するロゴからコミット情�
   <tr><td align="center"><a href="effect-videos/GlitchNoise.mp4"><img width="200" alt="GlitchNoise" src="effect-videos/gif/GlitchNoise.gif" /></a><br /><b>GlitchNoise</b></td><td align="center"><a href="effect-videos/EdgeGlow.mp4"><img width="200" alt="EdgeGlow" src="effect-videos/gif/EdgeGlow.gif" /></a><br /><b>EdgeGlow</b></td><td align="center"><a href="effect-videos/EdgeFlow.mp4"><img width="200" alt="EdgeFlow" src="effect-videos/gif/EdgeFlow.gif" /></a><br /><b>EdgeFlow</b></td><td align="center"><a href="effect-videos/MovingSpotlight.mp4"><img width="200" alt="MovingSpotlight" src="effect-videos/gif/MovingSpotlight.gif" /></a><br /><b>MovingSpotlight</b></td><td align="center"><a href="effect-videos/FloorLights.mp4"><img width="200" alt="FloorLights" src="effect-videos/gif/FloorLights.gif" /></a><br /><b>FloorLights</b></td></tr>
 </table>
 
+### 物理ボタン
+
+<table>
+  <tr>
+    <td align="center"><a href="hardware/push-button/movie/818762542.685965.mp4"><img width="400" alt="物理ボタンのデモ" src="hardware/push-button/movie/gif/push-button.gif" /></a><br /><b>物理ボタンのデモ</b></td>
+  </tr>
+</table>
+
 ## 開発体制
 
 ### 役割分担
