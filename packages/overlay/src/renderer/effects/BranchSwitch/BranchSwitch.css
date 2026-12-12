@@ -1,0 +1,290 @@
+/*
+  【このファイルの役割】BranchSwitch の見た目（黒い帯・クロームの文字・ペンキ・光）
+
+  動き（帯が閉じる・文字が叩きつけられる・GO!! が出る・消える）は BranchSwitch.tsx が付けるので、
+  ここにアニメーションは書きません（帯の中を流れる光だけは、ずっと同じ動きなのでここに書く）。
+  色や大きさは branchSwitchConfig.ts の値を、BranchSwitch.tsx が CSS の変数（--bs-〜）として渡しています。
+
+  重ね方（下から順に）：
+    .branch-switch__dim      … 画面を少し暗くする
+    .branch-switch__rays     … 後ろで回る放射状の光
+    .branch-switch__bar      … 上下の黒い帯
+    .branch-switch__band     … 帯のあいだ（ペンキ・文字・GO!! を置く舞台）
+    .branch-switch__flash    … 白いフラッシュ
+
+  文字（SWITCH TO・ブランチ名）は、同じ文字を6枚重ねて作ります（下から順に）：
+    --shadow（黒いふちと影）→ --neon（最初だけ光るネオンのふち）→ --chrome（銀色）
+    → --red / --blue（色ずれ）→ --shine（上を走る光）
+*/
+
+.branch-switch {
+  position: fixed; /* 画面に固定する */
+  inset: 0; /* 画面全体を覆う */
+  overflow: hidden;
+  pointer-events: none; /* クリックを下に通す */
+}
+
+.branch-switch__dim {
+  position: absolute;
+  inset: 0;
+  background: var(--bs-dim-color);
+  opacity: 0;
+}
+
+/* 後ろで回る放射状の光（まん中だけ見えるように、外側をぼかして消す） */
+.branch-switch__rays {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 220vmax;
+  height: 220vmax;
+  translate: -50% -50%;
+  background: repeating-conic-gradient(var(--bs-ray-color) 0deg 4deg, transparent 4deg 12deg);
+  mask-image: radial-gradient(circle, #000 0%, transparent 28%);
+  opacity: 0;
+}
+
+/* 上下の黒い帯（赤いふちが光る） */
+.branch-switch__bar {
+  position: absolute;
+  left: -5%;
+  width: 110%;
+  height: 30%;
+  background: var(--bs-bar-color);
+}
+.branch-switch__bar--top {
+  top: 0;
+  transform: translateY(-100%); /* 最初は画面の外 */
+  border-bottom: 0.7vh solid var(--bs-bar-edge-color);
+  box-shadow: 0 0 3vh var(--bs-bar-edge-color);
+}
+.branch-switch__bar--bottom {
+  bottom: 0;
+  transform: translateY(100%);
+  border-top: 0.7vh solid var(--bs-bar-edge-color);
+  box-shadow: 0 0 3vh var(--bs-bar-edge-color);
+}
+
+/* 帯のあいだの舞台 */
+.branch-switch__band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 30%;
+  height: 40%;
+  display: grid;
+  place-items: center;
+}
+
+/* 帯の中を、ななめの光がスーッと流れ続ける */
+.branch-switch__glint {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+}
+.branch-switch__glint::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  bottom: -50%;
+  width: 16%;
+  left: -30%;
+  background: linear-gradient(90deg, transparent, rgba(200, 230, 255, 0.3), transparent);
+  transform: skewX(-25deg);
+  animation: branch-switch-glint 1s linear infinite;
+}
+@keyframes branch-switch-glint {
+  to {
+    left: 130%;
+  }
+}
+
+/* 横一直線に走る光 */
+.branch-switch__streak {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 0.6vh;
+  translate: 0 -50%;
+  background: linear-gradient(90deg, transparent, #fff 25%, #fff 75%, transparent);
+  box-shadow: 0 0 2vh 1vh var(--bs-streak-glow-color);
+  transform: scaleX(0);
+  opacity: 0;
+}
+
+/* 文字とペンキをまとめる箱（SWITCH TO の下にブランチ名） */
+.branch-switch__stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3vw;
+}
+
+/* ペンキのしぶき（SVG） */
+.branch-switch__splash {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 80vw;
+  height: 80vh;
+  translate: -50% -50%;
+  overflow: visible;
+}
+.branch-switch__splash g {
+  transform-box: fill-box; /* しぶき1つずつ、自分のまん中を中心に大きくする */
+  transform-origin: center;
+}
+
+/* 飛び散る火花 */
+.branch-switch__spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1vh;
+  height: 1vh;
+  border-radius: 50%;
+  background: var(--bs-spark-color);
+  box-shadow: 0 0 1.4vh 0.5vh var(--bs-spark-glow-color);
+  opacity: 0;
+}
+
+/* クロームの文字（SWITCH TO・ブランチ名） */
+.branch-switch__word {
+  position: relative;
+  font-family: 'Legendary Brush', 'Teko Bold', sans-serif;
+  line-height: 1.05;
+  white-space: nowrap;
+  text-transform: uppercase;
+  opacity: 0; /* 出てくるまでは見せない */
+}
+.branch-switch__word--label {
+  font-size: var(--bs-label-font-size);
+  margin-left: 1vw;
+}
+.branch-switch__word--name {
+  font-size: var(--bs-name-font-size);
+}
+
+/* 同じ文字をぴったり重ねる */
+.branch-switch__layer {
+  display: block;
+}
+.branch-switch__layer + .branch-switch__layer {
+  position: absolute;
+  inset: 0;
+}
+
+/* グラデーションを文字の形で切り抜く書き方 */
+.branch-switch__layer--chrome,
+.branch-switch__layer--shine {
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* 1. 黒いふちと、紫がかった影 */
+.branch-switch__layer--shadow {
+  color: #0b0b14;
+  -webkit-text-stroke: 0.05em #0b0b14;
+  filter: drop-shadow(0 0.04em 0 #0b0b14) drop-shadow(0.02em 0.06em 0 #3a1a80);
+  opacity: 0;
+}
+
+/* 2. ネオンのふち（落ちてくる間だけ光る） */
+.branch-switch__layer--neon {
+  color: transparent;
+  -webkit-text-stroke: 0.025em #e9fbff;
+  filter: drop-shadow(0 0 0.06em #6ff) drop-shadow(0 0 0.14em #39f);
+  opacity: 0;
+}
+
+/* 3. クローム（細いすじの入った銀色。まん中で暗く切り替わって、金属っぽく見せる） */
+.branch-switch__layer--chrome {
+  background-image:
+    repeating-linear-gradient(
+      100deg,
+      rgba(255, 255, 255, 0.18) 0 0.015em,
+      transparent 0.015em 0.04em
+    ),
+    linear-gradient(
+      to bottom,
+      #ffffff 0%,
+      #e4e8ee 18%,
+      #7d8796 46%,
+      #2f3642 50%,
+      #f2f5f8 54%,
+      #9aa4b1 78%,
+      #ffffff 100%
+    );
+  opacity: 0;
+}
+
+/* 4. 色ずれ（赤・青のコピー。登場・GO!!・退場のときだけ見える） */
+.branch-switch__layer--red {
+  color: rgba(255, 40, 90, 0.85);
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+.branch-switch__layer--blue {
+  color: rgba(40, 200, 255, 0.85);
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+
+/* 5. 上をスーッと走る光（横に3倍の長さの帯を作り、その位置を BranchSwitch.tsx が動かす） */
+.branch-switch__layer--shine {
+  background-image: linear-gradient(
+    105deg,
+    transparent 44%,
+    rgba(255, 255, 255, 0.95) 50%,
+    transparent 56%
+  );
+  background-size: 300% 100%;
+  background-repeat: no-repeat;
+  background-position: 100% 0; /* 最初は、光が文字の右の外にある（見えない） */
+}
+
+/* ブランチ名の上でキラッと光る星（4つのとがりがある形） */
+.branch-switch__sparkle {
+  position: absolute;
+  width: 0.3em;
+  height: 0.3em;
+  background: #fff;
+  clip-path: polygon(50% 0, 57% 43%, 100% 50%, 57% 57%, 50% 100%, 43% 57%, 0 50%, 43% 43%);
+  filter: drop-shadow(0 0 0.08em #bfe6ff);
+  opacity: 0;
+}
+
+/* GO!!（金属っぽい金色） */
+.branch-switch__go {
+  position: absolute;
+  right: -4vw;
+  bottom: -9vw;
+  font-family: 'Legendary Brush', 'Kanit Black Italic', sans-serif;
+  font-size: var(--bs-go-font-size);
+  white-space: nowrap;
+  background: linear-gradient(
+    to bottom,
+    #fffbe0 0%,
+    #ffd75a 35%,
+    #b8860b 55%,
+    #fff1a8 70%,
+    #d4a017 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0.03em 0.03em 0 #3a0000) drop-shadow(-0.02em -0.02em 0 #3a0000)
+    drop-shadow(0 0 0.15em rgba(255, 80, 40, 0.95));
+  opacity: 0;
+}
+
+.branch-switch__flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+}

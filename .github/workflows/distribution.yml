@@ -1,0 +1,47 @@
+name: Distribution
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows-x64
+            runner: windows-latest
+            target: win
+            extension: exe
+          - name: macos-arm64
+            runner: macos-15
+            target: mac
+            extension: pkg
+          - name: macos-x64
+            runner: macos-15-intel
+            target: mac
+            extension: pkg
+          - name: linux-x64
+            runner: ubuntu-24.04
+            target: linux
+            extension: tar.gz
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run test:all:auto
+      - run: npm run dist:${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dgit-${{ matrix.name }}
+          path: packages/overlay/dist/release/*.${{ matrix.extension }}
+          if-no-files-found: error

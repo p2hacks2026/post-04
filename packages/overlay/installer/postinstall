@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+
+volume=${3%/}
+launcher='/Applications/dgit Overlay.app/Contents/Resources/bin/dgit'
+destination="$volume/usr/local/bin/dgit"
+
+if [ -L "$destination" ] && [ "$(/usr/bin/readlink "$destination")" = "$launcher" ]; then
+  exit 0
+fi
+if [ -e "$destination" ] || [ -L "$destination" ]; then
+  echo "An existing dgit command is installed at $destination." >&2
+  exit 1
+fi
+/bin/mkdir -p "$volume/usr/local/bin"
+/bin/ln -s "$launcher" "$destination"

@@ -1,0 +1,21 @@
+/*
+  【このファイルの役割】ScreenShake の置き場所
+
+  揺れの動きは ScreenShake.tsx が毎コマ動かすので、ここにアニメーションは書きません。
+  ここでは「画面全体を覆う箱」と「その中に貼る、撮った画面の写真」を用意するだけです。
+*/
+
+.screen-shake {
+  position: fixed; /* 画面に固定する */
+  inset: 0; /* 上下左右ぴったり、画面全体を覆う */
+  overflow: hidden; /* 揺れて写真がはみ出した部分は見せない */
+  pointer-events: none; /* クリックを下に通す */
+}
+
+.screen-shake__image {
+  display: block;
+  width: 100%; /* 画面ぴったりの大きさで貼る */
+  height: 100%;
+  object-fit: cover;
+  will-change: transform; /* 毎コマ動かすことをブラウザに伝えて、なめらかにする */
+}
