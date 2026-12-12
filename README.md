@@ -23,61 +23,32 @@ dgit は、Git の操作に画面演出と効果音を加えるツールです�
 
 ## 利用の流れ
 
-1. **作業を始める。** オーバーレイを起動し、作業するリポジトリで `dgit status` や `dgit add` を使います。
-2. **変更を記録する。** `dgit commit` でコミットを作ると、電光掲示板にメッセージが流れます。Arduino を接続していれば、LED がオレンジ色に明滅して push 待機を知らせます。
-3. **変更を共有する。** 待機中に確定ボタンを押すと LED が虹色に点滅し、オーバーレイが対象ブランチを push します。ターミナルから `dgit push` を実行することもできます。push に成功すると、「PUSH」のロゴと効果音に続いて、ブランチや取得できたコミット情報がカットインに表示されます。
-
-### 起動と動作確認
-
-Node.js、npm、Git を用意し、リポジトリのルートで次を実行します。CI では Node.js 26 を使っています。
-
-```bash
-npm ci
-npm run dev:overlay
-```
-
-別のターミナルで同じディレクトリから `npm exec -- dgit status` を実行すると、CLI の動作を確認できます。別のリポジトリで使う場合は、このプロジェクトの `node_modules/.bin` を PATH に追加してから、対象リポジトリへ移動します。 [CLI の使い方](packages/cli/README.md#実際の-git-リポジトリで-dgit-を使う)
-
-Arduino を使う場合は、スケッチを書き込み、シリアルポートを環境変数 `DGIT_SERIAL_PORT` に指定してからオーバーレイを起動します。 [オーバーレイの起動手順](packages/overlay/README.md#2-2-overlay-を起動する) · [Arduino の配線と操作手順](hardware/push-button/README.md)
-
-## ビルド手順
-
-公式配布の Node.js 26 と Git を用意し、リポジトリのルートで次を実行します。オーバーレイのビルドには CLI と共有型のビルドも含まれます。
-
-```bash
-npm ci
-npm run build:overlay
-```
-
-配布物を作る場合は、`npm ci` の後に対象 OS 上で次のコマンドを実行します。成果物は `packages/overlay/dist/release/` に生成されます。GitHub Actions の **Distribution** から配布ビルドを実行することもできます。 [配布の詳細](packages/overlay/README.md#配布ビルド) · [配布ワークフロー](.github/workflows/distribution.yml)
-
-| ビルド環境                  | コマンド             | 成果物       |
-| --------------------------- | -------------------- | ------------ |
-| Windows x64                 | `npm run dist:win`   | NSIS `.exe`  |
-| macOS Apple Silicon / Intel | `npm run dist:mac`   | macOS `.pkg` |
-| Linux x64                   | `npm run dist:linux` | `.tar.gz`    |
+1. **インストール。** 自身のOSに併せて本体にインストール。
+2. **作業を始める。** オーバーレイを起動し、作業するリポジトリで `dgit status` や `dgit add` を使います。
+3. **変更を記録する。** `dgit commit` でコミットを作ると、電光掲示板にメッセージが流れます。Arduino を接続していれば、LED がオレンジ色に明滅して push 待機を知らせます。
+4. **変更を共有する。** 待機中に確定ボタンを押すと LED が虹色に点滅し、オーバーレイが対象ブランチを push します。ターミナルから `dgit push` を実行することもできます。push に成功すると、「PUSH」のロゴと効果音に続いて、ブランチや取得できたコミット情報がカットインに表示されます。
 
 ## 推しポイント
 
 ### コマンドごとに違う演出
 
-`dgit add` では画面にひびが走り、`dgit status` では雷が落ちます。ブランチの切り替えに成功すると、切り替え先の名前が大きく表示されます。 [演出ルール](packages/overlay/src/renderer/constants/effectRules.ts)
+`dgit add` では画面にひびが走り、`dgit status` では雷が落ちます。ブランチの切り替えに成功すると、切り替え先の名前が大きく表示されます。
 
 ### 自分の変更がカットインに出る
 
-push に成功するとロゴが回転しながら落ちてきます。続くカットインにはブランチ名が入り、対応するコミット情報があれば、コミット件名や追加・削除行数も表示されます。 [push カットインの確認手順](docs/testing.md#push-のカットインを確認する)
+push に成功するとロゴが回転しながら落ちてきます。続くカットインにはブランチ名が入り、対応するコミット情報があれば、コミット件名や追加・削除行数も表示されます。
 
 ### 光る物理ボタンで push
 
-新しいコミットができると LED がオレンジ色に明滅し、押せるタイミングが分かります。確定ボタンを押したときの虹色の点滅と、push が成功したときの画面演出で、手元と画面の両方から操作の結果を受け取れます。 [ボタンの動作](hardware/push-button/README.md#操作手順動作フロー)
+新しいコミットができると LED がオレンジ色に明滅し、押せるタイミングが分かります。確定ボタンを押したときの虹色の点滅と、push が成功したときの画面演出で、手元と画面の両方から操作の結果を受け取れます。
 
 ### 演出の間も作業を続けられる
 
-演出は普段使っているエディタやターミナルに重なります。透明なウィンドウはクリックを背後のアプリに通し、フォーカスを奪わずに表示されます。 [オーバーレイウィンドウの実装](packages/overlay/src/main/window.ts)
+演出は普段使っているエディタやターミナルに重なります。透明なウィンドウはクリックを背後のアプリに通し、フォーカスを奪わずに表示されます。
 
-## デモ
+### デモ
 
-GUI でコマンドや演出を選び、画面と音を確認できます。レビューにはサンプルイベントを使うため、コミットや push の準備は不要です。 [目視レビューの手順](docs/testing.md#4-electron-で演出を目視確認する)
+GUI でコマンドや演出を選び、画面と音を確認できます。レビューにはサンプルイベントを使うため、コミットや push の準備は不要です。
 
 ```bash
 npm run review:overlay -- --gui
@@ -85,7 +56,7 @@ npm run review:overlay -- --gui
 
 GUI で `push / 成功` を選ぶと、落下するロゴからコミット情報のカットインまでを続けて再生します。
 
-## スクリーンショット(任意)
+## スクリーンショット（任意）
 
 ### コマンドごとの演出
 
@@ -116,8 +87,8 @@ GUI で `push / 成功` を選ぶと、落下するロゴからコミット情�
 | メンバー | 役割                               |
 | -------- | ---------------------------------- |
 | 湊雅也   | 演出内容作成・動画出演・スライド   |
-| 佐伯世響 | D-gitCLI作成, 物理ボタン, 動画編集 |
-| 泉直孝   | 演出基盤作成, 物理ボタン           |
+| 佐伯世響 | D-gitCLI作成・物理ボタン・動画編集 |
+| 泉直孝   | 演出基盤作成・物理ボタン           |
 | 加藤光祐 | 演出内容作成・スライド             |
 | 金濱一颯 | 演出内容作成                       |
 
@@ -129,11 +100,11 @@ GUI で `push / 成功` を選ぶと、落下するロゴからコミット情�
 - 機能追加・修正・ドキュメント更新ごとにブランチを作り、プルリクエストで `develop` に統合。
   - ブランチ名とコミットメッセージに用途別の接頭辞を付け、変更の目的を追いやすくした。
 - 開発ルールと検証手順をリポジトリ内で共有。
-  - 命名規則と保存時の整形設定を統一。(コーディング規約・prettier・ESLinter)
+  - 命名規則と保存時の整形設定を統一（コーディング規約・prettier・ESLinter）。
   - Codex・Claude Code にも共通の実装ルールを用意し、演出レビューの手順を共有。
-  - github actionsでwin,mac,linux環境でテストをしてからマージ
-- タスクごとにissueを立ててprojectで進捗管理
-- IssueやPR，CIの結果などをDiscordで随時自動通知
+  - github actionsでwin・mac・linux環境でテストをしてからマージ。
+- タスクごとにissueを立ててprojectで進捗管理。
+- IssueやPR、CIの結果などをDiscordで随時自動通知。
 - CLI・オーバーレイ・共有型を npm workspaces で管理。
   - ルートの `npm ci` で依存関係を揃え、チーム全員が同じコマンドでビルドと検証を実行できるようにした。
 
@@ -162,11 +133,11 @@ GUI で `push / 成功` を選ぶと、落下するロゴからコミット情�
 - 再生回数、開始までの遅延、同時に表示できる演出数に上限を設定。
   - イベントが続いても表示中の演出が増え続けないよう、上限を超えた分は古いものから取り除く。
 - エフェクトごとに音量や再生のタイミングを調整。演出の終了時に再生中の音をフェードアウト。
-  - 重ねがけでも再生ごとに効果音を管理し、映像の終了、レビューの停止、別の演出への切り替えで対応する音と再生予約を処理する．
+  - 重ねがけでも再生ごとに効果音を管理し、映像の終了、レビューの停止、別の演出への切り替えで対応する音と再生予約を処理する。
 
 #### 物理ボタン
 
-- おもちゃの基盤の実装を確認し，必要の無い回路を切る等加工を行った．
+- おもちゃの基盤の実装を確認し、必要の無い回路を切る等加工を行った。
 - 実際にコミットが作られたときに対象を保存し、Arduino に待機の合図を送信。
 - ボタン押下時に、保存したブランチと `HEAD` を照合。
   - 一致した場合だけ push。待機情報は一度の押下で消費し、連打による再実行を防止。
@@ -190,7 +161,7 @@ GUI で `push / 成功` を選ぶと、落下するロゴからコミット情�
 - 配布物にオーバーレイ、`dgit`、Node.js を同梱。
   - パッケージング後に、同梱した Node.js から `ws` が配布物内のパスで解決できることを検証し、開発環境の依存関係に頼る状態を検出する。
 - Windows x64、macOS Apple Silicon、macOS Intel、Linux x64 の配布ビルドを GitHub Actions にまとめた。
-  - 整形と自動テストを通過したあとに各環境で成果物を作成し、ワークフローから取得できるようにした。 [配布ワークフロー](.github/workflows/distribution.yml)
+  - 整形と自動テストを通過したあとに各環境で成果物を作成し、ワークフローから取得できるようにした。
 
 ## 開発技術
 
@@ -217,70 +188,9 @@ GUI で `push / 成功` を選ぶと、落下するロゴからコミット情�
 
 - Git、GitHub、GitHub CLI（`gh`）
 - GitHub Actions（Linux・macOS・Windows の自動チェック）
+- GitHub Projects（issueの管理）
 - ESLint、Prettier（静的解析と整形）
 - Claude Code、Codex（実装とレビューの補助）
 - Arduino IDE（スケッチの書き込み）
-- VS Code
-- Notion
--
-
-### 技術の選定理由
-
-| 採用技術                                | dgit での選定理由                                                                                                                                                                    |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Node.js・TypeScript・npm workspaces     | `dgit` から Git を子プロセスとして実行し、端末の入出力と終了コードを引き継げる。CLI と Electron でイベント型を共有できるため、通信項目を変更したときに型チェックで影響を確認できる。 |
-| Electron                                | 作業画面に重ねる透明ウィンドウを作り、クリックを背後のアプリに通せる。Git イベントの受信や USB シリアル通信をメインプロセスで扱い、描画をレンダラーに分けられる。                    |
-| React・CSS・Canvas 2D・WebGL            | 演出を独立したコンポーネントとして追加し、必要に応じて重ねられる。フラッシュには CSS、粒子や図形には Canvas 2D、雷などのシェーダーを使う演出には WebGL を使い分けられる。            |
-| WebSocket（`ws`）                       | CLI とオーバーレイを別プロセスで動かし、Git の操作結果をローカルで送れる。通信を Git の実行から分離できるため、オーバーレイが停止中でも Git 操作を続けられる。                       |
-| Arduino・C++・`serialport`              | ボタン入力と LED の制御を Arduino 側で扱い、Electron とは `READY` と `PUSHED` の短いシリアルメッセージで連携できる。                                                                 |
-| Vite・electron-vite・electron-builder   | 開発時はメインプロセスと React の画面を一緒に起動でき、配布時はオーバーレイと `dgit` を対象 OS 向けの成果物にまとめられる。                                                          |
-| Vitest・Testing Library・GitHub Actions | Git の実行結果、演出の選択、描画の終了通知を自動検証し、同じチェックを Linux・macOS・Windows で実行できる。                                                                          |
-
-## 技術仕様
-
-```mermaid
-flowchart LR
-    CLI[dgit CLI] -->|コマンド実行| Git[Git / GitHub CLI]
-    CLI -->|WebSocket / JSON| Main[Electron メインプロセス]
-    Main -->|IPC / preload| Renderer[React の画面演出と効果音]
-    Main -->|READY| Arduino[Arduino と物理ボタン]
-    Arduino -->|PUSHED| Main
-    Main -->|dgit push を起動| CLI
-```
-
-### CLI とオーバーレイ
-
-- CLI は Git の実行後、`GitCommandEvent` を JSON としてローカルの `ws://127.0.0.1:17394` に送信します。CLI の送信先は `DGIT_EFFECT_WS_URL` で変更できます。 [WebSocket 設定](packages/cli/src/effectConfig.ts)
-- イベントにはサブコマンド、終了コードに基づく成否、変更行数などの統計を含めます。コミットが作成された場合は、取得できたリポジトリパスとコミットハッシュも送ります。直近24時間のコミット数は Git の設定メールアドレスを使って集計します。 [イベントの型定義](packages/shared/types.ts)
-- Electron は受信データの基本構造を検証し、IPC で React に渡します。レンダラーはルールに従って演出を選び、効果音が登録されていれば WAV または MP3 を再生します。 [イベント受信](packages/overlay/src/main/services/effectServer.ts) · [演出ルール](packages/overlay/src/renderer/constants/effectRules.ts) · [効果音の設定](packages/overlay/src/renderer/assets/sounds/README.md)
-
-### Arduino と物理ボタン
-
-- USB シリアル通信は 9600 bps で、メッセージは改行区切りです。新しいコミットが作成され、push に必要な情報がそろうと、オーバーレイは対象を保存してから `READY` を送ります。 [シリアル通信仕様](hardware/push-button/README.md#シリアル通信仕様)
-- Arduino は待機中に確定ボタンが押されると `PUSHED` を送信し、LED を虹色に点滅させます。オーバーレイは保存した対象を一度だけ取り出し、ブランチと `HEAD` の一致を確認してから `dgit push origin <ブランチ名>` を実行します。 [シリアル受信と push の処理](packages/overlay/src/main/services/serialBridge.ts)
-
-## GitHub Actions の自動チェック
-
-プルリクエストの作成・更新時と、`develop`・`main` への push 時に、次の3環境で同じチェックを実行します。ある OS で失敗しても、ほかの OS のチェックは続行します。 [ワークフロー設定](.github/workflows/test.yml)
-
-| OS      | GitHub Actions のランナー | 成功時のカバレッジ成果物         |
-| ------- | ------------------------- | -------------------------------- |
-| Ubuntu  | `ubuntu-latest`           | `coverage-report-ubuntu-latest`  |
-| macOS   | `macos-latest`            | `coverage-report-macos-latest`   |
-| Windows | `windows-latest`          | `coverage-report-windows-latest` |
-
-各ジョブは Node.js 26 をセットアップし、npm のダウンロードキャッシュを使います。`npm ci` でロックファイルに沿って依存関係をインストールしたあと、`npm run test:all:auto` で次の項目を順番に確認します。
-
-1. Vitest によるテストとカバレッジ計測
-2. テストコードとアプリ本体の型チェック
-3. ESLint による lint
-4. Electron オーバーレイのビルド
-
-ローカルで同じ自動チェックを実行するには、リポジトリのルートで以下を実行します。
-
-```bash
-npm ci
-npm run test:all:auto
-```
-
-Electron を起動して画面や効果音を確認する場合は、ローカルの目視レビューを使います。 [テストと目視レビューの手順](docs/testing.md)
+- VS Code（コーディング全般）
+- Notion（アイデア、資料まとめ）
