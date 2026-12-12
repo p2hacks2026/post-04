@@ -7,6 +7,8 @@
   "scripts": {
     "dev:overlay": "npm run dev -w @post-04/overlay",
     "build:overlay": "npm run build -w @post-04/overlay",
+    "dist:win": "node scripts/buildDistribution.mjs win",
+    "dist:mac": "node scripts/buildDistribution.mjs mac",
     "review:overlay": "npm run build:overlay && install-electron --no && node scripts/reviewOverlay.mjs",
     "pretest": "npm run build -w @dgit/shared && npm run build -w @dgit/cli",
     "test": "vitest run",
@@ -24,6 +26,7 @@
     "@testing-library/react": "^16.3.3",
     "@types/canvas-confetti": "^1.9.0",
     "@vitest/coverage-v8": "^5.1.2",
+    "electron-builder": "26.18.1",
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-react": "^7.37.5",

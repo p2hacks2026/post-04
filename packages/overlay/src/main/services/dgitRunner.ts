@@ -6,6 +6,8 @@ import type { PendingPush } from './physicalPush';
 
 /** overlay の依存パッケージから CLI 本体の JavaScript ファイルを探す。 */
 export function resolveDgitEntryPath(): string {
+  if (app.isPackaged) return join(process.resourcesPath, 'cli', 'index.js');
+
   const overlayPackageJson = join(app.getAppPath(), 'package.json');
   const requireFromOverlay = createRequire(overlayPackageJson);
   const cliPackageJson = requireFromOverlay.resolve('@dgit/cli/package.json');
@@ -21,7 +23,9 @@ export function runDgitPush(push: PendingPush): void {
 
     // npm の Windows 用 .cmd を直接起動せず、Node.js に CLI ファイルを渡す。
     // shell を使わず引数を分け、cwd で対象リポジトリを指定する。
-    const child = spawn('node', [cliEntryPath, 'push', 'origin', push.branchName], {
+    const runtimeName = process.platform === 'win32' ? 'node.exe' : 'node';
+    const node = app.isPackaged ? join(process.resourcesPath, 'cli', runtimeName) : 'node';
+    const child = spawn(node, [cliEntryPath, 'push', 'origin', push.branchName], {
       cwd: push.repositoryPath,
       stdio: 'inherit',
     });
