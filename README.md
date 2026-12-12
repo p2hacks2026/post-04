@@ -66,16 +66,16 @@ npm run review:overlay -- --gui
 
 GUI で `push / 成功` を選ぶと、落下するロゴからコミット情報のカットインまでを続けて再生します。
 
-## 演出の動画
+## スクリーンショット(任意)
 
-画像をクリックすると、効果音つきの mp4 を開けます。
+各演出の下に、出るきっかけの dgit コマンドを書いています。画像をクリックすると、効果音つきの mp4 を開けます。
 
 <table>
-  <tr><td align="center"><a href="effect-videos/PushLogo.mp4"><img width="200" alt="PushLogo" src="effect-videos/gif/PushLogo.gif" /></a><br />PushLogo</td><td align="center"><a href="effect-videos/PushCutIn.mp4"><img width="200" alt="PushCutIn" src="effect-videos/gif/PushCutIn.gif" /></a><br />PushCutIn</td><td align="center"><a href="effect-videos/BranchSwitch.mp4"><img width="200" alt="BranchSwitch" src="effect-videos/gif/BranchSwitch.gif" /></a><br />BranchSwitch</td><td align="center"><a href="effect-videos/LedTicker.mp4"><img width="200" alt="LedTicker" src="effect-videos/gif/LedTicker.gif" /></a><br />LedTicker</td><td align="center"><a href="effect-videos/LightningStrike.mp4"><img width="200" alt="LightningStrike" src="effect-videos/gif/LightningStrike.gif" /></a><br />LightningStrike</td></tr>
-  <tr><td align="center"><a href="effect-videos/GlassCrack.mp4"><img width="200" alt="GlassCrack" src="effect-videos/gif/GlassCrack.gif" /></a><br />GlassCrack</td><td align="center"><a href="effect-videos/GlassShatter.mp4"><img width="200" alt="GlassShatter" src="effect-videos/gif/GlassShatter.gif" /></a><br />GlassShatter</td><td align="center"><a href="effect-videos/FocusLines.mp4"><img width="200" alt="FocusLines" src="effect-videos/gif/FocusLines.gif" /></a><br />FocusLines</td><td align="center"><a href="effect-videos/CrtOff.mp4"><img width="200" alt="CrtOff" src="effect-videos/gif/CrtOff.gif" /></a><br />CrtOff</td><td align="center"><a href="effect-videos/Blackout.mp4"><img width="200" alt="Blackout" src="effect-videos/gif/Blackout.gif" /></a><br />Blackout</td></tr>
-  <tr><td align="center"><a href="effect-videos/ScreenShake.mp4"><img width="200" alt="ScreenShake" src="effect-videos/gif/ScreenShake.gif" /></a><br />ScreenShake</td><td align="center"><a href="effect-videos/ScreenFlash.mp4"><img width="200" alt="ScreenFlash" src="effect-videos/gif/ScreenFlash.gif" /></a><br />ScreenFlash</td><td align="center"><a href="effect-videos/ClawScratch.mp4"><img width="200" alt="ClawScratch" src="effect-videos/gif/ClawScratch.gif" /></a><br />ClawScratch</td><td align="center"><a href="effect-videos/WaterRipple.mp4"><img width="200" alt="WaterRipple" src="effect-videos/gif/WaterRipple.gif" /></a><br />WaterRipple</td><td align="center"><a href="effect-videos/SideCannon.mp4"><img width="200" alt="SideCannon" src="effect-videos/gif/SideCannon.gif" /></a><br />SideCannon</td></tr>
-  <tr><td align="center"><a href="effect-videos/FlameBurst.mp4"><img width="200" alt="FlameBurst" src="effect-videos/gif/FlameBurst.gif" /></a><br />FlameBurst</td><td align="center"><a href="effect-videos/NeonRing.mp4"><img width="200" alt="NeonRing" src="effect-videos/gif/NeonRing.gif" /></a><br />NeonRing</td><td align="center"><a href="effect-videos/LightRays.mp4"><img width="200" alt="LightRays" src="effect-videos/gif/LightRays.gif" /></a><br />LightRays</td><td align="center"><a href="effect-videos/Meteors.mp4"><img width="200" alt="Meteors" src="effect-videos/gif/Meteors.gif" /></a><br />Meteors</td><td align="center"><a href="effect-videos/GlitchNoise.mp4"><img width="200" alt="GlitchNoise" src="effect-videos/gif/GlitchNoise.gif" /></a><br />GlitchNoise</td></tr>
-  <tr><td align="center"><a href="effect-videos/EdgeGlow.mp4"><img width="200" alt="EdgeGlow" src="effect-videos/gif/EdgeGlow.gif" /></a><br />EdgeGlow</td><td align="center"><a href="effect-videos/EdgeFlow.mp4"><img width="200" alt="EdgeFlow" src="effect-videos/gif/EdgeFlow.gif" /></a><br />EdgeFlow</td><td align="center"><a href="effect-videos/MovingSpotlight.mp4"><img width="200" alt="MovingSpotlight" src="effect-videos/gif/MovingSpotlight.gif" /></a><br />MovingSpotlight</td><td align="center"><a href="effect-videos/FloorLights.mp4"><img width="200" alt="FloorLights" src="effect-videos/gif/FloorLights.gif" /></a><br />FloorLights</td><td align="center"><a href="effect-videos/MagicCircle.mp4"><img width="200" alt="MagicCircle" src="effect-videos/gif/MagicCircle.gif" /></a><br />MagicCircle</td></tr>
+  <tr><td align="center"><a href="effect-videos/PushLogo.mp4"><img width="200" alt="PushLogo" src="effect-videos/gif/PushLogo.gif" /></a><br /><b>PushLogo</b><br /><code>dgit push</code> 成功</td><td align="center"><a href="effect-videos/PushCutIn.mp4"><img width="200" alt="PushCutIn" src="effect-videos/gif/PushCutIn.gif" /></a><br /><b>PushCutIn</b><br /><code>dgit push</code> 成功（ロゴの後）</td><td align="center"><a href="effect-videos/LedTicker.mp4"><img width="200" alt="LedTicker" src="effect-videos/gif/LedTicker.gif" /></a><br /><b>LedTicker</b><br /><code>dgit commit</code> 成功</td><td align="center"><a href="effect-videos/BranchSwitch.mp4"><img width="200" alt="BranchSwitch" src="effect-videos/gif/BranchSwitch.gif" /></a><br /><b>BranchSwitch</b><br /><code>dgit switch</code> 成功</td><td align="center"><a href="effect-videos/LightningStrike.mp4"><img width="200" alt="LightningStrike" src="effect-videos/gif/LightningStrike.gif" /></a><br /><b>LightningStrike</b><br /><code>dgit status</code></td></tr>
+  <tr><td align="center"><a href="effect-videos/GlassCrack.mp4"><img width="200" alt="GlassCrack" src="effect-videos/gif/GlassCrack.gif" /></a><br /><b>GlassCrack</b><br /><code>dgit add</code></td><td align="center"><a href="effect-videos/ClawScratch.mp4"><img width="200" alt="ClawScratch" src="effect-videos/gif/ClawScratch.gif" /></a><br /><b>ClawScratch</b><br /><code>dgit pull</code></td><td align="center"><a href="effect-videos/WaterRipple.mp4"><img width="200" alt="WaterRipple" src="effect-videos/gif/WaterRipple.gif" /></a><br /><b>WaterRipple</b><br /><code>dgit checkout</code></td><td align="center"><a href="effect-videos/Meteors.mp4"><img width="200" alt="Meteors" src="effect-videos/gif/Meteors.gif" /></a><br /><b>Meteors</b><br /><code>dgit init</code></td><td align="center"><a href="effect-videos/MagicCircle.mp4"><img width="200" alt="MagicCircle" src="effect-videos/gif/MagicCircle.gif" /></a><br /><b>MagicCircle</b><br /><code>dgit merge</code></td></tr>
+  <tr><td align="center"><a href="effect-videos/GlassShatter.mp4"><img width="200" alt="GlassShatter" src="effect-videos/gif/GlassShatter.gif" /></a><br /><b>GlassShatter</b><br />コマンド未割り当て</td><td align="center"><a href="effect-videos/FocusLines.mp4"><img width="200" alt="FocusLines" src="effect-videos/gif/FocusLines.gif" /></a><br /><b>FocusLines</b><br />コマンド未割り当て</td><td align="center"><a href="effect-videos/CrtOff.mp4"><img width="200" alt="CrtOff" src="effect-videos/gif/CrtOff.gif" /></a><br /><b>CrtOff</b><br />コマンド未割り当て</td><td align="center"><a href="effect-videos/Blackout.mp4"><img width="200" alt="Blackout" src="effect-videos/gif/Blackout.gif" /></a><br /><b>Blackout</b><br />コマンド未割り当て</td><td align="center"><a href="effect-videos/ScreenShake.mp4"><img width="200" alt="ScreenShake" src="effect-videos/gif/ScreenShake.gif" /></a><br /><b>ScreenShake</b><br />コマンド未割り当て</td></tr>
+  <tr><td align="center"><a href="effect-videos/ScreenFlash.mp4"><img width="200" alt="ScreenFlash" src="effect-videos/gif/ScreenFlash.gif" /></a><br /><b>ScreenFlash</b><br />コマンド未割り当て</td><td align="center"><a href="effect-videos/SideCannon.mp4"><img width="200" alt="SideCannon" src="effect-videos/gif/SideCannon.gif" /></a><br /><b>SideCannon</b><br />コマンド未割り当て</td><td align="center"><a href="effect-videos/FlameBurst.mp4"><img width="200" alt="FlameBurst" src="effect-videos/gif/FlameBurst.gif" /></a><br /><b>FlameBurst</b><br />コマンド未割り当て</td><td align="center"><a href="effect-videos/NeonRing.mp4"><img width="200" alt="NeonRing" src="effect-videos/gif/NeonRing.gif" /></a><br /><b>NeonRing</b><br />コマンド未割り当て</td><td align="center"><a href="effect-videos/LightRays.mp4"><img width="200" alt="LightRays" src="effect-videos/gif/LightRays.gif" /></a><br /><b>LightRays</b><br />コマンド未割り当て</td></tr>
+  <tr><td align="center"><a href="effect-videos/GlitchNoise.mp4"><img width="200" alt="GlitchNoise" src="effect-videos/gif/GlitchNoise.gif" /></a><br /><b>GlitchNoise</b><br />コマンド未割り当て</td><td align="center"><a href="effect-videos/EdgeGlow.mp4"><img width="200" alt="EdgeGlow" src="effect-videos/gif/EdgeGlow.gif" /></a><br /><b>EdgeGlow</b><br />コマンド未割り当て</td><td align="center"><a href="effect-videos/EdgeFlow.mp4"><img width="200" alt="EdgeFlow" src="effect-videos/gif/EdgeFlow.gif" /></a><br /><b>EdgeFlow</b><br />コマンド未割り当て</td><td align="center"><a href="effect-videos/MovingSpotlight.mp4"><img width="200" alt="MovingSpotlight" src="effect-videos/gif/MovingSpotlight.gif" /></a><br /><b>MovingSpotlight</b><br />コマンド未割り当て</td><td align="center"><a href="effect-videos/FloorLights.mp4"><img width="200" alt="FloorLights" src="effect-videos/gif/FloorLights.gif" /></a><br /><b>FloorLights</b><br />コマンド未割り当て</td></tr>
 </table>
 
 この下に各commandごとの演出を入れる感じかな
@@ -123,13 +123,33 @@ GUI で `push / 成功` を選ぶと、落下するロゴからコミット情�
 
 ## 開発技術
 
-| 構成                               | 主な技術                                             | 役割                                                                                   |
-| ---------------------------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| [CLI](packages/cli)                | TypeScript、Node.js、`ws`                            | Git を子プロセスで起動し、実行結果を送信する。PR 作成時は GitHub CLI（`gh`）を呼び出す |
-| [オーバーレイ](packages/overlay)   | TypeScript、Electron、React、Vite、CSS、`serialport` | 画面演出と効果音を再生し、Arduino とシリアル通信する                                   |
-| [共有型](packages/shared)          | TypeScript、npm workspaces                           | CLI とオーバーレイで使うイベント型を管理する                                           |
-| [物理ボタン](hardware/push-button) | Arduino（C++）、RGB LED、タクトスイッチ              | 待機・押下時に LED を制御し、確定ボタンの押下を PC に通知する                          |
-| 開発・検証                         | Git、GitHub Actions、Vitest、ESLint、Prettier        | 変更管理、テスト、静的解析、整形を行う                                                 |
+### 利用したプログラミング言語
+
+- TypeScript（CLI、Electron のメインプロセス、React の画面演出、共有型）
+- C++（Arduino のスケッチ）
+- CSS（画面演出のアニメーション）
+- GLSL（WebGL で描く雷・光の筋・水の波紋のシェーダー）
+
+### 利用したフレームワーク・ライブラリ
+
+- Electron（透過オーバーレイのウィンドウ）
+- React（画面演出）
+- Vite、electron-vite（ビルドと開発サーバー）
+- ws（CLI とオーバーレイの WebSocket 通信）
+- serialport（Arduino とのシリアル通信）
+- canvas-confetti（紙ふぶきの演出）
+- React Bits（雷・光の筋のシェーダーを参考）
+- Vitest、Testing Library、jsdom（テスト）
+- npm workspaces（CLI、オーバーレイ、共有型のパッケージ管理）
+
+### その他開発に使用したツール・サービス
+
+- Git、GitHub、GitHub CLI（`gh`）
+- GitHub Actions（Linux・macOS・Windows の自動チェック）
+- ESLint、Prettier（静的解析と整形）
+- Claude Code、Codex（実装とレビューの補助）
+- Arduino IDE（スケッチの書き込み）
+- VS Code
 
 ## 技術仕様
 
