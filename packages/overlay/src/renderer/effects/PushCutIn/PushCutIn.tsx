@@ -1,12 +1,11 @@
 import { useEffect, useEffectEvent, type CSSProperties } from 'react';
-import { useEffectSound } from '../../hooks/useEffectSound';
 import type { EffectProps } from '../effectTypes';
 import { PUSH_CUT_IN_DURATION_MS } from './pushCutInConfig';
 import './PushCutIn.css';
 
 const formatCount = new Intl.NumberFormat('ja-JP');
 
-function PushCutIn({ event, onFinish }: EffectProps) {
+export default function PushCutIn({ event, onFinish }: EffectProps) {
   const finish = useEffectEvent(onFinish);
   useEffect(() => {
     const timer = window.setTimeout(() => finish(), PUSH_CUT_IN_DURATION_MS);
@@ -114,18 +113,3 @@ function PushCutIn({ event, onFinish }: EffectProps) {
     </div>
   );
 }
-
-export function PushCutInWithSound(props: EffectProps) {
-  const finishSound = useEffectSound('PushCutIn');
-  return (
-    <PushCutIn
-      event={props.event}
-      onFinish={() => {
-        finishSound();
-        props.onFinish();
-      }}
-    />
-  );
-}
-
-export default PushCutIn;

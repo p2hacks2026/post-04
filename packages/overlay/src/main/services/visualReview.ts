@@ -2,6 +2,7 @@ import { app, BrowserWindow, ipcMain, type IpcMainEvent } from 'electron';
 import { join } from 'node:path';
 import { IPC_CHANNELS } from '../ipc/channels';
 import {
+  VISUAL_REVIEW_COMMAND_TIMEOUT_MS,
   VISUAL_REVIEW_END_DELAY_MS,
   VISUAL_REVIEW_EFFECT_TIMEOUT_MS,
   VISUAL_REVIEW_INTERVAL_MS,
@@ -18,7 +19,7 @@ let controlsWindow: BrowserWindow | null = null;
 
 type ReviewCase = (typeof VISUAL_REVIEW_SCENARIOS)[number] | { effectName: string };
 
-function playEffect(effectName: string, onFinish: () => void): void {
+function waitForPlayback(label: string, timeoutMs: number, onFinish: () => void): void {
   const onEffectFinished = (event: IpcMainEvent) => {
     if (event.sender !== getOverlayWindow()?.webContents) return;
     stopWaitingForEffect?.();
@@ -26,16 +27,15 @@ function playEffect(effectName: string, onFinish: () => void): void {
   };
   ipcMain.on(IPC_CHANNELS.VISUAL_REVIEW_EFFECT_FINISHED, onEffectFinished);
   const timeout = setTimeout(() => {
-    console.error(`[visualReview] ${effectName} の再生完了を確認できませんでした`);
+    console.error(`[visualReview] ${label} の再生完了を確認できませんでした`);
     stopWaitingForEffect?.();
     app.exit(1);
-  }, VISUAL_REVIEW_EFFECT_TIMEOUT_MS);
+  }, timeoutMs);
   stopWaitingForEffect = () => {
     clearTimeout(timeout);
     ipcMain.removeListener(IPC_CHANNELS.VISUAL_REVIEW_EFFECT_FINISHED, onEffectFinished);
     stopWaitingForEffect = null;
   };
-  sendToOverlay(IPC_CHANNELS.VISUAL_REVIEW_PLAY_EFFECT, effectName);
 }
 
 function replayAt(cases: readonly ReviewCase[], index: number): void {
@@ -53,7 +53,8 @@ function replayAt(cases: readonly ReviewCase[], index: number): void {
 
   if ('effectName' in reviewCase) {
     console.log(`[visualReview] ${position}: 単体再生 / ${reviewCase.effectName}`);
-    playEffect(reviewCase.effectName, scheduleNext);
+    waitForPlayback(reviewCase.effectName, VISUAL_REVIEW_EFFECT_TIMEOUT_MS, scheduleNext);
+    sendToOverlay(IPC_CHANNELS.VISUAL_REVIEW_PLAY_EFFECT, reviewCase.effectName);
     return;
   }
 
@@ -61,8 +62,8 @@ function replayAt(cases: readonly ReviewCase[], index: number): void {
   console.log(
     `[visualReview] ${position}: ${event.subcommand} / ${event.success ? '成功' : '失敗'} — ${label}`,
   );
+  waitForPlayback(label, VISUAL_REVIEW_COMMAND_TIMEOUT_MS, scheduleNext);
   sendToOverlay(IPC_CHANNELS.GIT_COMMAND_EVENT, event);
-  scheduleNext();
 }
 
 let onRendererReady: ((event: IpcMainEvent) => void) | null = null;

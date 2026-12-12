@@ -1,173 +1,106 @@
 /**
- * 【このファイルの役割】「どの結果のときに、どのプリセットを出すか」の対応表
- *
- * dgit（CLI）から結果が届くたびに、この表を上から全部見ます。
- *   - when が true を返した行の effects に書いたプリセットが、すべて再生されます
- *   - 1つの行に、プリセットをいくつでも並べられます（同時に重なって再生される）
- *   - 1つの結果が、2つ以上の行に当てはまってもかまいません
- *   - 同じ演出が同じタイミングで2つの行に当てはまったときは、回数が多いほうだけを使います（2重にはしない）
- *
- * effects には、constants/effectPresets.ts で決めたプリセットの名前だけを書きます。
- *   effects: ['TRIPLE_FLASH']
- *
- * ▼ 順番に出したいとき（effects の代わりに steps を書く）
- *   steps には「段」を上から順に並べます。1つの段の effects は同時に始まり、
- *   waitMs だけ待ってから次の段が始まります（最後の段には waitMs を書かなくてよい）。
- *     steps: [
- *       { effects: ['SINGLE_FOCUS_LINES'], waitMs: FOCUS_LINES_DURATION_MS }, // 1. 集中線
- *       { effects: ['SINGLE_SHAKE'], waitMs: SHAKE_DURATION_MS },            // 2. 画面揺れ
- *       { effects: ['SINGLE_SHATTER', 'TRIPLE_FLASH'] },                     // 3. ガラス割れ＋フラッシュ
- *     ]
- *   waitMs には数字を直接書かず、前の段の演出の長さ（各演出の config の ◯◯_DURATION_MS）を使います。
- *   演出の長さを config で変えても、うしろの段が自動でついてきます。
- *   effects と steps は、1つの行にどちらか片方だけ書きます（両方書くと赤線が出ます）。
- * 演出の名前（'ScreenFlash'）や回数をここに直接書くことはできません。
- * 回数や間を変えたいときは effectPresets.ts を、いつ出すかを変えたいときはこのファイルを直します。
- *
- * when の中で使える値（くわしくは packages/shared/types.ts の GitCommandEvent）
- *   - event.subcommand       … 'add' / 'commit' / 'push' / 'pr' など、何をしたか
- *   - event.success          … git が成功したか（終了コードが 0 なら true）
- *   - event.hasCreatedCommit … commit で本当にコミットができたか（commit 以外では undefined）
- *   - event.stats            … 追加・削除した行数、変更したファイル数など
+ * effects は同時再生、steps は開始時刻をずらして再生する。
+ * sequence は各グループの演出がすべて終わってから次へ進む。
+ * randomDraw はその段が始まるときに指定数の演出を抽選する。
+ * variants はコマンドの結果を受け取るたびに、候補のうち1つを選ぶ。
  */
 import type { GitCommandEvent } from '@dgit/shared';
 import type { EffectPresetName } from './effectPresets';
 
-// 順番に出すときの「段」1つ分
 export interface EffectStep {
-  // この段で同時に出すプリセットの名前（いくつでも書ける）
   effects: EffectPresetName[];
-  // この段が始まってから、次の段が始まるまで待つ時間（ミリ秒）。書かなければ 0（次の段もすぐ始まる）
   waitMs?: number;
 }
 
-// 1行に共通の項目
+export type EffectGroup =
+  { effects: EffectPresetName[]; steps?: never } | { steps: EffectStep[]; effects?: never };
+
 interface EffectRuleBase {
-  // この行の説明（人が読むためのメモ）
   description: string;
-  // 届いた結果を見て、この行の演出を出すなら true を返す
   when: (event: GitCommandEvent) => boolean;
+  randomEffectCount?: number;
 }
 
-// 1行分の形：effects（全部同時）か steps（順番に）の、どちらか片方を書く
+export type EffectSequenceStage = EffectGroup | { randomDraw: number };
+
+type EffectPlayback = EffectGroup | { sequence: EffectSequenceStage[] };
+
 export type EffectRule = EffectRuleBase &
-  (
-    | { effects: EffectPresetName[]; steps?: never } // 出すプリセットの名前（全部同時に始まる）
-    | { steps: EffectStep[]; effects?: never } // 段ごとに、上から順番に出す
-  );
+  (EffectPlayback | { variants: [EffectPlayback, ...EffectPlayback[]] });
 
 export const EFFECT_RULES: EffectRule[] = [
   {
-    description: '試し用：checkout の合図で水の波紋を広げる',
-    when: (event) => event.subcommand === 'checkout',
-    effects: ['SINGLE_WATER_RIPPLE'],
+    description: '初期化で波紋と光の階段を重ねる',
+    when: (event) => event.subcommand === 'init' && event.success,
+    effects: ['SINGLE_WATER_RIPPLE', 'SINGLE_LIGHT_RAYS_STAIRS'],
   },
-
   {
-    description: '試し用：add の合図で画面をひび割れさせる',
-    when: (event) => event.subcommand === 'add',
-    effects: ['SINGLE_GLASS_CRACK'],
+    description: '状態確認で四辺の発光と星空を重ねる',
+    when: (event) => event.subcommand === 'status' && event.success,
+    effects: ['SINGLE_EDGE_GLOW', 'SINGLE_STARRY_METEORS'],
+    randomEffectCount: 1,
   },
-
   {
-    description: '試し用：pull の合図で爪痕を刻む',
-    when: (event) => event.subcommand === 'pull',
-    effects: ['SINGLE_CLAW_SCRATCH'],
+    description: 'ステージングで外枠の光または雷からグリッチノイズへの演出を出す',
+    when: (event) => event.subcommand === 'add' && event.success,
+    randomEffectCount: 1,
+    variants: [
+      { effects: ['SINGLE_EDGE_FLOW'] },
+      { sequence: [{ effects: ['SINGLE_LIGHTNING'] }, { effects: ['SINGLE_GLITCH_NOISE'] }] },
+    ],
   },
-
   {
-    description: '試し用：status の合図で雷を落とす',
-    when: (event) => event.subcommand === 'status',
-    effects: ['SINGLE_LIGHTNING'],
+    description: 'チェックアウトでブラウン管の電源オフのあとに1種類を抽選する',
+    when: (event) => event.subcommand === 'checkout' && event.success,
+    sequence: [{ effects: ['SINGLE_CRT_OFF'] }, { randomDraw: 1 }],
   },
-
   {
-    // 前は SINGLE_LIGHT_RAYS（光の筋）を出していた
-    description: '試し用：switch が成功したら、切り替えたブランチ名をやかましく出す',
+    description: 'ブランチ切り替え演出とスポットライトのあとに1種類を抽選する',
     when: (event) => event.subcommand === 'switch' && event.success,
-    effects: ['SINGLE_BRANCH_SWITCH'],
+    sequence: [{ effects: ['SINGLE_BRANCH_SWITCH', 'SINGLE_MOVING_SPOTLIGHT'] }, { randomDraw: 1 }],
   },
-
   {
-    description: '試し用：init の合図で虹色の流れ星を流す',
-    when: (event) => event.subcommand === 'init',
-    effects: ['SINGLE_METEORS'],
+    description: 'プルで流れ星、光の階段、スポットライトから選ぶ',
+    when: (event) => event.subcommand === 'pull' && event.success,
+    randomEffectCount: 1,
+    variants: [
+      { effects: ['SINGLE_METEORS'] },
+      { effects: ['SINGLE_METEORS', 'SINGLE_EDGE_GLOW'] },
+      { effects: ['SINGLE_LIGHT_RAYS_STAIRS'] },
+      { effects: ['SINGLE_MOVING_SPOTLIGHT'] },
+    ],
   },
-
   {
-    description: '試し用：merge の合図で魔法陣に光を落とす',
-    when: (event) => event.subcommand === 'merge',
-    effects: ['SINGLE_MAGIC_CIRCLE'],
-  },
-
-  {
-    description: 'push が成功したとき',
+    description: 'プッシュの成功時にロゴと四辺の発光からカットインへつなぐ',
     when: (event) => event.subcommand === 'push' && event.success,
-    // 「PUSH!!」の文字だけを出す（回りながら落ちてきて、ドーンと着地する）
-    effects: ['SINGLE_PUSH_LOGO'],
-    // 着地した瞬間にフラッシュも出したいときは、effects の代わりにこう書く
-    // steps: [
-    //   { effects: ['SINGLE_PUSH_LOGO'], waitMs: PUSH_LOGO_LAND_MS }, // 1. PUSH!! が落ちてくる
-    //   { effects: ['SINGLE_FLASH'] }, // 2. 着地した瞬間に光る
-    // ],
+    sequence: [
+      { effects: ['SINGLE_PUSH_LOGO', 'SINGLE_EDGE_GLOW'] },
+      { effects: ['SINGLE_PUSH_CUT_IN'] },
+    ],
   },
-
   {
-    description: 'commit が成功したとき',
-    when: (event) => event.subcommand === 'commit' && event.success,
-    // コミットメッセージを電光掲示板で流す
-    effects: ['SINGLE_LED_TICKER'],
-    // 全部同時に出す例（集中線とフラッシュ3回が、同じタイミングで始まる）
-    // effects: ['SINGLE_FOCUS_LINES', 'TRIPLE_FLASH'],
+    description: 'マージで魔法陣と流れ星から光の階段へつなぐ',
+    when: (event) => event.subcommand === 'merge' && event.success,
+    randomEffectCount: 1,
+    sequence: [
+      { effects: ['SINGLE_MAGIC_CIRCLE', 'SINGLE_METEORS'] },
+      { effects: ['SINGLE_LIGHT_RAYS_STAIRS'] },
+    ],
   },
-
-  // {
-  //   description: 'add が成功したとき',
-  //   when: (event) => event.subcommand === 'add' && event.success,
-  //   effects: ['SINGLE_FLASH'],
-  // },
-
-  // {
-  //   description: 'init が成功したとき',
-  //   when: (event) => event.subcommand === 'init' && event.success,
-  //   effects: ['SINGLE_FLASH'],
-  // },
-
-  // {
-  //   description: 'pull が成功したとき',
-  //   when: (event) => event.subcommand === 'pull' && event.success,
-  //   effects: ['SINGLE_FLASH'],
-  // },
-
-  // {
-  //   description: 'merge が成功したとき',
-  //   when: (event) => event.subcommand === 'merge' && event.success,
-  //   effects: ['SINGLE_FLASH'],
-  // },
-
-  // {
-  //   description: 'checkout が成功したとき',
-  //   when: (event) => event.subcommand === 'checkout' && event.success,
-  //   effects: ['SINGLE_FLASH'],
-  // },
-
-  // {
-  //   description: 'switch が成功したとき',
-  //   when: (event) => event.subcommand === 'switch' && event.success,
-  //   effects: ['SINGLE_FLASH'],
-  // },
-
-  // {
-  //   description: 'status が成功したとき',
-  //   when: (event) => event.subcommand === 'status' && event.success,
-  //   effects: ['SINGLE_FLASH'],
-  // },
-
-  // ▼ 1つの結果で、ちがう演出を同時に重ねる例
-  //   （DOUBLE_CONFETTI は例なので、実際にはまだない。effectPresets.ts に足すと使える）
-  // {
-  //   description: 'push が成功したら、フラッシュ3回と紙ふぶき2回を同時に出す',
-  //   when: (event) => event.subcommand === 'push' && event.success,
-  //   effects: ['TRIPLE_FLASH', 'DOUBLE_CONFETTI'],
-  // },
+  {
+    description: 'PR 作成の成功時に紙吹雪と2種類の光を重ねる',
+    when: (event) => event.subcommand === 'pr' && event.success,
+    effects: ['SINGLE_SIDE_CANNON', 'SINGLE_MOVING_SPOTLIGHT', 'SINGLE_LIGHT_RAYS'],
+  },
+  {
+    description: 'コミットの成功時に電光掲示板を出す',
+    when: (event) => event.subcommand === 'commit' && event.success,
+    effects: ['SINGLE_LED_TICKER'],
+  },
+  {
+    description: 'その他のコマンドでは3種類の演出をランダムに重ねる',
+    when: (event) => event.subcommand === 'other' && event.success,
+    effects: [],
+    randomEffectCount: 3,
+  },
 ];
