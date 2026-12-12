@@ -178,6 +178,7 @@ GUI で `push / 成功` を選ぶと、落下するロゴからコミット情�
   - 整形と自動テストを通過したあとに各環境で成果物を作成し、ワークフローから取得できるようにした。
 
 ## 開発技術
+<img width="1262" height="712" alt="image" src="https://github.com/user-attachments/assets/284566c4-7a3b-4c0f-ad15-199e5a4d564f" />
 
 ### 利用したプログラミング言語
 
