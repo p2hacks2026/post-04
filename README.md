@@ -49,12 +49,13 @@ npm ci
 npm run build:overlay
 ```
 
-配布用インストーラーを作る場合は、`npm ci` の後に対象 OS 上で次のコマンドを実行します。成果物は `packages/overlay/dist/release/` に生成されます。GitHub Actions の **Distribution** から配布ビルドを実行することもできます。 [配布の詳細](packages/overlay/README.md#配布用インストーラー) · [配布ワークフロー](.github/workflows/distribution.yml)
+配布物を作る場合は、`npm ci` の後に対象 OS 上で次のコマンドを実行します。成果物は `packages/overlay/dist/release/` に生成されます。GitHub Actions の **Distribution** から配布ビルドを実行することもできます。 [配布の詳細](packages/overlay/README.md#配布ビルド) · [配布ワークフロー](.github/workflows/distribution.yml)
 
-| ビルド環境                  | コマンド           | 成果物       |
-| --------------------------- | ------------------ | ------------ |
-| Windows x64                 | `npm run dist:win` | NSIS `.exe`  |
-| macOS Apple Silicon / Intel | `npm run dist:mac` | macOS `.pkg` |
+| ビルド環境                  | コマンド             | 成果物       |
+| --------------------------- | -------------------- | ------------ |
+| Windows x64                 | `npm run dist:win`   | NSIS `.exe`  |
+| macOS Apple Silicon / Intel | `npm run dist:mac`   | macOS `.pkg` |
+| Linux x64                   | `npm run dist:linux` | `.tar.gz`    |
 
 ## 推しポイント
 
@@ -188,7 +189,7 @@ GUI で `push / 成功` を選ぶと、落下するロゴからコミット情�
 
 - 配布物にオーバーレイ、`dgit`、Node.js を同梱。
   - パッケージング後に、同梱した Node.js から `ws` が配布物内のパスで解決できることを検証し、開発環境の依存関係に頼る状態を検出する。
-- Windows x64、macOS Apple Silicon、macOS Intel の配布ビルドを GitHub Actions にまとめた。
+- Windows x64、macOS Apple Silicon、macOS Intel、Linux x64 の配布ビルドを GitHub Actions にまとめた。
   - 整形と自動テストを通過したあとに各環境で成果物を作成し、ワークフローから取得できるようにした。 [配布ワークフロー](.github/workflows/distribution.yml)
 
 ## 開発技術
