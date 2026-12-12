@@ -5,7 +5,8 @@
 ## プロダクト名
 
 **dgit -ドパガGit-**
-
+<img width="1672" height="941" alt="logo" src="https://github.com/user-attachments/assets/9ae78355-7e11-4979-a016-886a59c0796e" />
+<img width="300" height="300" alt="icon" src="https://github.com/user-attachments/assets/5473af30-48ff-496f-8a09-163b1cb2b538" />
 ## コンセプト
 
 **コミットを光らせて、ボタンで push しよう！**
