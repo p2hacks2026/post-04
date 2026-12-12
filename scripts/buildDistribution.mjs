@@ -15,18 +15,21 @@ const requireFromCli = createRequire(join(cliPackage, 'package.json'));
 const requireFromOverlay = createRequire(join(overlay, 'package.json'));
 const target = process.argv[2];
 const isWindows = target === 'win';
+const isMac = target === 'mac';
+const isLinux = target === 'linux';
 
 if (
   !(isWindows && process.platform === 'win32' && process.arch === 'x64') &&
-  !(target === 'mac' && process.platform === 'darwin' && ['arm64', 'x64'].includes(process.arch))
+  !(isMac && process.platform === 'darwin' && ['arm64', 'x64'].includes(process.arch)) &&
+  !(isLinux && process.platform === 'linux' && process.arch === 'x64')
 ) {
   throw new Error(
-    'Use npm run dist:win on Windows x64 or npm run dist:mac on a Mac with native Node.js.',
+    'Use npm run dist:win on Windows x64, npm run dist:mac on macOS, or npm run dist:linux on Linux x64 with native Node.js.',
   );
 }
 
 const npmCli = process.env.npm_execpath;
-if (!npmCli) throw new Error('Start this build through npm run dist:win or npm run dist:mac.');
+if (!npmCli) throw new Error(`Start this build through npm run dist:${target}.`);
 execFileSync(process.execPath, [npmCli, 'run', 'build:overlay'], { cwd: root, stdio: 'inherit' });
 
 const cli = join(dist, 'resources', 'cli');
@@ -52,10 +55,12 @@ await copyFile(process.execPath, nodeBinary);
 const command = isWindows ? 'dgit.cmd' : 'dgit';
 await copyFile(join(installer, command), join(bin, command));
 const pkgScripts = join(dist, 'pkg-scripts');
-if (!isWindows) {
+if (isMac) {
   await mkdir(pkgScripts, { recursive: true });
   await copyFile(join(installer, 'postinstall'), join(pkgScripts, 'postinstall'));
   await chmod(join(pkgScripts, 'postinstall'), 0o755);
+}
+if (!isWindows) {
   await chmod(join(bin, command), 0o755);
   await chmod(nodeBinary, 0o755);
 }
@@ -64,13 +69,14 @@ if (!isWindows) {
 requireFromOverlay('electron');
 const electronPackage = requireFromOverlay('electron/package.json');
 const electronDist = join(dirname(requireFromOverlay.resolve('electron/package.json')), 'dist');
-const platform = isWindows ? Platform.WINDOWS : Platform.MAC;
+const platform = isWindows ? Platform.WINDOWS : isMac ? Platform.MAC : Platform.LINUX;
+const packageTarget = isWindows ? 'nsis' : isMac ? 'pkg' : 'tar.gz';
 const arch = process.arch === 'arm64' ? Arch.arm64 : Arch.x64;
 const macSigningProvided = process.env.CSC_LINK || process.env.CSC_NAME;
 
 await build({
   projectDir: overlay,
-  targets: platform.createTarget(isWindows ? 'nsis' : 'pkg', arch),
+  targets: platform.createTarget(packageTarget, arch),
   publish: 'never',
   config: {
     appId: 'jp.p2hacks.post04.dgit',
@@ -87,12 +93,13 @@ await build({
       { from: wsPackageDir, to: 'cli/node_modules/ws' },
       { from: 'dist/resources/bin', to: 'bin' },
       { from: 'src/renderer/fonts', to: 'licenses/fonts', filter: ['*.txt'] },
+      ...(isLinux ? [{ from: 'installer/icon.png', to: 'icon.png' }] : []),
     ],
     artifactName: 'dgit-overlay-${version}-${os}-${arch}.${ext}',
     afterPack: ({ appOutDir, packager }) => {
-      const resources = isWindows
-        ? join(appOutDir, 'resources')
-        : join(appOutDir, `${packager.appInfo.productFilename}.app`, 'Contents', 'Resources');
+      const resources = isMac
+        ? join(appOutDir, `${packager.appInfo.productFilename}.app`, 'Contents', 'Resources')
+        : join(appOutDir, 'resources');
       const packagedCli = join(resources, 'cli');
       // Resolve ws from the shipped CLI, outside Electron's ASAR and the source workspace.
       const checkWs = `
@@ -120,6 +127,7 @@ await build({
       include: join(installer, 'installer.nsh'),
       shortcutName: 'dgit Overlay',
     },
+    linux: { executableName: 'dgit-overlay' },
     mac: macSigningProvided ? {} : { identity: '-', hardenedRuntime: false },
     pkg: {
       installLocation: '/Applications',
