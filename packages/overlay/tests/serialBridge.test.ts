@@ -90,11 +90,14 @@ describe('serialBridge', () => {
     expect(currentPort().writes).toEqual(['READY\n']);
   });
 
-  it('PUSHED で待機中の対象を一度だけ push する', () => {
+  it('PUSHED の受信時に待機中の対象を一度だけ push する', () => {
     vi.mocked(takePendingPush).mockReturnValueOnce(push).mockReturnValue(null);
     vi.mocked(isPushTargetCurrent).mockReturnValue(true);
 
     currentPort().parser.emit('data', 'PUSHED\r');
+    expect(runDgitPush).toHaveBeenCalledExactlyOnceWith(push);
+
+    currentPort().parser.emit('data', 'Finished');
     currentPort().parser.emit('data', 'PUSHED');
 
     expect(runDgitPush).toHaveBeenCalledExactlyOnceWith(push);

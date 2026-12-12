@@ -30,19 +30,20 @@ const char* INPUT_COMMAND = "READY";
 const char* OUTPUT_COMMAND = "PUSHED";
 
 // 状態管理
-bool isFading = false;
+bool isWaitingForConfirmation = false;
 bool isStrobing = false;
 bool isStrobeBlinkOff = false;
 
 unsigned long strobeStartMs = 0;
+unsigned long lastLedStepMs = 0;
 int fadeBrightness = 0;
 int fadeDirection = 1;
 int rainbowHue = 0;
 
-void sendStrobeStartCommand() {
-  // 確定ボタンの押下を PC に通知する。PC 側が push 対象を持つ場合だけ実行する。
-  Serial.println(OUTPUT_COMMAND);
-}
+struct ButtonState {
+  int previousLevel = HIGH;
+  unsigned long lastPressMs = 0UL - DEBOUNCE_DELAY_MS;
+};
 
 void writeSingleRgb(int ledIndex, int red, int green, int blue) {
   if (IS_COMMON_ANODE) {
@@ -99,19 +100,20 @@ void setRainbowRgb(int hue) {
   setAllRgb(constrain(red, 0, 255), constrain(green, 0, 255), constrain(blue, 0, 255));
 }
 
-bool hasButtonPressedOnce(int pin, int &prevState) {
-  int currentState = digitalRead(pin);
-  bool isPressed = (prevState == HIGH && currentState == LOW);
-  prevState = currentState;
+bool hasButtonPressedOnce(int pin, ButtonState &button, unsigned long nowMs) {
+  int level = digitalRead(pin);
+  bool isPressed = button.previousLevel == HIGH && level == LOW;
+  button.previousLevel = level;
 
-  if (isPressed) {
-    delay(DEBOUNCE_DELAY_MS);
+  if (!isPressed || nowMs - button.lastPressMs < DEBOUNCE_DELAY_MS) {
+    return false;
   }
-  return isPressed;
+  button.lastPressMs = nowMs;
+  return true;
 }
 
 void startFadeMode() {
-  isFading = true;
+  isWaitingForConfirmation = true;
   fadeBrightness = 0;
   fadeDirection = 1;
   Serial.println("Ready to Commit: ON(serial)");
@@ -124,7 +126,7 @@ void handleSerialInput() {
     if (line.length() == 0) {
       continue;
     }
-    if (line == INPUT_COMMAND && !isStrobing) {
+    if (line == INPUT_COMMAND) {
       startFadeMode();
     }
   }
@@ -145,50 +147,56 @@ void setup() {
 }
 
 void loop() {
-  static int prevFadeBtnState = HIGH;
-  static int prevStrobeBtnState = HIGH;
-  unsigned long nowMs = millis();
+  static ButtonState fadeButton;
+  static ButtonState strobeButton;
 
   handleSerialInput();
+  unsigned long nowMs = millis();
 
-  if (hasButtonPressedOnce(BTN_FADE_PIN, prevFadeBtnState) && !isStrobing) {
-    isFading = !isFading;
+  if (hasButtonPressedOnce(BTN_FADE_PIN, fadeButton, nowMs) && !isStrobing) {
+    isWaitingForConfirmation = !isWaitingForConfirmation;
     fadeBrightness = 0;
     fadeDirection = 1;
-    if (!isFading) {
+    if (!isWaitingForConfirmation) {
       setAllRgb(0, 0, 0);
     }
-    Serial.println(isFading ? "Ready to Commit: ON(button)" : "Ready to Commit: OFF(button)");
+    Serial.println(isWaitingForConfirmation ? "Ready to Commit: ON(button)" : "Ready to Commit: OFF(button)");
   }
 
-  if (hasButtonPressedOnce(BTN_STROBE_PIN, prevStrobeBtnState) && isFading && !isStrobing) {
+  if (hasButtonPressedOnce(BTN_STROBE_PIN, strobeButton, nowMs) && isWaitingForConfirmation) {
+    // 押下を通知してから LED の演出を始める。
+    Serial.println(OUTPUT_COMMAND);
+    isWaitingForConfirmation = false;
     isStrobing = true;
     strobeStartMs = nowMs;
-    rainbowHue = 0;
+    lastLedStepMs = nowMs;
+    rainbowHue = RAINBOW_HUE_STEP;
     isStrobeBlinkOff = false;
-    sendStrobeStartCommand();
+    setRainbowRgb(0);
   }
 
   if (isStrobing) {
     if (nowMs - strobeStartMs >= STROBE_DURATION_MS) {
       isStrobing = false;
-      isFading = false;
       setAllRgb(0, 0, 0);
       Serial.println("Finished");
     } else {
-      isStrobeBlinkOff = !isStrobeBlinkOff;
-      if (isStrobeBlinkOff) {
-        setAllRgb(0, 0, 0);
-      } else {
-        setRainbowRgb(rainbowHue);
-        rainbowHue = (rainbowHue + RAINBOW_HUE_STEP) % 256;
+      if (nowMs - lastLedStepMs >= STROBE_STEP_DELAY_MS) {
+        lastLedStepMs = nowMs;
+        isStrobeBlinkOff = !isStrobeBlinkOff;
+        if (isStrobeBlinkOff) {
+          setAllRgb(0, 0, 0);
+        } else {
+          setRainbowRgb(rainbowHue);
+          rainbowHue = (rainbowHue + RAINBOW_HUE_STEP) % 256;
+        }
       }
-      delay(STROBE_STEP_DELAY_MS);
       return;
     }
   }
 
-  if (isFading) {
+  if (isWaitingForConfirmation && nowMs - lastLedStepMs >= FADE_STEP_DELAY_MS) {
+    lastLedStepMs = nowMs;
     fadeBrightness += fadeDirection * FADE_STEP_VALUE;
     if (fadeBrightness >= 255) {
       fadeBrightness = 255;
@@ -198,6 +206,5 @@ void loop() {
       fadeDirection = 1;
     }
     setAllRgb(fadeBrightness, fadeBrightness / 3, 0);
-    delay(FADE_STEP_DELAY_MS);
   }
 }
